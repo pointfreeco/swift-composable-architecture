@@ -116,11 +116,22 @@ import SwiftUI
 @preconcurrency @MainActor
 public final class Store<State, Action>: _Store {
   var children: [ScopeID<State, Action>: AnyObject] = [:]
+  /// Children removed from `children` after their state went away, for as long as something else
+  /// holds them. The view of a dismissed child keeps its store until the dismissal animation ends,
+  /// and renders again if anything it depends on changes in the meantime. Vending the same store
+  /// then, instead of a new one built from the view's copy of the state, keeps `sheet(item:)` and
+  /// the like, which identify their item by the store, from presenting again from a view that is
+  /// leaving. See ``scope(id:childCore:)``.
+  private var removedChildren: [ScopeID<State, Action>: _WeakChild] = [:]
   private weak var parent: (any _Store)?
   private let scopeID: AnyHashable?
 
   func removeChild(scopeID: AnyHashable) {
-    children[scopeID as! ScopeID<State, Action>] = nil
+    let scopeID = scopeID as! ScopeID<State, Action>
+    removedChildren = removedChildren.filter { $0.value.child != nil }
+    if let child = children.removeValue(forKey: scopeID) {
+      removedChildren[scopeID] = _WeakChild(child)
+    }
   }
 
   let core: any Core<State, Action>
@@ -341,17 +352,24 @@ public final class Store<State, Action>: _Store {
     id: ScopeID<State, Action>?,
     childCore: @autoclosure () -> any Core<ChildState, ChildAction>
   ) -> Store<ChildState, ChildAction> {
-    guard
-      core.canStoreCacheChildren,
-      let id,
-      let child = children[id] as? Store<ChildState, ChildAction>
+    guard core.canStoreCacheChildren, let id
     else {
-      let child = Store<ChildState, ChildAction>(core: childCore(), scopeID: id, parent: self)
-      if core.canStoreCacheChildren, let id {
-        children[id] = child
-      }
+      return Store<ChildState, ChildAction>(core: childCore(), scopeID: id, parent: self)
+    }
+    if let child = children[id] as? Store<ChildState, ChildAction> {
       return child
     }
+    // A removed child that is still held, and whose state is still gone, is the store of a view on
+    // its way out. Once the state is back, a new store takes over: the removed one stopped
+    // observing when its state went away.
+    if let child = removedChildren[id]?.child as? Store<ChildState, ChildAction>,
+      child.core.isInvalid
+    {
+      return child
+    }
+    removedChildren[id] = nil
+    let child = Store<ChildState, ChildAction>(core: childCore(), scopeID: id, parent: self)
+    children[id] = child
     return child
   }
 
@@ -700,4 +718,11 @@ let _isStorePerceptionCheckingEnabled: Bool = {
 @MainActor
 private protocol _Store: AnyObject {
   func removeChild(scopeID: AnyHashable)
+}
+
+private final class _WeakChild {
+  weak var child: AnyObject?
+  init(_ child: AnyObject) {
+    self.child = child
+  }
 }
