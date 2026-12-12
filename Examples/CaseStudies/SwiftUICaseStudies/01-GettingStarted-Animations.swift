@@ -108,10 +108,9 @@ struct AnimationsView: View {
         .padding()
         .gesture(
           DragGesture(minimumDistance: 0).onChanged { gesture in
-            store.send(
-              .tapped(gesture.location),
-              animation: .interactiveSpring(response: 0.25, dampingFraction: 0.1)
-            )
+            withAnimation(.interactiveSpring(response: 0.25, dampingFraction: 0.1)) {
+              _ = store.send(.tapped(gesture.location))
+            }
           }
         )
         .overlay {
@@ -137,7 +136,7 @@ struct AnimationsView: View {
           .animation(.interactiveSpring(response: 0.25, dampingFraction: 0.1))
       )
       .padding()
-      Button("Rainbow") { store.send(.rainbowButtonTapped, animation: .linear) }
+      Button("Rainbow") { withAnimation(.linear) { _ = store.send(.rainbowButtonTapped) } }
         .padding([.horizontal, .bottom])
       Button("Reset") { store.send(.resetButtonTapped) }
         .padding([.horizontal, .bottom])

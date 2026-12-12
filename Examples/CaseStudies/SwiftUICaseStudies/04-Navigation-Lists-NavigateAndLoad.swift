@@ -18,6 +18,10 @@ struct NavigateAndLoadList {
       Row(count: 100, id: UUID()),
     ]
     var selection: Identified<Row.ID, Counter.State?>?
+    var selectedCounter: Counter.State? {
+      get { selection?.value }
+      set { selection?.value = newValue }
+    }
 
     struct Row: Equatable, Identifiable {
       var count: Int
@@ -88,7 +92,7 @@ struct NavigateAndLoadListView: View {
             set: { id in store.send(.setNavigation(selection: id)) }
           )
         ) {
-          if let store = store.scope(\.selection?.value, action: \.counter) {
+          if let store = store.scope(\.selectedCounter, action: \.counter) {
             CounterView(store: store)
           } else {
             ProgressView()

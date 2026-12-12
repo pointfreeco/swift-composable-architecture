@@ -168,6 +168,14 @@ extension BindableAction where State: ObservableState {
 }
 
 extension Store where State: ObservableState, Action: BindableAction, Action.State == State {
+  #if ComposableArchitecture2Deprecations
+    @available(*, deprecated, message: "Mutate state by sending an action or by deriving a binding, instead")
+  #else
+    @available(iOS, deprecated: 9999, message: "Mutate state by sending an action or by deriving a binding, instead")
+    @available(macOS, deprecated: 9999, message: "Mutate state by sending an action or by deriving a binding, instead")
+    @available(tvOS, deprecated: 9999, message: "Mutate state by sending an action or by deriving a binding, instead")
+    @available(watchOS, deprecated: 9999, message: "Mutate state by sending an action or by deriving a binding, instead")
+  #endif
   @_disfavoredOverload
   public subscript<Value: Equatable & Sendable>(
     dynamicMember keyPath: WritableKeyPath<State, Value>
@@ -213,6 +221,14 @@ where
   Action.ViewAction: BindableAction,
   Action.ViewAction.State == State
 {
+  #if ComposableArchitecture2Deprecations
+    @available(*, deprecated, message: "Mutate state by sending an action or by deriving a binding, instead")
+  #else
+    @available(iOS, deprecated: 9999, message: "Mutate state by sending an action or by deriving a binding, instead")
+    @available(macOS, deprecated: 9999, message: "Mutate state by sending an action or by deriving a binding, instead")
+    @available(tvOS, deprecated: 9999, message: "Mutate state by sending an action or by deriving a binding, instead")
+    @available(watchOS, deprecated: 9999, message: "Mutate state by sending an action or by deriving a binding, instead")
+  #endif
   @_disfavoredOverload
   public subscript<Value: Equatable & Sendable>(
     dynamicMember keyPath: WritableKeyPath<State, Value>

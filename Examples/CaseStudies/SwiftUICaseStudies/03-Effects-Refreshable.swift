@@ -102,7 +102,7 @@ struct RefreshableView: View {
       }
       if self.isLoading {
         Button("Cancel") {
-          store.send(.cancelButtonTapped, animation: .default)
+          withAnimation { _ = store.send(.cancelButtonTapped) }
         }
       }
     }

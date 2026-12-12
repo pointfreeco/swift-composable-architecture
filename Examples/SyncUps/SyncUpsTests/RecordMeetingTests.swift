@@ -174,7 +174,7 @@ struct RecordMeetingTests {
     await store.receive(\.timerTick)
     await store.receive(\.timerTick)
 
-    await store.send(\.alert.confirmSave) {
+    await store.send(.alert(.presented(.confirmSave))) {
       $0.alert = nil
       $0.$syncUp.withLock {
         _ = $0.meetings.insert(
@@ -206,7 +206,7 @@ struct RecordMeetingTests {
       $0.alert = .endMeeting(isDiscardable: true)
     }
 
-    await store.send(\.alert.confirmDiscard) {
+    await store.send(.alert(.presented(.confirmDiscard))) {
       $0.alert = nil
     }
   }
@@ -254,7 +254,7 @@ struct RecordMeetingTests {
       $0.alert = .endMeeting(isDiscardable: false)
     }
 
-    await store.send(\.alert.confirmSave) {
+    await store.send(.alert(.presented(.confirmSave))) {
       $0.alert = nil
       $0.$syncUp.withLock {
         _ = $0.meetings.insert(
@@ -319,7 +319,7 @@ struct RecordMeetingTests {
       $0.transcript = "I completed the project ❌"
     }
 
-    await store.send(\.alert.dismiss) {
+    await store.send(.alert(.dismiss)) {
       $0.alert = nil
     }
 
@@ -358,7 +358,7 @@ struct RecordMeetingTests {
       $0.alert = .speechRecognizerFailed
     }
 
-    await store.send(\.alert.confirmDiscard) {
+    await store.send(.alert(.presented(.confirmDiscard))) {
       $0.alert = nil
     }
   }

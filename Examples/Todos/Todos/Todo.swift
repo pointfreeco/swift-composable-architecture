@@ -25,7 +25,7 @@ struct TodoView: View {
   var body: some View {
     HStack {
       Button {
-        store.isComplete.toggle()
+        store.send(.binding(.set(\.isComplete, !store.isComplete)))
       } label: {
         Image(systemName: store.isComplete ? "checkmark.square" : "square")
       }

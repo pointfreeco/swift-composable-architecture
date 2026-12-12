@@ -1,6 +1,17 @@
 import SwiftUI
 
 extension Binding {
+  #if ComposableArchitecture2DeprecationOverloads
+    @preconcurrency @MainActor
+    public func scope<State: ObservableState, Action, ElementState, ElementAction>(
+      _ state: WritableKeyPath<State, StackState<ElementState>>,
+      action: CaseKeyPath<Action, StackAction<ElementState, ElementAction>>
+    ) -> Binding<Store<StackState<ElementState>, StackAction<ElementState, ElementAction>>>
+    where Value == Store<State, Action> {
+      self[state: state, action: action]
+    }
+  #endif
+
   /// Derives a binding to a store focused on ``StackState`` and ``StackAction``.
   ///
   /// This operator is most used in conjunction with `NavigationStack`, and in particular
@@ -56,6 +67,14 @@ extension Binding {
   ///   }
   /// }
   /// ```
+  #if ComposableArchitecture2DeprecationOverloads && ComposableArchitecture2Deprecations
+    @available(*, deprecated, message: "Scope using a writable key path, instead")
+  #elseif ComposableArchitecture2DeprecationOverloads
+    @available(iOS, deprecated: 9999, message: "Scope using a writable key path, instead")
+    @available(macOS, deprecated: 9999, message: "Scope using a writable key path, instead")
+    @available(tvOS, deprecated: 9999, message: "Scope using a writable key path, instead")
+    @available(watchOS, deprecated: 9999, message: "Scope using a writable key path, instead")
+  #endif
   @preconcurrency @MainActor
   public func scope<State: ObservableState, Action, ElementState, ElementAction>(
     _ state: KeyPath<State, StackState<ElementState>>,
@@ -84,6 +103,25 @@ extension Binding {
 }
 
 extension ObservedObject.Wrapper {
+  #if ComposableArchitecture2DeprecationOverloads
+    @preconcurrency @MainActor
+    public func scope<State: ObservableState, Action, ElementState, ElementAction>(
+      _ state: WritableKeyPath<State, StackState<ElementState>>,
+      action: CaseKeyPath<Action, StackAction<ElementState, ElementAction>>
+    ) -> Binding<Store<StackState<ElementState>, StackAction<ElementState, ElementAction>>>
+    where ObjectType == Store<State, Action> {
+      self[state: state, action: action]
+    }
+  #endif
+
+  #if ComposableArchitecture2DeprecationOverloads && ComposableArchitecture2Deprecations
+    @available(*, deprecated, message: "Scope using a writable key path, instead")
+  #elseif ComposableArchitecture2DeprecationOverloads
+    @available(iOS, deprecated: 9999, message: "Scope using a writable key path, instead")
+    @available(macOS, deprecated: 9999, message: "Scope using a writable key path, instead")
+    @available(tvOS, deprecated: 9999, message: "Scope using a writable key path, instead")
+    @available(watchOS, deprecated: 9999, message: "Scope using a writable key path, instead")
+  #endif
   @preconcurrency @MainActor
   public func scope<State: ObservableState, Action, ElementState, ElementAction>(
     _ state: KeyPath<State, StackState<ElementState>>,
@@ -113,10 +151,29 @@ extension ObservedObject.Wrapper {
 
 @available(iOS 17, macOS 14, tvOS 17, watchOS 10, *)
 extension SwiftUI.Bindable {
+  #if ComposableArchitecture2DeprecationOverloads
+    @preconcurrency @MainActor
+    public func scope<State: ObservableState, Action, ElementState, ElementAction>(
+      _ state: WritableKeyPath<State, StackState<ElementState>>,
+      action: CaseKeyPath<Action, StackAction<ElementState, ElementAction>>
+    ) -> Binding<Store<StackState<ElementState>, StackAction<ElementState, ElementAction>>>
+    where Value == Store<State, Action> {
+      self[state: state, action: action]
+    }
+  #endif
+
   /// Derives a binding to a store focused on ``StackState`` and ``StackAction``.
   ///
   /// See ``SwiftUI/Binding/scope(_:action:fileID:filePath:line:column:)`` defined on `Binding` for
   /// more information.
+  #if ComposableArchitecture2DeprecationOverloads && ComposableArchitecture2Deprecations
+    @available(*, deprecated, message: "Scope using a writable key path, instead")
+  #elseif ComposableArchitecture2DeprecationOverloads
+    @available(iOS, deprecated: 9999, message: "Scope using a writable key path, instead")
+    @available(macOS, deprecated: 9999, message: "Scope using a writable key path, instead")
+    @available(tvOS, deprecated: 9999, message: "Scope using a writable key path, instead")
+    @available(watchOS, deprecated: 9999, message: "Scope using a writable key path, instead")
+  #endif
   @preconcurrency @MainActor
   public func scope<State: ObservableState, Action, ElementState, ElementAction>(
     _ state: KeyPath<State, StackState<ElementState>>,
@@ -149,10 +206,28 @@ extension SwiftUI.Bindable {
 @available(tvOS, introduced: 13, obsoleted: 17)
 @available(watchOS, introduced: 6, obsoleted: 10)
 extension Perception.Bindable {
+  #if ComposableArchitecture2DeprecationOverloads
+    public func scope<State: ObservableState, Action, ElementState, ElementAction>(
+      _ state: WritableKeyPath<State, StackState<ElementState>>,
+      action: CaseKeyPath<Action, StackAction<ElementState, ElementAction>>
+    ) -> Binding<Store<StackState<ElementState>, StackAction<ElementState, ElementAction>>>
+    where Value == Store<State, Action> {
+      self[state: state, action: action]
+    }
+  #endif
+
   /// Derives a binding to a store focused on ``StackState`` and ``StackAction``.
   ///
   /// See ``SwiftUI/Binding/scope(_:action:fileID:filePath:line:column:)`` defined on `Binding` for
   /// more information.
+  #if ComposableArchitecture2DeprecationOverloads && ComposableArchitecture2Deprecations
+    @available(*, deprecated, message: "Scope using a writable key path, instead")
+  #elseif ComposableArchitecture2DeprecationOverloads
+    @available(iOS, deprecated: 9999, message: "Scope using a writable key path, instead")
+    @available(macOS, deprecated: 9999, message: "Scope using a writable key path, instead")
+    @available(tvOS, deprecated: 9999, message: "Scope using a writable key path, instead")
+    @available(watchOS, deprecated: 9999, message: "Scope using a writable key path, instead")
+  #endif
   public func scope<State: ObservableState, Action, ElementState, ElementAction>(
     _ state: KeyPath<State, StackState<ElementState>>,
     action: CaseKeyPath<Action, StackAction<ElementState, ElementAction>>
@@ -179,10 +254,29 @@ extension Perception.Bindable {
 }
 
 extension UIBindable {
+  #if ComposableArchitecture2DeprecationOverloads
+    @preconcurrency @MainActor
+    public func scope<State: ObservableState, Action, ElementState, ElementAction>(
+      _ state: WritableKeyPath<State, StackState<ElementState>>,
+      action: CaseKeyPath<Action, StackAction<ElementState, ElementAction>>
+    ) -> UIBinding<Store<StackState<ElementState>, StackAction<ElementState, ElementAction>>>
+    where Value == Store<State, Action> {
+      self[state: state, action: action]
+    }
+  #endif
+
   /// Derives a binding to a store focused on ``StackState`` and ``StackAction``.
   ///
   /// See ``SwiftUI/Binding/scope(state:action:fileID:filePath:line:column:)`` defined on `Binding` for more
   /// information.
+  #if ComposableArchitecture2DeprecationOverloads && ComposableArchitecture2Deprecations
+    @available(*, deprecated, message: "Scope using a writable key path, instead")
+  #elseif ComposableArchitecture2DeprecationOverloads
+    @available(iOS, deprecated: 9999, message: "Scope using a writable key path, instead")
+    @available(macOS, deprecated: 9999, message: "Scope using a writable key path, instead")
+    @available(tvOS, deprecated: 9999, message: "Scope using a writable key path, instead")
+    @available(watchOS, deprecated: 9999, message: "Scope using a writable key path, instead")
+  #endif
   @preconcurrency @MainActor
   public func scope<State: ObservableState, Action, ElementState, ElementAction>(
     _ state: KeyPath<State, StackState<ElementState>>,
