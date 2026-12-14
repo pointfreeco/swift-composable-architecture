@@ -165,6 +165,11 @@ struct RootView: View {
               LoadThenPresentView(store: store)
             }
           }
+          NavigationLink("Sheets: Detached store") {
+            Demo(store: Store(initialState: DetachedStore.State()) { DetachedStore() }) { store in
+              DetachedStoreView(store: store)
+            }
+          }
           NavigationLink("Multiple destinations") {
             Demo(
               store: Store(initialState: MultipleDestinations.State()) { MultipleDestinations() }

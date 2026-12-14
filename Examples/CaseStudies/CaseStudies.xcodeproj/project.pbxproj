@@ -45,6 +45,8 @@
 		CAF88E9324B8E3D000539345 /* Core.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAF88E9224B8E3D000539345 /* Core.swift */; };
 		CAF88E9524B8E4D500539345 /* FocusView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAF88E9424B8E4D500539345 /* FocusView.swift */; };
 		DC07231724465D1E003A8B65 /* 03-Effects-TimersTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC07231624465D1E003A8B65 /* 03-Effects-TimersTests.swift */; };
+		2A7D1E012EEF100000A1B2C3 /* 04-Navigation-Sheet-DetachedStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A7D1E002EEF100000A1B2C3 /* 04-Navigation-Sheet-DetachedStore.swift */; };
+		2A7D1E032EEF100000A1B2C3 /* 04-Navigation-Sheet-DetachedStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A7D1E022EEF100000A1B2C3 /* 04-Navigation-Sheet-DetachedStoreTests.swift */; };
 		DC072322244663B1003A8B65 /* 04-Navigation-Sheet-LoadThenPresent.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC072321244663B1003A8B65 /* 04-Navigation-Sheet-LoadThenPresent.swift */; };
 		DC13940E2469E25C00EE1157 /* ComposableArchitecture in Frameworks */ = {isa = PBXBuildFile; productRef = DC13940D2469E25C00EE1157 /* ComposableArchitecture */; };
 		DC1394102469E27300EE1157 /* ComposableArchitecture in Frameworks */ = {isa = PBXBuildFile; productRef = DC13940F2469E27300EE1157 /* ComposableArchitecture */; };
@@ -191,6 +193,8 @@
 		CAF88E9224B8E3D000539345 /* Core.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Core.swift; sourceTree = "<group>"; };
 		CAF88E9424B8E4D500539345 /* FocusView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FocusView.swift; sourceTree = "<group>"; };
 		DC07231624465D1E003A8B65 /* 03-Effects-TimersTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "03-Effects-TimersTests.swift"; sourceTree = "<group>"; };
+		2A7D1E002EEF100000A1B2C3 /* 04-Navigation-Sheet-DetachedStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "04-Navigation-Sheet-DetachedStore.swift"; sourceTree = "<group>"; };
+		2A7D1E022EEF100000A1B2C3 /* 04-Navigation-Sheet-DetachedStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "04-Navigation-Sheet-DetachedStoreTests.swift"; sourceTree = "<group>"; };
 		DC072321244663B1003A8B65 /* 04-Navigation-Sheet-LoadThenPresent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "04-Navigation-Sheet-LoadThenPresent.swift"; sourceTree = "<group>"; };
 		DC25DC5E2450F13200082E81 /* IfLetStoreController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IfLetStoreController.swift; sourceTree = "<group>"; };
 		DC25DC602450F2B000082E81 /* LoadThenNavigate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoadThenNavigate.swift; sourceTree = "<group>"; };
@@ -414,6 +418,7 @@
 				DC89C45224465451006900B9 /* 04-Navigation-Lists-NavigateAndLoad.swift */,
 				433B8B752A49C9AF0035DEE4 /* 04-Navigation-Multiple-Destinations.swift */,
 				DC89C44C244621A5006900B9 /* 04-Navigation-NavigateAndLoad.swift */,
+				2A7D1E002EEF100000A1B2C3 /* 04-Navigation-Sheet-DetachedStore.swift */,
 				DC072321244663B1003A8B65 /* 04-Navigation-Sheet-LoadThenPresent.swift */,
 				DCC68EAA244666AF0037F998 /* 04-Navigation-Sheet-PresentAndLoad.swift */,
 				DC3C87AF29A48C4D004D9104 /* 04-NavigationStack.swift */,
@@ -443,6 +448,7 @@
 				CABC4F3A26AEE20200D5FA2C /* 03-Effects-RefreshableTests.swift */,
 				DC07231624465D1E003A8B65 /* 03-Effects-TimersTests.swift */,
 				CA410EE1247C73B400E41798 /* 03-Effects-WebSocketTests.swift */,
+				2A7D1E022EEF100000A1B2C3 /* 04-Navigation-Sheet-DetachedStoreTests.swift */,
 				CA78F0CC28DA47D70026C4AD /* 05-HigherOrderReducers-RecursionTests.swift */,
 				DC634B242448D15B00DAA016 /* 05-HigherOrderReducers-ReusableFavoritingTests.swift */,
 				CA0C51FA245389CC00A04EAB /* 05-HigherOrderReducers-ReusableOfflineDownloadsTests.swift */,
@@ -743,6 +749,7 @@
 			files = (
 				DC3C87B029A48C4D004D9104 /* 04-NavigationStack.swift in Sources */,
 				DCC68EE12447C4630037F998 /* 01-GettingStarted-Composition-TwoCounters.swift in Sources */,
+				2A7D1E012EEF100000A1B2C3 /* 04-Navigation-Sheet-DetachedStore.swift in Sources */,
 				DC072322244663B1003A8B65 /* 04-Navigation-Sheet-LoadThenPresent.swift in Sources */,
 				DC89C45324465452006900B9 /* 04-Navigation-Lists-NavigateAndLoad.swift in Sources */,
 				DCC68EE32447C8540037F998 /* 05-HigherOrderReducers-ReusableFavoriting.swift in Sources */,
@@ -797,6 +804,7 @@
 				CA50BE6024A8F46500FE7DBA /* 01-GettingStarted-AlertsAndConfirmationDialogsTests.swift in Sources */,
 				CAA9ADC424465AB00003A984 /* 03-Effects-BasicsTests.swift in Sources */,
 				CADECDBC2B5CA730009DC881 /* 02-GettingStarted-SharedStateFileStorageTests.swift in Sources */,
+				2A7D1E032EEF100000A1B2C3 /* 04-Navigation-Sheet-DetachedStoreTests.swift in Sources */,
 				CA78F0CD28DA47D70026C4AD /* 05-HigherOrderReducers-RecursionTests.swift in Sources */,
 				4F5AC11F24ECC7E4009DC50B /* 02-GettingStarted-SharedStateInMemoryTests.swift in Sources */,
 				CAA9ADCC2446615B0003A984 /* 03-Effects-LongLivingTests.swift in Sources */,
