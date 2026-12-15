@@ -19,7 +19,7 @@ struct VoiceMemosTests {
       VoiceMemos()
     } withDependencies: {
       $0.audioPlayer.play = { @Sendable _ in
-        try await Task.sleep(for: .milliseconds(2_500))
+        try await Task.sleep(for: .milliseconds(2_750))
         return true
       }
       $0.audioRecorder.currentTime = { 2.5 }
