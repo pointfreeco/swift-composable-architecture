@@ -106,7 +106,7 @@ struct RecordingMemoView: View {
           .frame(width: 74, height: 74)
 
         Button {
-          store.send(.stopButtonTapped, animation: .default)
+          withAnimation { _ = store.send(.stopButtonTapped) }
         } label: {
           RoundedRectangle(cornerRadius: 4)
             .foregroundColor(Color(.systemRed))

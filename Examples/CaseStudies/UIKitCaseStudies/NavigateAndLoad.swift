@@ -82,9 +82,9 @@ final class EagerNavigationViewController: UIViewController {
       guard let self else { return }
       if store.isNavigationActive {
         navigationController?.pushViewController(
-          IfLetStoreController(
+          IfLetStoreController { [store] in
             store.scope(\.optionalCounter, action: \.optionalCounter)
-          ) {
+          } then: {
             CounterViewController(store: $0)
           } else: {
             ActivityIndicatorViewController()

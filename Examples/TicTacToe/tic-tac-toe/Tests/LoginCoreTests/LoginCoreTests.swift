@@ -19,25 +19,25 @@ struct LoginCoreTests {
       }
     }
 
-    await store.send(\.view.binding.email, "2fa@pointfree.co") {
+    await store.send(.view(.binding(.set(\.email, "2fa@pointfree.co")))) {
       $0.email = "2fa@pointfree.co"
     }
-    await store.send(\.view.binding.password, "password") {
+    await store.send(.view(.binding(.set(\.password, "password")))) {
       $0.password = "password"
       $0.isFormValid = true
     }
-    let twoFactorPresentationTask = await store.send(\.view.loginButtonTapped) {
+    let twoFactorPresentationTask = await store.send(.view(.loginButtonTapped)) {
       $0.isLoginRequestInFlight = true
     }
     await store.receive(\.loginResponse.success) {
       $0.isLoginRequestInFlight = false
       $0.twoFactor = TwoFactor.State(token: "deadbeefdeadbeef")
     }
-    await store.send(\.twoFactor.view.binding.code, "1234") {
+    await store.send(.twoFactor(.presented(.view(.binding(.set(\.code, "1234")))))) {
       $0.twoFactor?.code = "1234"
       $0.twoFactor?.isFormValid = true
     }
-    await store.send(\.twoFactor.view.submitButtonTapped) {
+    await store.send(.twoFactor(.presented(.view(.submitButtonTapped)))) {
       $0.twoFactor?.isTwoFactorRequestInFlight = true
     }
     await store.receive(\.twoFactor.twoFactorResponse.success) {
@@ -60,28 +60,28 @@ struct LoginCoreTests {
       }
     }
 
-    await store.send(\.view.binding.email, "2fa@pointfree.co") {
+    await store.send(.view(.binding(.set(\.email, "2fa@pointfree.co")))) {
       $0.email = "2fa@pointfree.co"
     }
-    await store.send(\.view.binding.password, "password") {
+    await store.send(.view(.binding(.set(\.password, "password")))) {
       $0.password = "password"
       $0.isFormValid = true
     }
-    await store.send(\.view.loginButtonTapped) {
+    await store.send(.view(.loginButtonTapped)) {
       $0.isLoginRequestInFlight = true
     }
     await store.receive(\.loginResponse.success) {
       $0.isLoginRequestInFlight = false
       $0.twoFactor = TwoFactor.State(token: "deadbeefdeadbeef")
     }
-    await store.send(\.twoFactor.view.binding.code, "1234") {
+    await store.send(.twoFactor(.presented(.view(.binding(.set(\.code, "1234")))))) {
       $0.twoFactor?.code = "1234"
       $0.twoFactor?.isFormValid = true
     }
-    await store.send(\.twoFactor.view.submitButtonTapped) {
+    await store.send(.twoFactor(.presented(.view(.submitButtonTapped)))) {
       $0.twoFactor?.isTwoFactorRequestInFlight = true
     }
-    await store.send(\.twoFactor.dismiss) {
+    await store.send(.twoFactor(.dismiss)) {
       $0.twoFactor = nil
     }
     await store.finish()

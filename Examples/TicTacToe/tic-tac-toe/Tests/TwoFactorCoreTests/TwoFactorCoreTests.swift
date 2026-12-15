@@ -15,20 +15,20 @@ struct TwoFactorCoreTests {
       }
     }
 
-    await store.send(\.view.binding.code, "1") {
+    await store.send(.view(.binding(.set(\.code, "1")))) {
       $0.code = "1"
     }
-    await store.send(\.view.binding.code, "12") {
+    await store.send(.view(.binding(.set(\.code, "12")))) {
       $0.code = "12"
     }
-    await store.send(\.view.binding.code, "123") {
+    await store.send(.view(.binding(.set(\.code, "123")))) {
       $0.code = "123"
     }
-    await store.send(\.view.binding.code, "1234") {
+    await store.send(.view(.binding(.set(\.code, "1234")))) {
       $0.code = "1234"
       $0.isFormValid = true
     }
-    await store.send(\.view.submitButtonTapped) {
+    await store.send(.view(.submitButtonTapped)) {
       $0.isTwoFactorRequestInFlight = true
     }
     await store.receive(\.twoFactorResponse.success) {
@@ -46,11 +46,11 @@ struct TwoFactorCoreTests {
       }
     }
 
-    await store.send(\.view.binding.code, "1234") {
+    await store.send(.view(.binding(.set(\.code, "1234")))) {
       $0.code = "1234"
       $0.isFormValid = true
     }
-    await store.send(\.view.submitButtonTapped) {
+    await store.send(.view(.submitButtonTapped)) {
       $0.isTwoFactorRequestInFlight = true
     }
     await store.receive(\.twoFactorResponse.failure) {
@@ -59,7 +59,7 @@ struct TwoFactorCoreTests {
       }
       $0.isTwoFactorRequestInFlight = false
     }
-    await store.send(\.alert.dismiss) {
+    await store.send(.alert(.dismiss)) {
       $0.alert = nil
     }
     await store.finish()

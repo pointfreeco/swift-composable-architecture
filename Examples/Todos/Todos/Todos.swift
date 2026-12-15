@@ -5,6 +5,14 @@ enum Filter: LocalizedStringKey, CaseIterable, Hashable {
   case all = "All"
   case active = "Active"
   case completed = "Completed"
+
+  func includes(isComplete: Bool) -> Bool {
+    switch self {
+    case .active: !isComplete
+    case .all: true
+    case .completed: isComplete
+    }
+  }
 }
 
 @Reducer
@@ -16,11 +24,7 @@ struct Todos {
     var todos: IdentifiedArrayOf<Todo.State> = []
 
     var filteredTodos: IdentifiedArrayOf<Todo.State> {
-      switch filter {
-      case .active: return self.todos.filter { !$0.isComplete }
-      case .all: return self.todos
-      case .completed: return self.todos.filter(\.isComplete)
-      }
+      todos.filter { filter.includes(isComplete: $0.isComplete) }
     }
   }
 
@@ -117,7 +121,10 @@ struct AppView: View {
         .padding(.horizontal)
 
         List {
-          ForEach(store.scope(\.filteredTodos, action: \.todos)) { store in
+          ForEach(
+            store.scope(\.todos, action: \.todos)
+              .filter { store.filter.includes(isComplete: $0.isComplete) }
+          ) { store in
             TodoView(store: store)
           }
           .onDelete { store.send(.delete($0)) }
@@ -129,10 +136,10 @@ struct AppView: View {
         trailing: HStack(spacing: 20) {
           EditButton()
           Button("Clear Completed") {
-            store.send(.clearCompletedButtonTapped, animation: .default)
+            withAnimation { _ = store.send(.clearCompletedButtonTapped) }
           }
           .disabled(!store.todos.contains(where: \.isComplete))
-          Button("Add Todo") { store.send(.addTodoButtonTapped, animation: .default) }
+          Button("Add Todo") { withAnimation { _ = store.send(.addTodoButtonTapped) } }
         }
       )
       .environment(\.editMode, $store.editMode)

@@ -1,13 +1,11 @@
-import Combine
 import ComposableArchitecture
 import UIKit
 
 final class IfLetStoreController<State, Action>: UIViewController {
-  private let store: Store<State?, Action>
+  private let store: () -> Store<State, Action>?
   private let ifDestination: (Store<State, Action>) -> UIViewController
   private let elseDestination: () -> UIViewController
 
-  private var cancellables: Set<AnyCancellable> = []
   private var viewController = UIViewController() {
     willSet {
       viewController.willMove(toParent: nil)
@@ -20,7 +18,7 @@ final class IfLetStoreController<State, Action>: UIViewController {
   }
 
   init(
-    _ store: Store<State?, Action>,
+    _ store: @escaping () -> Store<State, Action>?,
     then ifDestination: @escaping (Store<State, Action>) -> UIViewController,
     else elseDestination: @escaping () -> UIViewController
   ) {
@@ -37,16 +35,13 @@ final class IfLetStoreController<State, Action>: UIViewController {
   override func viewDidLoad() {
     super.viewDidLoad()
 
-    store.ifLet(
-      then: { [weak self] store in
-        guard let self else { return }
+    observe { [weak self] in
+      guard let self else { return }
+      if let store = store() {
         viewController = ifDestination(store)
-      },
-      else: { [weak self] in
-        guard let self else { return }
+      } else {
         viewController = elseDestination()
       }
-    )
-    .store(in: &cancellables)
+    }
   }
 }
