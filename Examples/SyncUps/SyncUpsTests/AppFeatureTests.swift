@@ -24,7 +24,7 @@ struct AppFeatureTests {
     }
 
     await store.send(.path(.element(id: 0, action: .detail(.editButtonTapped)))) {
-      $0.path[id: 0]?.modify(\.detail) { $0.destination = .edit(SyncUpForm.State(syncUp: syncUp)) }
+      try $0.path[id: 0]?.modify(\.detail) { $0.destination = .edit(SyncUpForm.State(syncUp: syncUp)) }
     }
 
     var newSyncUp = syncUp
@@ -35,13 +35,13 @@ struct AppFeatureTests {
           id: 0,
           action: .detail(.destination(.presented(.edit(.binding(.set(\.syncUp, newSyncUp))))))))
     ) {
-      $0.path[id: 0]?.modify(\.detail) {
-        $0.destination?.modify(\.edit) { $0.syncUp.title = "Blob" }
+      try $0.path[id: 0]?.modify(\.detail) {
+        try $0.destination?.modify(\.edit) { $0.syncUp.title = "Blob" }
       }
     }
 
     await store.send(.path(.element(id: 0, action: .detail(.doneEditingButtonTapped)))) {
-      $0.path[id: 0]?.modify(\.detail) {
+      try $0.path[id: 0]?.modify(\.detail) {
         $0.destination = nil
         $0.$syncUp.withLock { $0.title = "Blob" }
       }
@@ -65,13 +65,13 @@ struct AppFeatureTests {
     }
 
     await store.send(.path(.element(id: 0, action: .detail(.deleteButtonTapped)))) {
-      $0.path[id: 0]?.modify(\.detail) { $0.destination = .alert(.deleteSyncUp) }
+      try $0.path[id: 0]?.modify(\.detail) { $0.destination = .alert(.deleteSyncUp) }
     }
 
     await store.send(
       .path(.element(id: 0, action: .detail(.destination(.presented(.alert(.confirmDeletion))))))
     ) {
-      $0.path[id: 0]?.modify(\.detail) { $0.destination = nil }
+      try $0.path[id: 0]?.modify(\.detail) { $0.destination = nil }
       $0.syncUpsList.$syncUps.withLock { $0 = [] }
     }
 
@@ -127,7 +127,7 @@ struct AppFeatureTests {
     }
     await store.finish()
     store.assert {
-      $0.path[id: 0]?.modify(\.detail) {
+      try $0.path[id: 0]?.modify(\.detail) {
         $0.$syncUp.withLock {
           $0.meetings = [
             Meeting(

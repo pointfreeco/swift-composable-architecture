@@ -105,7 +105,7 @@ struct SyncUpDetailTests {
 
     syncUp.title = "Blob's Meeting"
     await store.send(.destination(.presented(.edit(.binding(.set(\.syncUp, syncUp)))))) {
-      $0.destination?.modify(\.edit) { $0.syncUp.title = "Blob's Meeting" }
+      try $0.destination?.modify(\.edit) { $0.syncUp.title = "Blob's Meeting" }
     }
 
     await store.send(.doneEditingButtonTapped) {

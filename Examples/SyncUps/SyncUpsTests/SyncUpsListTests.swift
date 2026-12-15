@@ -28,7 +28,7 @@ struct SyncUpsListTests {
 
     syncUp.title = "Engineering"
     await store.send(.destination(.presented(.add(.binding(.set(\.syncUp, syncUp)))))) {
-      $0.destination?.modify(\.add) { $0.syncUp.title = "Engineering" }
+      try $0.destination?.modify(\.add) { $0.syncUp.title = "Engineering" }
     }
 
     await store.send(.confirmAddSyncUpButtonTapped) {

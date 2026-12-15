@@ -10,7 +10,7 @@
   ],
   "defaultOptions" : {
     "targetForVariableExpansion" : {
-      "containerPath" : "container:SyncUps.xcodeproj",
+      "containerPath" : "container:Examples.xcodeproj",
       "identifier" : "DC808D6E29E9C3AC0072B4A9",
       "name" : "SyncUps"
     }
@@ -18,7 +18,7 @@
   "testTargets" : [
     {
       "target" : {
-        "containerPath" : "container:SyncUps.xcodeproj",
+        "containerPath" : "container:Examples.xcodeproj",
         "identifier" : "DC808D7E29E9C3AD0072B4A9",
         "name" : "SyncUpsTests"
       }
@@ -26,7 +26,7 @@
     {
       "enabled" : false,
       "target" : {
-        "containerPath" : "container:SyncUps.xcodeproj",
+        "containerPath" : "container:Examples.xcodeproj",
         "identifier" : "DC808D8829E9C3AD0072B4A9",
         "name" : "SyncUpsUITests"
       }
