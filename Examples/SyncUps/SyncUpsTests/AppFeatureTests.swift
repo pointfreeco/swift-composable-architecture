@@ -18,7 +18,8 @@ struct AppFeatureTests {
 
     let sharedSyncUp = try #require(Shared($syncUps[id: syncUp.id]))
 
-    await store.send(.path(.push(id: 0, state: .detail(SyncUpDetail.State(syncUp: sharedSyncUp))))) {
+    await store.send(.path(.push(id: 0, state: .detail(SyncUpDetail.State(syncUp: sharedSyncUp)))))
+    {
       $0.path[id: 0] = .detail(SyncUpDetail.State(syncUp: sharedSyncUp))
     }
 
@@ -28,7 +29,12 @@ struct AppFeatureTests {
 
     var newSyncUp = syncUp
     newSyncUp.title = "Blob"
-    await store.send(.path(.element(id: 0, action: .detail(.destination(.presented(.edit(.binding(.set(\.syncUp, newSyncUp))))))))) {
+    await store.send(
+      .path(
+        .element(
+          id: 0,
+          action: .detail(.destination(.presented(.edit(.binding(.set(\.syncUp, newSyncUp))))))))
+    ) {
       $0.path[id: 0]?.modify(\.detail) {
         $0.destination?.modify(\.edit) { $0.syncUp.title = "Blob" }
       }
@@ -53,7 +59,8 @@ struct AppFeatureTests {
 
     let sharedSyncUp = try #require(Shared($syncUps[id: syncUp.id]))
 
-    await store.send(.path(.push(id: 0, state: .detail(SyncUpDetail.State(syncUp: sharedSyncUp))))) {
+    await store.send(.path(.push(id: 0, state: .detail(SyncUpDetail.State(syncUp: sharedSyncUp)))))
+    {
       $0.path[id: 0] = .detail(SyncUpDetail.State(syncUp: sharedSyncUp))
     }
 
@@ -61,7 +68,9 @@ struct AppFeatureTests {
       $0.path[id: 0]?.modify(\.detail) { $0.destination = .alert(.deleteSyncUp) }
     }
 
-    await store.send(.path(.element(id: 0, action: .detail(.destination(.presented(.alert(.confirmDeletion))))))) {
+    await store.send(
+      .path(.element(id: 0, action: .detail(.destination(.presented(.alert(.confirmDeletion))))))
+    ) {
       $0.path[id: 0]?.modify(\.detail) { $0.destination = nil }
       $0.syncUpsList.$syncUps.withLock { $0 = [] }
     }

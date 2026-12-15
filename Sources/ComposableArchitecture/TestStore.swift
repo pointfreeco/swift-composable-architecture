@@ -1943,10 +1943,18 @@ extension TestStore {
   #if ComposableArchitecture2Deprecations
     @available(*, deprecated, message: "Send the action directly, instead: 'store.send(.action)'")
   #else
-    @available(iOS, deprecated: 9999, message: "Send the action directly, instead: 'store.send(.action)'")
-    @available(macOS, deprecated: 9999, message: "Send the action directly, instead: 'store.send(.action)'")
-    @available(tvOS, deprecated: 9999, message: "Send the action directly, instead: 'store.send(.action)'")
-    @available(watchOS, deprecated: 9999, message: "Send the action directly, instead: 'store.send(.action)'")
+    @available(
+      iOS, deprecated: 9999, message: "Send the action directly, instead: 'store.send(.action)'"
+    )
+    @available(
+      macOS, deprecated: 9999, message: "Send the action directly, instead: 'store.send(.action)'"
+    )
+    @available(
+      tvOS, deprecated: 9999, message: "Send the action directly, instead: 'store.send(.action)'"
+    )
+    @available(
+      watchOS, deprecated: 9999, message: "Send the action directly, instead: 'store.send(.action)'"
+    )
   #endif
   @_disfavoredOverload
   @discardableResult
@@ -1999,12 +2007,32 @@ extension TestStore {
   /// - Returns: A ``TestStoreTask`` that represents the lifecycle of the effect executed when
   ///   sending the action.
   #if ComposableArchitecture2Deprecations
-    @available(*, deprecated, message: "Send the action directly with its associated value, instead: 'store.send(.action(value))'")
+    @available(
+      *, deprecated,
+      message:
+        "Send the action directly with its associated value, instead: 'store.send(.action(value))'"
+    )
   #else
-    @available(iOS, deprecated: 9999, message: "Send the action directly with its associated value, instead: 'store.send(.action(value))'")
-    @available(macOS, deprecated: 9999, message: "Send the action directly with its associated value, instead: 'store.send(.action(value))'")
-    @available(tvOS, deprecated: 9999, message: "Send the action directly with its associated value, instead: 'store.send(.action(value))'")
-    @available(watchOS, deprecated: 9999, message: "Send the action directly with its associated value, instead: 'store.send(.action(value))'")
+    @available(
+      iOS, deprecated: 9999,
+      message:
+        "Send the action directly with its associated value, instead: 'store.send(.action(value))'"
+    )
+    @available(
+      macOS, deprecated: 9999,
+      message:
+        "Send the action directly with its associated value, instead: 'store.send(.action(value))'"
+    )
+    @available(
+      tvOS, deprecated: 9999,
+      message:
+        "Send the action directly with its associated value, instead: 'store.send(.action(value))'"
+    )
+    @available(
+      watchOS, deprecated: 9999,
+      message:
+        "Send the action directly with its associated value, instead: 'store.send(.action(value))'"
+    )
   #endif
   @_disfavoredOverload
   @discardableResult

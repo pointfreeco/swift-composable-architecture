@@ -59,7 +59,11 @@ struct TodosTests {
       Todos()
     }
 
-    await store.send(.todos(.element(id: UUID(0), action: .binding(.set(\.description, "Learn Composable Architecture"))))) {
+    await store.send(
+      .todos(
+        .element(
+          id: UUID(0), action: .binding(.set(\.description, "Learn Composable Architecture"))))
+    ) {
       $0.todos[id: UUID(0)]?.description = "Learn Composable Architecture"
     }
   }
@@ -348,7 +352,9 @@ struct TodosTests {
     await store.send(.binding(.set(\.filter, .completed))) {
       $0.filter = .completed
     }
-    await store.send(.todos(.element(id: UUID(1), action: .binding(.set(\.description, "Did this already"))))) {
+    await store.send(
+      .todos(.element(id: UUID(1), action: .binding(.set(\.description, "Did this already"))))
+    ) {
       $0.todos[id: UUID(1)]?.description = "Did this already"
     }
   }
