@@ -24,7 +24,9 @@ struct AppFeatureTests {
     }
 
     await store.send(.path(.element(id: 0, action: .detail(.editButtonTapped)))) {
-      try $0.path[id: 0]?.modify(\.detail) { $0.destination = .edit(SyncUpForm.State(syncUp: syncUp)) }
+      try $0.path[id: 0]?.modify(\.detail) {
+        $0.destination = .edit(SyncUpForm.State(syncUp: syncUp))
+      }
     }
 
     var newSyncUp = syncUp
