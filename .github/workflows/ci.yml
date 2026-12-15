@@ -44,14 +44,14 @@ jobs:
       - name: Update mtime for incremental builds
         uses: chetan/git-restore-mtime-action@v2
       - name: Debug
-        run: make XCODEBUILD_ARGUMENT="${{ matrix.command }}" CONFIG=Debug PLATFORM="${{ matrix.platform }}" WORKSPACE=.github/package.xcworkspace xcodebuild
+        run: make XCODEBUILD_ARGUMENT="${{ matrix.command }}" CONFIG=Debug PLATFORM="${{ matrix.platform }}" xcodebuild
 
   examples:
     name: Examples
-    runs-on: macos-15
+    runs-on: macos-26
     strategy:
       matrix:
-        xcode: ['16.4']
+        xcode: ['26.6']
     steps:
       - uses: actions/checkout@v5
       - name: Cache derived data
@@ -62,7 +62,7 @@ jobs:
             deriveddata-examples-${{ hashFiles('**/Sources/**/*.swift', '**/Tests/**/*.swift', '**/Examples/**/*.swift') }}
           restore-keys: |
             deriveddata-examples-
-      - name: Select Xcode 16
+      - name: Select Xcode ${{ matrix.xcode }}
         run: sudo xcode-select -s /Applications/Xcode_${{ matrix.xcode }}.app
       - name: Update xcbeautify
         run: brew update && brew upgrade xcbeautify
@@ -71,18 +71,18 @@ jobs:
       - name: Update mtime for incremental builds
         uses: chetan/git-restore-mtime-action@v2
       - name: CaseStudies (SwiftUI)
-        run: make DERIVED_DATA_PATH=~/.derivedData SCHEME="CaseStudies (SwiftUI)" xcodebuild-raw
+        run: make DERIVED_DATA_PATH=~/.derivedData PROJECT=Examples/Examples.xcodeproj SCHEME="CaseStudies (SwiftUI)" xcodebuild-raw
       - name: CaseStudies (UIKit)
-        run: make DERIVED_DATA_PATH=~/.derivedData SCHEME="CaseStudies (UIKit)" xcodebuild-raw
+        run: make DERIVED_DATA_PATH=~/.derivedData PROJECT=Examples/Examples.xcodeproj SCHEME="CaseStudies (UIKit)" xcodebuild-raw
       - name: Search
-        run: make DERIVED_DATA_PATH=~/.derivedData SCHEME="Search" xcodebuild-raw
+        run: make DERIVED_DATA_PATH=~/.derivedData PROJECT=Examples/Examples.xcodeproj SCHEME="Search" xcodebuild-raw
       - name: SyncUps
-        run: make DERIVED_DATA_PATH=~/.derivedData SCHEME="SyncUps" xcodebuild-raw
+        run: make DERIVED_DATA_PATH=~/.derivedData PROJECT=Examples/Examples.xcodeproj SCHEME="SyncUps" xcodebuild-raw
       - name: SpeechRecognition
-        run: make DERIVED_DATA_PATH=~/.derivedData SCHEME="SpeechRecognition" xcodebuild-raw
+        run: make DERIVED_DATA_PATH=~/.derivedData PROJECT=Examples/Examples.xcodeproj SCHEME="SpeechRecognition" xcodebuild-raw
       - name: TicTacToe
-        run: make DERIVED_DATA_PATH=~/.derivedData SCHEME="TicTacToe" xcodebuild-raw
+        run: make DERIVED_DATA_PATH=~/.derivedData PROJECT=Examples/Examples.xcodeproj SCHEME="TicTacToe" xcodebuild-raw
       - name: Todos
-        run: make DERIVED_DATA_PATH=~/.derivedData SCHEME="Todos" xcodebuild-raw
+        run: make DERIVED_DATA_PATH=~/.derivedData PROJECT=Examples/Examples.xcodeproj SCHEME="Todos" xcodebuild-raw
       - name: VoiceMemos
-        run: make DERIVED_DATA_PATH=~/.derivedData SCHEME="VoiceMemos" xcodebuild-raw
+        run: make DERIVED_DATA_PATH=~/.derivedData PROJECT=Examples/Examples.xcodeproj SCHEME="VoiceMemos" xcodebuild-raw
