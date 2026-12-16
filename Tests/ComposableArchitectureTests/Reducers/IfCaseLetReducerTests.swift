@@ -30,6 +30,7 @@ final class IfCaseLetReducerTests: BaseTCATestCase {
     }
   }
 
+  @MainActor
   func testNilChild() async {
     struct SomeError: Error, Equatable {}
 

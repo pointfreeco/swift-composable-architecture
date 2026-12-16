@@ -237,6 +237,7 @@ final class StackReducerTests: BaseTCATestCase {
     }
   }
 
+  @MainActor
   func testDismissReceiveWrongAction() async {
     struct Child: Reducer {
       struct State: Equatable {}
@@ -850,6 +851,7 @@ final class StackReducerTests: BaseTCATestCase {
     await store.send(.path(.popFrom(id: 999)))
   }
 
+  @MainActor
   func testChildWithInFlightEffect() async {
     struct Child: Reducer {
       struct State: Equatable {}
@@ -1069,6 +1071,7 @@ final class StackReducerTests: BaseTCATestCase {
     }
   }
 
+  @MainActor
   func testPushReusedID() async {
     struct Child: Reducer {
       struct State: Equatable {}
@@ -1115,6 +1118,7 @@ final class StackReducerTests: BaseTCATestCase {
     await store.send(.child(.push(id: 0, state: Child.State())))
   }
 
+  @MainActor
   func testPushIDGreaterThanNextGeneration() async {
     struct Child: Reducer {
       struct State: Equatable {}
@@ -1160,6 +1164,7 @@ final class StackReducerTests: BaseTCATestCase {
     }
   }
 
+  @MainActor
   func testMismatchedIDFailure() async {
     struct Child: Reducer {
       struct State: Equatable {}

@@ -90,22 +90,25 @@ final class TestStoreTests: BaseTCATestCase {
     _ = store
   }
 
-  func testSettingUseMainSerialExecutorToFalse() async {
-    let store = await TestStore(initialState: 0, useMainSerialExecutor: false) {
-      Reduce<Int, Void> { state, action in
-        return .none
+  #if !ReliableConcurrency
+    func testSettingUseMainSerialExecutorToFalse() async {
+      let store = await TestStore(initialState: 0, useMainSerialExecutor: false) {
+        Reduce<Int, Void> { state, action in
+          return .none
+        }
       }
+
+      @concurrent func runOffMainThread() async {
+        XCTAssertFalse(Thread.isMainThread)
+      }
+
+      await runOffMainThread()
+
+      _ = store
     }
+  #endif
 
-    @concurrent func runOffMainThread() async {
-      XCTAssertFalse(Thread.isMainThread)
-    }
-
-    await runOffMainThread()
-
-    _ = store
-  }
-
+  @MainActor
   func testExpectedStateEquality() async {
     struct State: Equatable {
       var count: Int = 0
@@ -153,6 +156,7 @@ final class TestStoreTests: BaseTCATestCase {
     }
   }
 
+  @MainActor
   func testExpectedStateEqualityMustModify() async {
     struct State: Equatable {
       var count: Int = 0
@@ -543,17 +547,19 @@ final class TestStoreTests: BaseTCATestCase {
     await task.cancel()
   }
 
-  func testMainSerialExecutor_AutoAssignsAndResets_False() async {
-    uncheckedUseMainSerialExecutor = false
-    XCTAssertFalse(uncheckedUseMainSerialExecutor)
-    var store: TestStore? = await TestStore(initialState: 0) {
-      EmptyReducer<Int, Void>()
+  #if !ReliableConcurrency
+    func testMainSerialExecutor_AutoAssignsAndResets_False() async {
+      uncheckedUseMainSerialExecutor = false
+      XCTAssertFalse(uncheckedUseMainSerialExecutor)
+      var store: TestStore? = await TestStore(initialState: 0) {
+        EmptyReducer<Int, Void>()
+      }
+      XCTAssertTrue(uncheckedUseMainSerialExecutor)
+      store = nil
+      XCTAssertFalse(uncheckedUseMainSerialExecutor)
+      _ = store
     }
-    XCTAssertTrue(uncheckedUseMainSerialExecutor)
-    store = nil
-    XCTAssertFalse(uncheckedUseMainSerialExecutor)
-    _ = store
-  }
+  #endif
 
   func testMainSerialExecutor_AutoAssignsAndResets_True() async {
     uncheckedUseMainSerialExecutor = true
@@ -682,6 +688,7 @@ final class TestStoreTests: BaseTCATestCase {
     await store.send(.dismiss)
   }
 
+  @MainActor
   func testDismissedStoreSend() async {
     let store = await TestStore(initialState: TestDismissCancelsEffects.State()) {
       TestDismissCancelsEffects()

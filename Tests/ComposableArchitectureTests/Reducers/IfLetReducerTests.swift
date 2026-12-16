@@ -3,6 +3,7 @@ import XCTest
 
 @available(*, deprecated, message: "TODO: Update to use case pathable syntax")
 final class IfLetReducerTests: BaseTCATestCase {
+  @MainActor
   func testNilChild() async {
     let store = await TestStore(initialState: Int?.none) {
       EmptyReducer<Int?, Void>()

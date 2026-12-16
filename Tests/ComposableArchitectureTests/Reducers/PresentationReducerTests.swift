@@ -1671,6 +1671,7 @@ final class PresentationReducerTests: BaseTCATestCase {
     }
   }
 
+  @MainActor
   func testRuntimeWarn_NilChild_SendDismissAction() async {
     struct Child: Reducer {
       struct State: Equatable {}
@@ -1727,6 +1728,7 @@ final class PresentationReducerTests: BaseTCATestCase {
     await store.send(.child(.dismiss))
   }
 
+  @MainActor
   func testRuntimeWarn_NilChild_SendChildAction() async {
     struct Child: Reducer {
       struct State: Equatable {}
@@ -2194,6 +2196,7 @@ final class PresentationReducerTests: BaseTCATestCase {
     }
   }
 
+  @MainActor
   func testPresentation_leaveChildPresented_WithLongLivingEffect() async {
     struct Child: Reducer {
       struct State: Equatable {}
@@ -2454,6 +2457,7 @@ final class PresentationReducerTests: BaseTCATestCase {
     await store.send(.tapAfter)
   }
 
+  @MainActor
   func testPresentation_leaveAlertPresentedForNonAlertActions() async {
     struct Child: Reducer {
       struct State: Equatable {
