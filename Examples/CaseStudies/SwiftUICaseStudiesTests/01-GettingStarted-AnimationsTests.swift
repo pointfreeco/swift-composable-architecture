@@ -95,7 +95,7 @@ struct AnimationTests {
       }
     }
 
-    await store.send(\.alert.resetConfirmationButtonTapped) {
+    await store.send(.alert(.presented(.resetConfirmationButtonTapped))) {
       $0 = Animations.State()
     }
 

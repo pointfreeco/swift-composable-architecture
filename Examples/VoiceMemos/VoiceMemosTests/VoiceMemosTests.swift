@@ -19,7 +19,7 @@ struct VoiceMemosTests {
       VoiceMemos()
     } withDependencies: {
       $0.audioPlayer.play = { @Sendable _ in
-        try await Task.sleep(for: .milliseconds(2_500))
+        try await Task.sleep(for: .milliseconds(2_750))
         return true
       }
       $0.audioRecorder.currentTime = { 2.5 }
@@ -46,8 +46,8 @@ struct VoiceMemosTests {
         url: deadbeefURL
       )
     }
-    await store.send(\.recordingMemo.onTask)
-    await store.send(\.recordingMemo.stopButtonTapped) {
+    await store.send(.recordingMemo(.presented(.onTask)))
+    await store.send(.recordingMemo(.presented(.stopButtonTapped))) {
       $0.recordingMemo?.mode = .encoding
     }
     await store.receive(\.recordingMemo.finalRecordingTime) {
@@ -66,7 +66,7 @@ struct VoiceMemosTests {
         )
       ]
     }
-    await store.send(\.voiceMemos[id: deadbeefURL].playButtonTapped) {
+    await store.send(.voiceMemos(.element(id: deadbeefURL, action: .playButtonTapped))) {
       $0.voiceMemos[id: deadbeefURL]?.mode = .playing(progress: 0)
     }
     await store.receive(\.voiceMemos[id: deadbeefURL].delegate.playbackStarted)
@@ -124,7 +124,7 @@ struct VoiceMemosTests {
         url: URL(fileURLWithPath: "/tmp/DEADBEEF-DEAD-BEEF-DEAD-BEEFDEADBEEF.m4a")
       )
     }
-    let recordingMemoTask = await store.send(\.recordingMemo.onTask)
+    let recordingMemoTask = await store.send(.recordingMemo(.presented(.onTask)))
     await clock.advance(by: .seconds(1))
     await store.receive(\.recordingMemo.timerUpdated) {
       $0.recordingMemo?.duration = 1
@@ -134,7 +134,7 @@ struct VoiceMemosTests {
       $0.recordingMemo?.duration = 2
     }
     await clock.advance(by: .milliseconds(500))
-    await store.send(\.recordingMemo.stopButtonTapped) {
+    await store.send(.recordingMemo(.presented(.stopButtonTapped))) {
       $0.recordingMemo?.mode = .encoding
     }
     await store.receive(\.recordingMemo.finalRecordingTime) {
@@ -171,7 +171,7 @@ struct VoiceMemosTests {
       $0.alert = AlertState { TextState("Permission is required to record voice memos.") }
       $0.audioRecorderPermission = .denied
     }
-    await store.send(\.alert.dismiss) {
+    await store.send(.alert(.dismiss)) {
       $0.alert = nil
     }
     await store.send(.openSettingsButtonTapped).finish()
@@ -205,7 +205,7 @@ struct VoiceMemosTests {
         url: deadbeefURL
       )
     }
-    await store.send(\.recordingMemo.onTask)
+    await store.send(.recordingMemo(.presented(.onTask)))
 
     didFinish.continuation.finish(throwing: SomeError())
     await store.receive(\.recordingMemo.audioRecorderDidFinish.failure)
@@ -237,7 +237,7 @@ struct VoiceMemosTests {
     }
     await store.withExhaustivity(.off(showSkippedAssertions: true)) {
       await store.send(.recordButtonTapped)
-      await store.send(\.recordingMemo.onTask)
+      await store.send(.recordingMemo(.presented(.onTask)))
       didFinish.continuation.finish(throwing: SomeError())
       await store.receive(\.recordingMemo.delegate.didFinish.failure) {
         $0.alert = AlertState { TextState("Voice memo recording failed.") }
@@ -272,7 +272,7 @@ struct VoiceMemosTests {
       $0.continuousClock = clock
     }
 
-    await store.send(\.voiceMemos[id: url].playButtonTapped) {
+    await store.send(.voiceMemos(.element(id: url, action: .playButtonTapped))) {
       $0.voiceMemos[id: url]?.mode = .playing(progress: 0)
     }
     await store.receive(\.voiceMemos[id: url].delegate.playbackStarted)
@@ -315,7 +315,7 @@ struct VoiceMemosTests {
       $0.continuousClock = clock
     }
 
-    let task = await store.send(\.voiceMemos[id: url].playButtonTapped) {
+    let task = await store.send(.voiceMemos(.element(id: url, action: .playButtonTapped))) {
       $0.voiceMemos[id: url]?.mode = .playing(progress: 0)
     }
     await store.receive(\.voiceMemos[id: url].delegate.playbackStarted)
@@ -347,7 +347,7 @@ struct VoiceMemosTests {
       VoiceMemos()
     }
 
-    await store.send(\.voiceMemos[id: url].playButtonTapped) {
+    await store.send(.voiceMemos(.element(id: url, action: .playButtonTapped))) {
       $0.voiceMemos[id: url]?.mode = .notPlaying
     }
   }
@@ -452,7 +452,7 @@ struct VoiceMemosTests {
       $0.continuousClock = clock
     }
 
-    await store.send(\.voiceMemos[id: url].playButtonTapped) {
+    await store.send(.voiceMemos(.element(id: url, action: .playButtonTapped))) {
       $0.voiceMemos[id: url]?.mode = .playing(progress: 0)
     }
     await store.receive(\.voiceMemos[id: url].delegate.playbackStarted)

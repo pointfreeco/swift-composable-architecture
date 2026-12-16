@@ -25,15 +25,15 @@ struct SharedStateFileStorageTests {
       SharedStateFileStorage()
     }
 
-    await store.send(\.counter.incrementButtonTapped) {
+    await store.send(.counter(.incrementButtonTapped)) {
       $0.counter.$stats.withLock { $0.increment() }
     }
 
-    await store.send(\.counter.decrementButtonTapped) {
+    await store.send(.counter(.decrementButtonTapped)) {
       $0.counter.$stats.withLock { $0.decrement() }
     }
 
-    await store.send(\.profile.resetStatsButtonTapped) {
+    await store.send(.profile(.resetStatsButtonTapped)) {
       $0.profile.$stats.withLock { $0 = Stats() }
     }
   }
@@ -44,7 +44,7 @@ struct SharedStateFileStorageTests {
       SharedStateFileStorage()
     }
 
-    await store.send(\.counter.isPrimeButtonTapped) {
+    await store.send(.counter(.isPrimeButtonTapped)) {
       $0.counter.alert = AlertState {
         TextState("👎 The number 0 is not prime :(")
       }

@@ -16,7 +16,15 @@ PLATFORM_ID = $(shell echo "$(DESTINATION)" | sed -E "s/.+,id=(.+)/\1/")
 
 SCHEME = ComposableArchitecture
 
-WORKSPACE = ComposableArchitecture.xcworkspace
+WORKSPACE = .github/package.xcworkspace
+
+PROJECT =
+
+ifneq ($(PROJECT),)
+	XCODEBUILD_CONTAINER = -project $(PROJECT)
+else
+	XCODEBUILD_CONTAINER = -workspace $(WORKSPACE)
+endif
 
 XCODEBUILD_ARGUMENT = test
 
@@ -26,7 +34,7 @@ XCODEBUILD_FLAGS = \
 	-destination $(DESTINATION) \
 	-scheme "$(SCHEME)" \
 	-skipMacroValidation \
-	-workspace $(WORKSPACE)
+	$(XCODEBUILD_CONTAINER)
 
 XCODEBUILD_COMMAND = xcodebuild $(XCODEBUILD_ARGUMENT) $(XCODEBUILD_FLAGS)
 

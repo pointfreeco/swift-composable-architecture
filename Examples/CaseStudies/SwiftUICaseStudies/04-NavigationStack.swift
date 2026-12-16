@@ -151,7 +151,7 @@ struct FloatingMenuView: View {
       VStack(alignment: .center) {
         Text("Total count: \(viewState.total)")
         Button("Pop to root") {
-          store.send(.popToRoot, animation: .default)
+          withAnimation { _ = store.send(.popToRoot) }
         }
         Menu("Current stack") {
           ForEach(viewState.currentStack) { screen in
@@ -161,7 +161,7 @@ struct FloatingMenuView: View {
             .disabled(screen == viewState.currentStack.first)
           }
           Button("Root") {
-            store.send(.popToRoot, animation: .default)
+            withAnimation { _ = store.send(.popToRoot) }
           }
         }
       }
@@ -386,12 +386,13 @@ struct ScreenC {
       case .startButtonTapped:
         state.isTimerRunning = true
         return .run { send in
-          for await _ in self.mainQueue.timer(interval: 1) {
-            await send(.timerTick)
+          await withTaskCancellation(id: CancelID.timer) {
+            for await _ in self.mainQueue.timer(interval: 1) {
+              await send(.timerTick)
+            }
           }
+          await send(.stopButtonTapped)
         }
-        .cancellable(id: CancelID.timer)
-        .concatenate(with: .send(.stopButtonTapped))
 
       case .stopButtonTapped:
         state.isTimerRunning = false

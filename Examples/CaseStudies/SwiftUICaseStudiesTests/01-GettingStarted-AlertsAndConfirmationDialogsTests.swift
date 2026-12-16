@@ -25,11 +25,11 @@ struct AlertsAndConfirmationDialogsTests {
         TextState("This is an alert")
       }
     }
-    await store.send(\.alert.incrementButtonTapped) {
+    await store.send(.alert(.presented(.incrementButtonTapped))) {
       $0.alert = AlertState { TextState("Incremented!") }
       $0.count = 1
     }
-    await store.send(\.alert.dismiss) {
+    await store.send(.alert(.dismiss)) {
       $0.alert = nil
     }
   }
@@ -57,7 +57,7 @@ struct AlertsAndConfirmationDialogsTests {
         TextState("This is a confirmation dialog.")
       }
     }
-    await store.send(\.confirmationDialog.incrementButtonTapped) {
+    await store.send(.confirmationDialog(.presented(.incrementButtonTapped))) {
       $0.alert = AlertState { TextState("Incremented!") }
       $0.confirmationDialog = nil
       $0.count = 1

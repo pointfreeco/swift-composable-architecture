@@ -2,6 +2,29 @@ import OrderedCollections
 import SwiftUI
 
 extension Store where State: ObservableState {
+  #if ComposableArchitecture2DeprecationOverloads
+    @_disfavoredOverload
+    public func scope<ElementID, ElementState, ElementAction>(
+      _ state: WritableKeyPath<State, IdentifiedArray<ElementID, ElementState>>,
+      action: CaseKeyPath<Action, IdentifiedAction<ElementID, ElementAction>>,
+      fileID: StaticString = #fileID,
+      filePath: StaticString = #filePath,
+      line: UInt = #line,
+      column: UInt = #column
+    ) -> some RandomAccessCollection<Store<ElementState, ElementAction>> {
+      if !core.canStoreCacheChildren {
+        reportIssue(
+          uncachedStoreWarning(self),
+          fileID: fileID,
+          filePath: filePath,
+          line: line,
+          column: column
+        )
+      }
+      return _StoreCollection(self.scope(state, action: action))
+    }
+  #endif
+
   /// Scopes the store of an identified collection to a collection of stores.
   ///
   /// This operator is most often used with SwiftUI's `ForEach` view. For example, suppose you
@@ -67,6 +90,14 @@ extension Store where State: ObservableState {
   ///   - filePath: The filePath.
   ///   - line: The line.
   /// - Returns: An collection of stores of child state.
+  #if ComposableArchitecture2DeprecationOverloads && ComposableArchitecture2Deprecations
+    @available(*, deprecated, message: "Scope using a writable key path, instead")
+  #elseif ComposableArchitecture2DeprecationOverloads
+    @available(iOS, deprecated: 9999, message: "Scope using a writable key path, instead")
+    @available(macOS, deprecated: 9999, message: "Scope using a writable key path, instead")
+    @available(tvOS, deprecated: 9999, message: "Scope using a writable key path, instead")
+    @available(watchOS, deprecated: 9999, message: "Scope using a writable key path, instead")
+  #endif
   @_disfavoredOverload
   public func scope<ElementID, ElementState, ElementAction>(
     _ state: KeyPath<State, IdentifiedArray<ElementID, ElementState>>,

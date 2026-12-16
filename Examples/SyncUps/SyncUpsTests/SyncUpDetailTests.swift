@@ -51,7 +51,7 @@ struct SyncUpDetailTests {
       $0.speechClient.authorizationStatus = { .denied }
     }
 
-    await store.send(\.destination.alert.openSettings) {
+    await store.send(.destination(.presented(.alert(.openSettings)))) {
       $0.destination = nil
     }
     #expect(settingsOpened.value)
@@ -70,7 +70,7 @@ struct SyncUpDetailTests {
       $0.speechClient.authorizationStatus = { .denied }
     }
 
-    await store.send(\.destination.alert.continueWithoutRecording) {
+    await store.send(.destination(.presented(.alert(.continueWithoutRecording)))) {
       $0.destination = nil
     }
 
@@ -104,8 +104,8 @@ struct SyncUpDetailTests {
     }
 
     syncUp.title = "Blob's Meeting"
-    await store.send(\.destination.edit.binding.syncUp, syncUp) {
-      $0.destination?.modify(\.edit) { $0.syncUp.title = "Blob's Meeting" }
+    await store.send(.destination(.presented(.edit(.binding(.set(\.syncUp, syncUp)))))) {
+      try $0.destination?.modify(\.edit) { $0.syncUp.title = "Blob's Meeting" }
     }
 
     await store.send(.doneEditingButtonTapped) {
@@ -128,7 +128,7 @@ struct SyncUpDetailTests {
     await store.send(.deleteButtonTapped) {
       $0.destination = .alert(.deleteSyncUp)
     }
-    await store.send(\.destination.alert.confirmDeletion) {
+    await store.send(.destination(.presented(.alert(.confirmDeletion)))) {
       $0.destination = nil
     }
     #expect(store.isDismissed)

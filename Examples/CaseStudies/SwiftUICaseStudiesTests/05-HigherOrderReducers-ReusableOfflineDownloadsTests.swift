@@ -74,7 +74,7 @@ struct ReusableComponentsDownloadComponentTests {
       }
     }
 
-    await store.send(\.alert.stopButtonTapped) {
+    await store.send(.alert(.presented(.stopButtonTapped))) {
       $0.alert = nil
       $0.mode = .notDownloaded
     }
@@ -150,7 +150,7 @@ struct ReusableComponentsDownloadComponentTests {
       }
     }
 
-    await store.send(\.alert.deleteButtonTapped) {
+    await store.send(.alert(.presented(.deleteButtonTapped))) {
       $0.alert = nil
       $0.mode = .notDownloaded
     }

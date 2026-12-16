@@ -18,24 +18,32 @@ struct AppFeatureTests {
 
     let sharedSyncUp = try #require(Shared($syncUps[id: syncUp.id]))
 
-    await store.send(\.path.push, (id: 0, .detail(SyncUpDetail.State(syncUp: sharedSyncUp)))) {
+    await store.send(.path(.push(id: 0, state: .detail(SyncUpDetail.State(syncUp: sharedSyncUp)))))
+    {
       $0.path[id: 0] = .detail(SyncUpDetail.State(syncUp: sharedSyncUp))
     }
 
-    await store.send(\.path[id: 0].detail.editButtonTapped) {
-      $0.path[id: 0]?.modify(\.detail) { $0.destination = .edit(SyncUpForm.State(syncUp: syncUp)) }
+    await store.send(.path(.element(id: 0, action: .detail(.editButtonTapped)))) {
+      try $0.path[id: 0]?.modify(\.detail) {
+        $0.destination = .edit(SyncUpForm.State(syncUp: syncUp))
+      }
     }
 
     var newSyncUp = syncUp
     newSyncUp.title = "Blob"
-    await store.send(\.path[id: 0].detail.destination.edit.binding.syncUp, newSyncUp) {
-      $0.path[id: 0]?.modify(\.detail) {
-        $0.destination?.modify(\.edit) { $0.syncUp.title = "Blob" }
+    await store.send(
+      .path(
+        .element(
+          id: 0,
+          action: .detail(.destination(.presented(.edit(.binding(.set(\.syncUp, newSyncUp))))))))
+    ) {
+      try $0.path[id: 0]?.modify(\.detail) {
+        try $0.destination?.modify(\.edit) { $0.syncUp.title = "Blob" }
       }
     }
 
-    await store.send(\.path[id: 0].detail.doneEditingButtonTapped) {
-      $0.path[id: 0]?.modify(\.detail) {
+    await store.send(.path(.element(id: 0, action: .detail(.doneEditingButtonTapped)))) {
+      try $0.path[id: 0]?.modify(\.detail) {
         $0.destination = nil
         $0.$syncUp.withLock { $0.title = "Blob" }
       }
@@ -53,16 +61,19 @@ struct AppFeatureTests {
 
     let sharedSyncUp = try #require(Shared($syncUps[id: syncUp.id]))
 
-    await store.send(\.path.push, (id: 0, .detail(SyncUpDetail.State(syncUp: sharedSyncUp)))) {
+    await store.send(.path(.push(id: 0, state: .detail(SyncUpDetail.State(syncUp: sharedSyncUp)))))
+    {
       $0.path[id: 0] = .detail(SyncUpDetail.State(syncUp: sharedSyncUp))
     }
 
-    await store.send(\.path[id: 0].detail.deleteButtonTapped) {
-      $0.path[id: 0]?.modify(\.detail) { $0.destination = .alert(.deleteSyncUp) }
+    await store.send(.path(.element(id: 0, action: .detail(.deleteButtonTapped)))) {
+      try $0.path[id: 0]?.modify(\.detail) { $0.destination = .alert(.deleteSyncUp) }
     }
 
-    await store.send(\.path[id: 0].detail.destination.alert.confirmDeletion) {
-      $0.path[id: 0]?.modify(\.detail) { $0.destination = nil }
+    await store.send(
+      .path(.element(id: 0, action: .detail(.destination(.presented(.alert(.confirmDeletion))))))
+    ) {
+      try $0.path[id: 0]?.modify(\.detail) { $0.destination = nil }
       $0.syncUpsList.$syncUps.withLock { $0 = [] }
     }
 
@@ -111,14 +122,14 @@ struct AppFeatureTests {
     }
 
     await store.withExhaustivity(.off) {
-      await store.send(\.path[id: 1].record.onTask)
+      await store.send(.path(.element(id: 1, action: .record(.onTask))))
       await store.receive(\.path.popFrom) {
         #expect($0.path.count == 1)
       }
     }
     await store.finish()
     store.assert {
-      $0.path[id: 0]?.modify(\.detail) {
+      try $0.path[id: 0]?.modify(\.detail) {
         $0.$syncUp.withLock {
           $0.meetings = [
             Meeting(

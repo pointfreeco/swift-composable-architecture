@@ -59,7 +59,11 @@ struct TodosTests {
       Todos()
     }
 
-    await store.send(\.todos[id: UUID(0)].binding.description, "Learn Composable Architecture") {
+    await store.send(
+      .todos(
+        .element(
+          id: UUID(0), action: .binding(.set(\.description, "Learn Composable Architecture"))))
+    ) {
       $0.todos[id: UUID(0)]?.description = "Learn Composable Architecture"
     }
   }
@@ -87,7 +91,7 @@ struct TodosTests {
       $0.continuousClock = clock
     }
 
-    await store.send(\.todos[id: UUID(0)].binding.isComplete, true) {
+    await store.send(.todos(.element(id: UUID(0), action: .binding(.set(\.isComplete, true))))) {
       $0.todos[id: UUID(0)]?.isComplete = true
     }
     await clock.advance(by: .seconds(1))
@@ -122,11 +126,11 @@ struct TodosTests {
       $0.continuousClock = clock
     }
 
-    await store.send(\.todos[id: UUID(0)].binding.isComplete, true) {
+    await store.send(.todos(.element(id: UUID(0), action: .binding(.set(\.isComplete, true))))) {
       $0.todos[id: UUID(0)]?.isComplete = true
     }
     await clock.advance(by: .milliseconds(500))
-    await store.send(\.todos[id: UUID(0)].binding.isComplete, false) {
+    await store.send(.todos(.element(id: UUID(0), action: .binding(.set(\.isComplete, false))))) {
       $0.todos[id: UUID(0)]?.isComplete = false
     }
     await clock.advance(by: .seconds(1))
@@ -258,7 +262,7 @@ struct TodosTests {
       $0.continuousClock = clock
     }
 
-    await store.send(\.binding.editMode, .active) {
+    await store.send(.binding(.set(\.editMode, .active))) {
       $0.editMode = .active
     }
     await store.send(.move([0], 2)) {
@@ -306,10 +310,10 @@ struct TodosTests {
       $0.uuid = .incrementing
     }
 
-    await store.send(\.binding.editMode, .active) {
+    await store.send(.binding(.set(\.editMode, .active))) {
       $0.editMode = .active
     }
-    await store.send(\.binding.filter, .completed) {
+    await store.send(.binding(.set(\.filter, .completed))) {
       $0.filter = .completed
     }
     await store.send(.move([0], 2)) {
@@ -345,10 +349,12 @@ struct TodosTests {
       Todos()
     }
 
-    await store.send(\.binding.filter, .completed) {
+    await store.send(.binding(.set(\.filter, .completed))) {
       $0.filter = .completed
     }
-    await store.send(\.todos[id: UUID(1)].binding.description, "Did this already") {
+    await store.send(
+      .todos(.element(id: UUID(1), action: .binding(.set(\.description, "Did this already"))))
+    ) {
       $0.todos[id: UUID(1)]?.description = "Did this already"
     }
   }
