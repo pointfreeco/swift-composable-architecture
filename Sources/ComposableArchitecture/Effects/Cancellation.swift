@@ -117,6 +117,29 @@ extension Effect {
   }
 }
 
+#if ReliableConcurrency
+  public typealias WithTaskCancellationOperation<T> =
+    nonisolated(nonsending) @Sendable () async throws -> T
+#else
+  public typealias WithTaskCancellationOperation<T> = @Sendable () async throws -> T
+#endif
+
+#if ReliableConcurrency
+  @MainActor
+  public func withTaskCancellation<T: Sendable>(
+    id: some Hashable & Sendable,
+    cancelInFlight: Bool = false,
+    operation: @escaping WithTaskCancellationOperation<T>
+  ) async rethrows -> T {
+    try await withTaskCancellation(
+      id: id,
+      cancelInFlight: cancelInFlight,
+      isolation: MainActor.shared,
+      operation: operation
+    )
+  }
+#endif
+
 /// Execute an operation with a cancellation identifier.
 ///
 /// If the operation is in-flight when `Task.cancel(id:)` is called with the same identifier, the
@@ -160,11 +183,12 @@ extension Effect {
 ///   - operation: An async operation.
 /// - Throws: An error thrown by the operation.
 /// - Returns: A value produced by operation.
+
 public func withTaskCancellation<T: Sendable>(
   id: some Hashable & Sendable,
   cancelInFlight: Bool = false,
   isolation: isolated (any Actor)? = #isolation,
-  operation: @escaping @Sendable () async throws -> T
+  operation: @escaping WithTaskCancellationOperation<T>
 ) async rethrows -> T {
   @Dependency(\.navigationIDPath) var navigationIDPath
 
@@ -174,7 +198,15 @@ public func withTaskCancellation<T: Sendable>(
       if cancelInFlight {
         $0.cancel(id: id, path: navigationIDPath)
       }
-      let task = Task { try await operation() }
+      #if ReliableConcurrency
+        let task = MainActor.assumeIsolated {
+          Task.immediateOnMainActorIfReliable {
+            try await operation()
+          }
+        }
+      #else
+        let task = Task { try await operation() }
+      #endif
       let cancellable = AnyCancellable { @Sendable in task.cancel() }
       $0.insert(cancellable, at: id, path: navigationIDPath)
       return (cancellable, task)

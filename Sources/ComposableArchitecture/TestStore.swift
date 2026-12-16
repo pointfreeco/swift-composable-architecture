@@ -579,7 +579,7 @@ public final class TestStore<State: Equatable, Action> {
     let duration = duration ?? self.timeout
     let clock = ContinuousClock()
     let deadline = clock.now.advanced(by: duration)
-    await Task.megaYield()
+    await megaYield()
     while !self.reducer.inFlightEffects.isEmpty {
       guard clock.now < deadline
       else {
@@ -1358,7 +1358,7 @@ extension TestStore where Action: Equatable {
           column: column
         )
       }()
-      await Task.megaYield()
+      await megaYield()
     }
   }
 }
@@ -1549,7 +1549,7 @@ extension TestStore {
           column: column
         )
       }()
-      await Task.megaYield()
+      await megaYield()
     }
   }
 
@@ -1651,7 +1651,7 @@ extension TestStore {
           column: column
         )
       }()
-      await Task.megaYield()
+      await megaYield()
     }
   }
 
@@ -1731,7 +1731,7 @@ extension TestStore {
           column: column
         )
       }()
-      await Task.megaYield()
+      await megaYield()
     }
   }
 
@@ -1855,7 +1855,7 @@ extension TestStore {
     let clock = ContinuousClock()
     let deadline = clock.now.advanced(by: duration)
 
-    await Task.megaYield()
+    await megaYield()
     while !Task.isCancelled {
       await Task.detached(priority: .background) { await Task.yield() }.value
 
@@ -1944,16 +1944,24 @@ extension TestStore {
     @available(*, deprecated, message: "Send the action directly, instead: 'store.send(.action)'")
   #else
     @available(
-      iOS, deprecated: 9999, message: "Send the action directly, instead: 'store.send(.action)'"
+      iOS,
+      deprecated: 9999,
+      message: "Send the action directly, instead: 'store.send(.action)'"
     )
     @available(
-      macOS, deprecated: 9999, message: "Send the action directly, instead: 'store.send(.action)'"
+      macOS,
+      deprecated: 9999,
+      message: "Send the action directly, instead: 'store.send(.action)'"
     )
     @available(
-      tvOS, deprecated: 9999, message: "Send the action directly, instead: 'store.send(.action)'"
+      tvOS,
+      deprecated: 9999,
+      message: "Send the action directly, instead: 'store.send(.action)'"
     )
     @available(
-      watchOS, deprecated: 9999, message: "Send the action directly, instead: 'store.send(.action)'"
+      watchOS,
+      deprecated: 9999,
+      message: "Send the action directly, instead: 'store.send(.action)'"
     )
   #endif
   @_disfavoredOverload
@@ -2008,28 +2016,33 @@ extension TestStore {
   ///   sending the action.
   #if ComposableArchitecture2Deprecations
     @available(
-      *, deprecated,
+      *,
+      deprecated,
       message:
         "Send the action directly with its associated value, instead: 'store.send(.action(value))'"
     )
   #else
     @available(
-      iOS, deprecated: 9999,
+      iOS,
+      deprecated: 9999,
       message:
         "Send the action directly with its associated value, instead: 'store.send(.action(value))'"
     )
     @available(
-      macOS, deprecated: 9999,
+      macOS,
+      deprecated: 9999,
       message:
         "Send the action directly with its associated value, instead: 'store.send(.action(value))'"
     )
     @available(
-      tvOS, deprecated: 9999,
+      tvOS,
+      deprecated: 9999,
       message:
         "Send the action directly with its associated value, instead: 'store.send(.action(value))'"
     )
     @available(
-      watchOS, deprecated: 9999,
+      watchOS,
+      deprecated: 9999,
       message:
         "Send the action directly with its associated value, instead: 'store.send(.action(value))'"
     )
@@ -2090,7 +2103,7 @@ extension TestStore {
     line: UInt = #line,
     column: UInt = #column
   ) async {
-    await Task.megaYield()
+    await megaYield()
     _ = {
       self._skipReceivedActions(
         strict: strict,
@@ -2179,7 +2192,7 @@ extension TestStore {
     line: UInt = #line,
     column: UInt = #column
   ) async {
-    await Task.megaYield()
+    await megaYield()
     _ = {
       self._skipInFlightEffects(
         strict: strict,
@@ -2342,7 +2355,7 @@ public struct TestStoreTask: Hashable, Sendable {
     column: UInt = #column
   ) async {
     let duration = duration ?? self.timeout
-    await Task.megaYield()
+    await megaYield()
     do {
       try await withThrowingTaskGroup(of: Void.self) { group in
         group.addTask { await self.rawValue?.cancellableValue }
@@ -2447,10 +2460,14 @@ class TestReducer<State: Equatable, Action>: Reducer {
           .handleEvents(
             receiveSubscription: { _ in
               self?.inFlightEffects.insert(effect)
-              Task {
-                await Task.megaYield()
+              #if ReliableConcurrency
                 effectDidSubscribe.continuation.yield()
-              }
+              #else
+                Task {
+                  await megaYield()
+                  effectDidSubscribe.continuation.yield()
+                }
+              #endif
             },
             receiveCompletion: { [weak self] _ in
               self?.inFlightEffects.remove(effect)
@@ -2584,3 +2601,9 @@ private func _withIssueContext<R>(
   await Task.yield()
   return result
 }
+
+#if ReliableConcurrency
+  nonisolated(nonsending) func megaYield() async {}
+#else
+  func megaYield() async { await Task.megaYield() }
+#endif

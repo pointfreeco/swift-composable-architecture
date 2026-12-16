@@ -2,6 +2,17 @@
 import Foundation
 import SwiftUI
 
+#if ReliableConcurrency && compiler(>=6.2)
+  public typealias EffectOperation<Action> =
+    nonisolated(nonsending) @Sendable (_ send: Send<Action>) async -> Void
+public typealias EffectThrowingOperation<Action> = nonisolated(nonsending) @Sendable (_ send: Send<Action>) async throws -> Void
+public typealias EffectErrorHandler<Action> = (nonisolated(nonsending) @Sendable (_ error: any Error, _ send: Send<Action>) async -> Void)
+#else
+  public typealias EffectOperation<Action> = @Sendable (_ send: Send<Action>) async -> Void
+public typealias EffectThrowingOperation<Action> = @Sendable (_ send: Send<Action>) async throws -> Void
+public typealias EffectErrorHandler<Action> = (@Sendable (_ error: any Error, _ send: Send<Action>) async -> Void)
+#endif
+
 public struct Effect<Action>: Sendable {
   @usableFromInline
   enum Operation: Sendable {
@@ -10,7 +21,7 @@ public struct Effect<Action>: Sendable {
     case run(
       name: String? = nil,
       priority: TaskPriority? = nil,
-      operation: @Sendable (_ send: Send<Action>) async -> Void
+      operation: EffectOperation<Action>
     )
   }
 
@@ -92,8 +103,8 @@ extension Effect {
   public static func run(
     priority: TaskPriority? = nil,
     name: String? = nil,
-    operation: @escaping @Sendable (_ send: Send<Action>) async throws -> Void,
-    catch handler: (@Sendable (_ error: any Error, _ send: Send<Action>) async -> Void)? = nil,
+    operation: @escaping EffectThrowingOperation<Action>,
+    catch handler: EffectErrorHandler<Action>? = nil,
     fileID: StaticString = #fileID,
     filePath: StaticString = #filePath,
     line: UInt = #line,

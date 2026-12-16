@@ -1,4 +1,4 @@
-import Combine
+@preconcurrency import Combine
 
 extension Effect {
   /// Creates an effect from a Combine publisher.
@@ -32,13 +32,25 @@ public struct _EffectPublisher<Action>: Publisher {
       return publisher
     case .run(let name, let priority, let operation):
       return .create { subscriber in
-        let task = Task(name: name, priority: priority) { @MainActor in
-          defer { subscriber.send(completion: .finished) }
-          await operation(Send { subscriber.send($0) })
-        }
-        return AnyCancellable { @Sendable in
-          task.cancel()
-        }
+        #if ReliableConcurrency
+          MainActor.assumeIsolated {
+            let task = Task.immediateOnMainActorIfReliable(name: name, priority: priority) {
+              defer { subscriber.send(completion: .finished) }
+              await operation(Send { subscriber.send($0) })
+            }
+            return AnyCancellable { @Sendable in
+              task.cancel()
+            }
+          }
+        #else
+          let task = Task(name: name, priority: priority) { @MainActor in
+            defer { subscriber.send(completion: .finished) }
+            await operation(Send { subscriber.send($0) })
+          }
+          return AnyCancellable { @Sendable in
+            task.cancel()
+          }
+        #endif
       }
     }
   }

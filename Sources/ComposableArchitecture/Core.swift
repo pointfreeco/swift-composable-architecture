@@ -145,8 +145,12 @@ final class RootCore<Root: Reducer>: Core {
 
         if !didComplete {
           let task = Task<Void, Never> { @MainActor in
-            for await _ in AsyncStream<Void>.never {}
-            effectCancellable.cancel()
+            nonisolated(unsafe) let effectCancellable = effectCancellable
+            await withTaskCancellationHandler {
+              for await _ in AsyncStream<Void>.never {}
+            } onCancel: {
+              effectCancellable.cancel()
+            }
           }
           boxedTask.wrappedValue = task
           tasks.withValue { $0.append(task) }
@@ -156,7 +160,7 @@ final class RootCore<Root: Reducer>: Core {
         }
       case .run(let name, let priority, let operation):
         withEscapedDependencies { continuation in
-          let task = Task(name: name, priority: priority) { @MainActor [weak self] in
+          let task = Task.immediateOnMainActorIfReliable(name: name, priority: priority) { [weak self] in
             let isCompleted = LockIsolated(false)
             defer { isCompleted.setValue(true) }
             await operation(
@@ -199,7 +203,7 @@ final class RootCore<Root: Reducer>: Core {
     }
 
     guard !tasks.isEmpty else { return nil }
-    return Task { @MainActor in
+    return Task.immediateOnMainActorIfReliable { @MainActor in
       await withTaskCancellationHandler {
         var index = tasks.startIndex
         while index < tasks.endIndex {

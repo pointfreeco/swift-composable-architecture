@@ -18,6 +18,15 @@ let package = Package(
     )
   ],
   traits: [
+    // NB: this is temporary while testing, remove later
+    .default(enabledTraits: ["ReliableConcurrency"]),
+    .trait(
+      name: "ReliableConcurrency",
+      description: """
+        Prepare for the next major release by embracing 'nonisolated(nonsending)' in your \
+        dependencies to make tests faster and deterministic.
+        """
+    ),
     .trait(
       name: "ComposableArchitecture2Deprecations",
       description: """
@@ -48,6 +57,7 @@ let package = Package(
         ),
       ]
     ),
+    // TODO: expand clocks versions to 2.0
     .package(url: "https://github.com/pointfreeco/swift-clocks", from: "1.0.4"),
     .package(url: "https://github.com/pointfreeco/swift-concurrency-extras", from: "1.2.0"),
     .package(url: "https://github.com/pointfreeco/swift-custom-dump", from: "1.3.2"),
