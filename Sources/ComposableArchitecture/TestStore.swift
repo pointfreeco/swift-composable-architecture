@@ -470,11 +470,13 @@ public final class TestStore<State: Equatable, Action> {
   public var exhaustivity: Exhaustivity = .on
 
   /// Serializes all async work to the main thread for the lifetime of the test store.
-  public var useMainSerialExecutor: Bool {
-    get { uncheckedUseMainSerialExecutor }
-    set { uncheckedUseMainSerialExecutor = newValue }
-  }
-  private let originalUseMainSerialExecutor = uncheckedUseMainSerialExecutor
+  #if !ReliableConcurrency
+    public var useMainSerialExecutor: Bool {
+      get { uncheckedUseMainSerialExecutor }
+      set { uncheckedUseMainSerialExecutor = newValue }
+    }
+    private let originalUseMainSerialExecutor = uncheckedUseMainSerialExecutor
+  #endif
 
   /// The current state of the test store.
   ///
@@ -553,7 +555,9 @@ public final class TestStore<State: Equatable, Action> {
     self.store = Store(initialState: reducer.state) { reducer }
     self.timeout = .seconds(1)
     self.sharedChangeTracker = sharedChangeTracker
-    self.useMainSerialExecutor = useMainSerialExecutor
+    #if !ReliableConcurrency
+      self.useMainSerialExecutor = useMainSerialExecutor
+    #endif
     self.reducer.store = self
   }
 
@@ -579,7 +583,7 @@ public final class TestStore<State: Equatable, Action> {
     let duration = duration ?? self.timeout
     let clock = ContinuousClock()
     let deadline = clock.now.advanced(by: duration)
-    await megaYield()
+    await _megaYield()
     while !self.reducer.inFlightEffects.isEmpty {
       guard clock.now < deadline
       else {
@@ -611,13 +615,15 @@ public final class TestStore<State: Equatable, Action> {
         )
         return
       }
-      await Task.yield()
+      await _yield()
     }
     self.assertNoSharedChanges(fileID: fileID, filePath: filePath, line: line, column: column)
   }
 
   deinit {
-    uncheckedUseMainSerialExecutor = self.originalUseMainSerialExecutor
+    #if !ReliableConcurrency
+      uncheckedUseMainSerialExecutor = self.originalUseMainSerialExecutor
+    #endif
     mainActorNow { self.completed() }
   }
 
@@ -943,8 +949,8 @@ extension TestStore {
           column: column
         )
       )
-      if uncheckedUseMainSerialExecutor {
-        await Task.yield()
+      if !usingReliableConcurrency && uncheckedUseMainSerialExecutor {
+        await _yield()
       } else {
         for await _ in self.reducer.effectDidSubscribe.stream {
           break
@@ -980,7 +986,7 @@ extension TestStore {
       }
       // NB: Give concurrency runtime more time to kick off effects so users don't need to manually
       //     instrument their effects.
-      await Task.megaYield(count: 20)
+      await _megaYield()
       return .init(rawValue: task.rawValue, timeout: self.timeout)
     }
   }
@@ -1358,7 +1364,7 @@ extension TestStore where Action: Equatable {
           column: column
         )
       }()
-      await megaYield()
+      await _megaYield()
     }
   }
 }
@@ -1549,7 +1555,7 @@ extension TestStore {
           column: column
         )
       }()
-      await megaYield()
+      await _megaYield()
     }
   }
 
@@ -1651,7 +1657,7 @@ extension TestStore {
           column: column
         )
       }()
-      await megaYield()
+      await _megaYield()
     }
   }
 
@@ -1731,7 +1737,7 @@ extension TestStore {
           column: column
         )
       }()
-      await megaYield()
+      await _megaYield()
     }
   }
 
@@ -1855,9 +1861,11 @@ extension TestStore {
     let clock = ContinuousClock()
     let deadline = clock.now.advanced(by: duration)
 
-    await megaYield()
+    await _megaYield()
     while !Task.isCancelled {
-      await Task.detached(priority: .background) { await Task.yield() }.value
+      #if !ReliableConcurrency
+        await Task.detached(priority: .background) { await Task.yield() }.value
+      #endif
 
       switch self.exhaustivity {
       case .on:
@@ -2103,7 +2111,7 @@ extension TestStore {
     line: UInt = #line,
     column: UInt = #column
   ) async {
-    await megaYield()
+    await _megaYield()
     _ = {
       self._skipReceivedActions(
         strict: strict,
@@ -2192,7 +2200,7 @@ extension TestStore {
     line: UInt = #line,
     column: UInt = #column
   ) async {
-    await megaYield()
+    await _megaYield()
     _ = {
       self._skipInFlightEffects(
         strict: strict,
@@ -2355,7 +2363,7 @@ public struct TestStoreTask: Hashable, Sendable {
     column: UInt = #column
   ) async {
     let duration = duration ?? self.timeout
-    await megaYield()
+    await _megaYield()
     do {
       try await withThrowingTaskGroup(of: Void.self) { group in
         group.addTask { await self.rawValue?.cancellableValue }
@@ -2464,7 +2472,7 @@ class TestReducer<State: Equatable, Action>: Reducer {
                 effectDidSubscribe.continuation.yield()
               #else
                 Task {
-                  await megaYield()
+                  await _megaYield()
                   effectDidSubscribe.continuation.yield()
                 }
               #endif
@@ -2598,12 +2606,16 @@ private func _withIssueContext<R>(
     isolation: isolation,
     operation: operation
   )
-  await Task.yield()
+  await _yield()
   return result
 }
 
 #if ReliableConcurrency
-  nonisolated(nonsending) func megaYield() async {}
+  package nonisolated(nonsending) func _megaYield() async {}
+  package nonisolated(nonsending) func _yield() async {}
+  private let usingReliableConcurrency = true
 #else
-  func megaYield() async { await Task.megaYield() }
+  package func _megaYield() async { await Task.megaYield() }
+  package nonisolated(nonsending) func _yield() async { await Task.yield() }
+  private let usingReliableConcurrency = false
 #endif
