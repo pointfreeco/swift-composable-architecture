@@ -280,6 +280,8 @@ extension ReducerMacro: MemberMacro {
       var storeCases: [String] = []
       var storeScopes: [String] = []
       var storeCasePathProperties: [String] = []
+      var storeCaseKeyPathReflections: [String] = []
+      var storeCaseKeyPathAppends: [String] = []
 
       for enumCaseElement in enumCaseElements {
         stateCaseDecls.append(enumCaseElement.stateCaseDecl)
@@ -290,7 +292,21 @@ extension ReducerMacro: MemberMacro {
         storeCases.append(enumCaseElement.storeCase)
         storeScopes.append(enumCaseElement.storeScope)
         storeCasePathProperties.append(enumCaseElement.storeCasePathProperty(access: access))
+        storeCaseKeyPathReflections.append(
+          enumCaseElement.storeCaseKeyPathStatement {
+            """
+            if case .\($0) = self {
+            return \\.\($0)
+            }
+            """
+          }
+        )
+        storeCaseKeyPathAppends.append(
+          enumCaseElement.storeCaseKeyPathStatement { "allCaseKeyPaths.append(\\.\($0))" }
+        )
       }
+      storeCaseKeyPathReflections.removeAll(where: \.isEmpty)
+      storeCaseKeyPathAppends.removeAll(where: \.isEmpty)
       if !hasState {
         var conformances: [String] = []
         if case .argumentList(let arguments) = node.arguments,
@@ -370,6 +386,15 @@ extension ReducerMacro: MemberMacro {
         )
       }
       if !typeNames.contains("CaseScope") {
+        let caseBody = (storeCaseKeyPathReflections + ["return \\.never"]).joined(separator: "\n")
+        let allCaseKeyPathsBody =
+          storeCaseKeyPathAppends.isEmpty
+          ? "[]"
+          : """
+          var allCaseKeyPaths: [CasePaths.PartialCaseKeyPath<CaseScope>] = []
+          \(storeCaseKeyPathAppends.joined(separator: "\n"))
+          return allCaseKeyPaths
+          """
         decls.append(
           """
           @dynamicMemberLookup
@@ -379,6 +404,12 @@ extension ReducerMacro: MemberMacro {
           \(raw: storeCasePathProperties.joined(separator: "\n"))
           }
           \(access)static var allCasePaths: AllCasePaths { AllCasePaths() }
+          \(access)var `case`: CasePaths.PartialCaseKeyPath<CaseScope> {
+          \(raw: caseBody)
+          }
+          \(access)static var _allCaseKeyPaths: [CasePaths.PartialCaseKeyPath<CaseScope>] {
+          \(raw: allCaseKeyPathsBody)
+          }
           }
           """
         )
@@ -611,6 +642,17 @@ private enum ReducerCase {
     }
   }
 
+  /// Renders `statement` for each case that `storeCasePathProperty` gives a case path.
+  func storeCaseKeyPathStatement(_ statement: (_ name: String) -> String) -> String {
+    switch self {
+    case .element(let element, _, _):
+      guard element.parameterClause.map({ $0.parameters.count == 1 }) ?? true else { return "" }
+      return statement(element.name.text)
+    case .ifConfig(let configs):
+      return Self.renderedIfConfig(configs) { $0.storeCaseKeyPathStatement(statement) } ?? ""
+    }
+  }
+
   var storeCase: String {
     switch self {
     case .element(let element, let attribute, let explicitActionType):
@@ -652,12 +694,12 @@ private enum ReducerCase {
       {
         return """
           case .\(name):
-          return .\(name)(store.scope(\\.\(name), action: \\.\(name))!)
+          return .\(name)(store._scope(\\.\(name), action: \\.\(name))!)
           """
       } else if explicitActionType != nil {
         return """
           case .\(name):
-          return .\(name)(store.scope(\\.\(name), action: \\.\(name))!)
+          return .\(name)(store._scope(\\.\(name), action: \\.\(name))!)
           """
       } else if let parameters = element.parameterClause?.parameters {
         let bindingNames = (0..<parameters.count).map { "v\($0)" }.joined(separator: ", ")

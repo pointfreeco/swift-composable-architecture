@@ -1,8 +1,20 @@
 import ComposableArchitecture
+import XCTest
 
 #if canImport(SwiftUI)
   import SwiftUI
 #endif
+
+final class NestedEnumFeatureTests: BaseTCATestCase {
+  @MainActor
+  func testCaseScopeCase() {
+    let store = Store(initialState: Inner.State.leaf(Leaf.State())) {
+      Inner.body
+    }
+    let leaf: PartialCaseKeyPath<Inner.CaseScope> = \.leaf
+    XCTAssertEqual(store.case.case, leaf)
+  }
+}
 
 @Reducer private struct Leaf {}
 
