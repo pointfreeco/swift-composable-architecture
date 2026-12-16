@@ -615,7 +615,7 @@ public final class TestStore<State: Equatable, Action> {
         )
         return
       }
-      await _yield()
+      await Task.yield()
     }
     self.assertNoSharedChanges(fileID: fileID, filePath: filePath, line: line, column: column)
   }
@@ -949,7 +949,7 @@ extension TestStore {
           column: column
         )
       )
-      if !usingReliableConcurrency && uncheckedUseMainSerialExecutor {
+      if uncheckedUseMainSerialExecutor {
         await _yield()
       } else {
         for await _ in self.reducer.effectDidSubscribe.stream {
@@ -984,8 +984,6 @@ extension TestStore {
           column: column
         )
       }
-      // NB: Give concurrency runtime more time to kick off effects so users don't need to manually
-      //     instrument their effects.
       await _megaYield()
       return .init(rawValue: task.rawValue, timeout: self.timeout)
     }
@@ -1915,6 +1913,7 @@ extension TestStore {
         )
         return
       }
+      await Task.yield()
     }
   }
 }

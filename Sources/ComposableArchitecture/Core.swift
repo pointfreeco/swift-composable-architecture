@@ -149,8 +149,11 @@ final class RootCore<Root: Reducer>: Core {
             await withTaskCancellationHandler {
               for await _ in AsyncStream<Void>.never {}
             } onCancel: {
+              guard Thread.isMainThread
+              else { return }
               effectCancellable.cancel()
             }
+            effectCancellable.cancel()
           }
           boxedTask.wrappedValue = task
           tasks.withValue { $0.append(task) }
