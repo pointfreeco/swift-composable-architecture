@@ -145,14 +145,7 @@ final class RootCore<Root: Reducer>: Core {
 
         if !didComplete {
           let task = Task<Void, Never> { @MainActor in
-            nonisolated(unsafe) let effectCancellable = effectCancellable
-            await withTaskCancellationHandler {
-              for await _ in AsyncStream<Void>.never {}
-            } onCancel: {
-              guard Thread.isMainThread
-              else { return }
-              effectCancellable.cancel()
-            }
+            for await _ in AsyncStream<Void>.never {}
             effectCancellable.cancel()
           }
           boxedTask.wrappedValue = task

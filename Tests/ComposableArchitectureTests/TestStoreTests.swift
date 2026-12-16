@@ -120,7 +120,7 @@ final class TestStoreTests: BaseTCATestCase {
       case changed(from: Int, to: Int)
     }
 
-    let store = await TestStore(initialState: State()) {
+    let store = TestStore(initialState: State()) {
       Reduce<State, Action> { state, action in
         switch action {
         case .increment:
@@ -166,7 +166,7 @@ final class TestStoreTests: BaseTCATestCase {
       case noop, finished
     }
 
-    let store = await TestStore(initialState: State()) {
+    let store = TestStore(initialState: State()) {
       Reduce<State, Action> { state, action in
         switch action {
         case .noop:
@@ -690,7 +690,7 @@ final class TestStoreTests: BaseTCATestCase {
 
   @MainActor
   func testDismissedStoreSend() async {
-    let store = await TestStore(initialState: TestDismissCancelsEffects.State()) {
+    let store = TestStore(initialState: TestDismissCancelsEffects.State()) {
       TestDismissCancelsEffects()
     }
     await store.send(.dismiss)

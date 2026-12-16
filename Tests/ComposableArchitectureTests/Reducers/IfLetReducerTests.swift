@@ -5,7 +5,7 @@ import XCTest
 final class IfLetReducerTests: BaseTCATestCase {
   @MainActor
   func testNilChild() async {
-    let store = await TestStore(initialState: Int?.none) {
+    let store = TestStore(initialState: Int?.none) {
       EmptyReducer<Int?, Void>()
         .ifLet(\.self, action: \.self) {}
     }

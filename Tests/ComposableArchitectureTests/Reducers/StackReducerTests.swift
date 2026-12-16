@@ -261,7 +261,7 @@ final class StackReducerTests: BaseTCATestCase {
       }
     }
 
-    let store = await TestStore(initialState: Parent.State(children: StackState([Child.State()]))) {
+    let store = TestStore(initialState: Parent.State(children: StackState([Child.State()]))) {
       Parent()
     }
 
@@ -877,7 +877,7 @@ final class StackReducerTests: BaseTCATestCase {
 
     var path = StackState<Child.State>()
     path.append(Child.State())
-    let store = await TestStore(initialState: Parent.State(path: path)) {
+    let store = TestStore(initialState: Parent.State(path: path)) {
       Parent()
     }
     let line = #line
@@ -1094,7 +1094,7 @@ final class StackReducerTests: BaseTCATestCase {
     }
     let line = #line - 3
 
-    let store = await TestStore(initialState: Parent.State()) {
+    let store = TestStore(initialState: Parent.State()) {
       Parent()
     }
 
@@ -1141,7 +1141,7 @@ final class StackReducerTests: BaseTCATestCase {
     }
     let line = #line - 3
 
-    let store = await TestStore(initialState: Parent.State()) {
+    let store = TestStore(initialState: Parent.State()) {
       Parent()
     }
 
@@ -1185,7 +1185,7 @@ final class StackReducerTests: BaseTCATestCase {
       }
     }
 
-    let store = await TestStore(initialState: Parent.State()) {
+    let store = TestStore(initialState: Parent.State()) {
       Parent()
     }
 

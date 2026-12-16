@@ -1698,7 +1698,7 @@ final class PresentationReducerTests: BaseTCATestCase {
       }
     }
 
-    let store = await TestStore(initialState: Parent.State()) {
+    let store = TestStore(initialState: Parent.State()) {
       Parent()
     }
 
@@ -1757,7 +1757,7 @@ final class PresentationReducerTests: BaseTCATestCase {
       }
     }
 
-    let store = await TestStore(initialState: Parent.State()) {
+    let store = TestStore(initialState: Parent.State()) {
       Parent()
     }
 
@@ -2232,7 +2232,7 @@ final class PresentationReducerTests: BaseTCATestCase {
       }
     }
 
-    let store = await TestStore(initialState: Parent.State()) {
+    let store = TestStore(initialState: Parent.State()) {
       Parent()
     }
 
@@ -2543,7 +2543,7 @@ final class PresentationReducerTests: BaseTCATestCase {
     }
     let line = #line - 6
 
-    let store = await TestStore(initialState: Parent.State()) {
+    let store = TestStore(initialState: Parent.State()) {
       Parent()
     }
 
