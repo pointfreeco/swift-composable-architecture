@@ -23,16 +23,16 @@ struct SyncUpsListTests {
       ]
     )
     await store.send(.addSyncUpButtonTapped) {
-      $0.destination = .add(SyncUpForm.State(syncUp: syncUp))
+      $0.addSyncUp = SyncUpForm.State(syncUp: syncUp)
     }
 
     syncUp.title = "Engineering"
-    await store.send(.destination(.presented(.add(.binding(.set(\.syncUp, syncUp)))))) {
-      try $0.destination?.modify(\.add) { $0.syncUp.title = "Engineering" }
+    await store.send(.addSyncUp(.presented(.binding(.set(\.syncUp, syncUp))))) {
+      $0.addSyncUp?.syncUp.title = "Engineering"
     }
 
     await store.send(.confirmAddSyncUpButtonTapped) {
-      $0.destination = nil
+      $0.addSyncUp = nil
       $0.$syncUps.withLock { $0 = [syncUp] }
     }
   }
@@ -43,16 +43,14 @@ struct SyncUpsListTests {
 
     let store = TestStore(
       initialState: SyncUpsList.State(
-        destination: .add(
-          SyncUpForm.State(
-            syncUp: SyncUp(
-              id: SyncUp.ID(uuidString: "deadbeef-dead-beef-dead-beefdeadbeef")!,
-              attendees: [
-                Attendee(id: Attendee.ID(uuid()), name: ""),
-                Attendee(id: Attendee.ID(uuid()), name: "    "),
-              ],
-              title: "Design"
-            )
+        addSyncUp: SyncUpForm.State(
+          syncUp: SyncUp(
+            id: SyncUp.ID(uuidString: "deadbeef-dead-beef-dead-beefdeadbeef")!,
+            attendees: [
+              Attendee(id: Attendee.ID(uuid()), name: ""),
+              Attendee(id: Attendee.ID(uuid()), name: "    "),
+            ],
+            title: "Design"
           )
         )
       )
@@ -63,7 +61,7 @@ struct SyncUpsListTests {
     }
 
     await store.send(.confirmAddSyncUpButtonTapped) {
-      $0.destination = nil
+      $0.addSyncUp = nil
       $0.$syncUps.withLock {
         $0 = [
           SyncUp(
