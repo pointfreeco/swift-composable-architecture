@@ -32,7 +32,8 @@ let package = Package(
         Prepare for the next major release by enabling some of the more viral deprecations. These \
         deprecations rely on overloads that can tax the compiler and prevent existing applications \
         from compiling. Temporarily enable this trait to perform these specific migrations.
-        """
+        """,
+      enabledTraits: ["ComposableArchitecture2Deprecations"]
     ),
   ],
   dependencies: [
