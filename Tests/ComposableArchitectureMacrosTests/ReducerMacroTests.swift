@@ -1282,7 +1282,7 @@
         """#
       }
     }
-    
+
     func testEnum_CaseIgnoredExplicitActions_AccessControl_Public() {
       assertMacro {
         """
