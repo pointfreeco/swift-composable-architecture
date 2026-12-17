@@ -1,5 +1,5 @@
 {
-  "originHash" : "d3d89b817528c43d360333bc016af7f8023570880d067f1219e4a3cffa30eba4",
+  "originHash" : "ca57fcd9747f02cee7b33e4d9129a1dc7f43ae3d6c31ef3e09371bef9a258c0f",
   "pins" : [
     {
       "identity" : "combine-schedulers",
@@ -24,8 +24,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/pointfreeco/swift-clocks",
       "state" : {
-        "revision" : "cc46202b53476d64e824e0b6612da09d84ffde8e",
-        "version" : "1.0.6"
+        "branch" : "clocks-2",
+        "revision" : "81527cc4409a4b880036e7d19049d300ec63a6ce"
       }
     },
     {
@@ -60,8 +60,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/pointfreeco/swift-dependencies",
       "state" : {
-        "revision" : "f80552807ec92f72fe3fe4543d71879182b0bfd5",
-        "version" : "1.13.0"
+        "branch" : "clocks-2",
+        "revision" : "50c6b3a2d35a512802c6717a8781f48dd039ebda"
       }
     },
     {

@@ -1192,9 +1192,12 @@ final class PresentationReducerTests: BaseTCATestCase {
     await store.send(.child(.presented(.startButtonTapped)))
     await store.send(.child(.presented(.grandchild(.presented(.startButtonTapped)))))
     await store.send(.stopButtonTapped)
+    #if ReliableConcurrency
+      await store.finish()
+    #endif
   }
 
-  func testNavigation_cancelID_parentCancelTwoChildren() async {
+  func testNavigation_cancelID_parentCancelTwoChildren() async throws {
     struct Child: Reducer {
       struct State: Equatable {
         var count = 0
@@ -1278,7 +1281,7 @@ final class PresentationReducerTests: BaseTCATestCase {
       $0.child2?.count = 42
     }
     await store.send(.stopButtonTapped)
-    await clock.run()
+    try await clock.run()
     await store.send(.child1(.dismiss)) {
       $0.child1 = nil
     }
@@ -1378,7 +1381,7 @@ final class PresentationReducerTests: BaseTCATestCase {
     await store.send(.child2(.presented(.stopButtonTapped)))
     await clock.advance(by: .seconds(1))
 
-    await clock.run()
+    try await clock.run()
     await store.send(.child1(.dismiss)) {
       $0.child1 = nil
     }
@@ -1481,7 +1484,7 @@ final class PresentationReducerTests: BaseTCATestCase {
     await store.send(.child2(.presented(.stopButtonTapped)))
     await clock.advance(by: .seconds(1))
 
-    await clock.run()
+    try await clock.run()
     await store.send(.child1(.dismiss)) {
       $0.child1 = nil
     }

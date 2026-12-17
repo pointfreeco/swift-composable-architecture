@@ -6,42 +6,37 @@ final class EffectTests: BaseTCATestCase {
   var cancellables: Set<AnyCancellable> = []
   let mainQueue = DispatchQueue.test
 
-  func testConcatenate() async {
-    await withMainSerialExecutor {
-      let clock = TestClock()
-      let values = LockIsolated<[Int]>([])
+  @MainActor
+  func testConcatenate() async throws {
+    let clock = TestClock()
+    let values = LockIsolated<[Int]>([])
 
-      let effect = Effect<Int>.concatenate(
-        (1...3).map { count in
-          .run { send in
-            try await clock.sleep(for: .seconds(count))
-            await send(count)
-          }
-        }
-      )
-
-      let task = Task {
-        for await n in effect.actions {
-          values.withValue { $0.append(n) }
+    let effect = Effect<Int>.concatenate(
+      (1...3).map { count in
+        .run { send in
+          try await clock.sleep(for: .seconds(count))
+          await send(count)
         }
       }
+    )
 
-      XCTAssertEqual(values.value, [])
+    _EffectPublisher(effect)
+      .sink { n in values.withValue { $0.append(n) } }
+      .store(in: &cancellables)
 
-      await clock.advance(by: .seconds(1))
-      XCTAssertEqual(values.value, [1])
+    XCTAssertEqual(values.value, [])
 
-      await clock.advance(by: .seconds(2))
-      XCTAssertEqual(values.value, [1, 2])
+    await clock.advance(by: .seconds(1))
+    XCTAssertEqual(values.value, [1])
 
-      await clock.advance(by: .seconds(3))
-      XCTAssertEqual(values.value, [1, 2, 3])
+    await clock.advance(by: .seconds(2))
+    XCTAssertEqual(values.value, [1, 2])
 
-      await clock.run()
-      XCTAssertEqual(values.value, [1, 2, 3])
+    await clock.advance(by: .seconds(3))
+    XCTAssertEqual(values.value, [1, 2, 3])
 
-      await task.value
-    }
+    try await clock.run()
+    XCTAssertEqual(values.value, [1, 2, 3])
   }
 
   func testConcatenateOneEffect() async {

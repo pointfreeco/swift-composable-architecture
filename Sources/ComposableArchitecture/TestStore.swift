@@ -471,12 +471,13 @@ public final class TestStore<State: Equatable, Action> {
 
   /// Serializes all async work to the main thread for the lifetime of the test store.
   #if !ReliableConcurrency
+  @available(*, deprecated)
+#endif
     public var useMainSerialExecutor: Bool {
       get { uncheckedUseMainSerialExecutor }
       set { uncheckedUseMainSerialExecutor = newValue }
     }
     private let originalUseMainSerialExecutor = uncheckedUseMainSerialExecutor
-  #endif
 
   /// The current state of the test store.
   ///
@@ -2612,9 +2613,7 @@ private func _withIssueContext<R>(
 #if ReliableConcurrency
   package nonisolated(nonsending) func _megaYield() async {}
   package nonisolated(nonsending) func _yield() async {}
-  private let usingReliableConcurrency = true
 #else
   package func _megaYield() async { await Task.megaYield() }
   package nonisolated(nonsending) func _yield() async { await Task.yield() }
-  private let usingReliableConcurrency = false
 #endif

@@ -49,6 +49,9 @@ final class TestStoreTests: BaseTCATestCase {
     await store.receive(.c3)
 
     await store.send(.d)
+    #if ReliableConcurrency
+      await store.finish()
+    #endif
   }
 
   func testAsync() async {

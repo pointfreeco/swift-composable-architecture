@@ -156,7 +156,7 @@ final class EffectRunTests: BaseTCATestCase {
         switch action {
         case .tap:
           return .run { send in
-            Task(priority: .userInitiated) {
+            _ = Task(priority: .userInitiated) {
               try await queue.sleep(for: .seconds(1))
               await send(.response)
             }

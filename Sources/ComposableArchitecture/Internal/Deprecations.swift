@@ -1338,7 +1338,7 @@ public struct _CaseLetMismatchView<State, Action>: View {
         Warning: A "CaseLet" at "\(self.fileID):\(self.line)" was encountered when state was set \
         to another case:
 
-            \(debugCaseOutput(self.store.wrappedValue._withState { $0 }))
+            \(debugCaseOutput(self.store.wrappedValue._withState(\.self)))
 
         This usually happens when there is a mismatch between the case being switched on and the \
         "CaseLet" view being rendered.
