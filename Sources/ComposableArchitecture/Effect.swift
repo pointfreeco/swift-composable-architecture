@@ -2,7 +2,7 @@
 import Foundation
 import SwiftUI
 
-#if ReliableConcurrency && compiler(>=6.2)
+#if ReliableConcurrency
   public typealias EffectOperation<Action> =
     nonisolated(nonsending) @Sendable (_ send: Send<Action>) async -> Void
 public typealias EffectThrowingOperation<Action> = nonisolated(nonsending) @Sendable (_ send: Send<Action>) async throws -> Void

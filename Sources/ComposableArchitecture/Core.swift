@@ -199,7 +199,7 @@ final class RootCore<Root: Reducer>: Core {
     }
 
     guard !tasks.isEmpty else { return nil }
-    return Task.immediateOnMainActorIfReliable { @MainActor in
+    return Task.immediateOnMainActorIfReliable {
       await withTaskCancellationHandler {
         var index = tasks.startIndex
         while index < tasks.endIndex {
