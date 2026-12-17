@@ -426,6 +426,9 @@ import IssueReporting
 /// [merowing.info]: https://www.merowing.info
 /// [exhaustive-testing-in-tca]: https://www.merowing.info/exhaustive-testing-in-tca/
 /// [Composable-Architecture-at-Scale]: https://vimeo.com/751173570
+#if ReliableConcurrency
+  @available(iOS 17, macOS 14, tvOS 17, watchOS 10, *)
+#endif
 @preconcurrency @MainActor
 public final class TestStore<State: Equatable, Action> {
   /// The current dependencies of the test store.
@@ -471,13 +474,13 @@ public final class TestStore<State: Equatable, Action> {
 
   /// Serializes all async work to the main thread for the lifetime of the test store.
   #if !ReliableConcurrency
-  @available(*, deprecated)
-#endif
-    public var useMainSerialExecutor: Bool {
-      get { uncheckedUseMainSerialExecutor }
-      set { uncheckedUseMainSerialExecutor = newValue }
-    }
-    private let originalUseMainSerialExecutor = uncheckedUseMainSerialExecutor
+    @available(*, deprecated)
+  #endif
+  public var useMainSerialExecutor: Bool {
+    get { uncheckedUseMainSerialExecutor }
+    set { uncheckedUseMainSerialExecutor = newValue }
+  }
+  private let originalUseMainSerialExecutor = uncheckedUseMainSerialExecutor
 
   /// The current state of the test store.
   ///
@@ -810,8 +813,14 @@ public final class TestStore<State: Equatable, Action> {
 /// ```swift
 /// let testStore: TestStoreOf<Feature>
 /// ```
+#if ReliableConcurrency
+  @available(iOS 17, macOS 14, tvOS 17, watchOS 10, *)
+#endif
 public typealias TestStoreOf<R: Reducer> = TestStore<R.State, R.Action> where R.State: Equatable
 
+#if ReliableConcurrency
+  @available(iOS 17, macOS 14, tvOS 17, watchOS 10, *)
+#endif
 extension TestStore {
   /// Sends an action to the store and asserts when state changes.
   ///
@@ -1229,6 +1238,9 @@ extension TestStore {
   }
 }
 
+#if ReliableConcurrency
+  @available(iOS 17, macOS 14, tvOS 17, watchOS 10, *)
+#endif
 extension TestStore where Action: Equatable {
   private func _receive(
     _ expectedAction: Action,
@@ -1368,6 +1380,9 @@ extension TestStore where Action: Equatable {
   }
 }
 
+#if ReliableConcurrency
+  @available(iOS 17, macOS 14, tvOS 17, watchOS 10, *)
+#endif
 extension TestStore {
   private func _receive(
     _ isMatching: (Action) -> Bool,
@@ -1919,6 +1934,9 @@ extension TestStore {
   }
 }
 
+#if ReliableConcurrency
+  @available(iOS 17, macOS 14, tvOS 17, watchOS 10, *)
+#endif
 extension TestStore {
   /// Sends an action to the store and asserts when state changes.
   ///
@@ -2077,6 +2095,9 @@ extension TestStore {
   }
 }
 
+#if ReliableConcurrency
+  @available(iOS 17, macOS 14, tvOS 17, watchOS 10, *)
+#endif
 extension TestStore {
   /// Clears the queue of received actions from effects.
   ///
@@ -2414,6 +2435,9 @@ public struct TestStoreTask: Hashable, Sendable {
   }
 }
 
+#if ReliableConcurrency
+  @available(iOS 17, macOS 14, tvOS 17, watchOS 10, *)
+#endif
 class TestReducer<State: Equatable, Action>: Reducer {
   let base: Reduce<State, Action>
   var dependencies: DependencyValues
@@ -2570,6 +2594,9 @@ public enum Exhaustivity: Equatable, Sendable {
   public static let off = Self.off(showSkippedAssertions: false)
 }
 
+#if ReliableConcurrency
+  @available(iOS 17, macOS 14, tvOS 17, watchOS 10, *)
+#endif
 extension TestStore {
   @available(
     *,

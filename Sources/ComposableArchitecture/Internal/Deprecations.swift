@@ -3388,6 +3388,9 @@ extension StackState {
   }
 }
 
+#if ReliableConcurrency
+  @available(iOS 17, macOS 14, tvOS 17, watchOS 10, *)
+#endif
 extension TestStore {
   @_disfavoredOverload
   @available(
@@ -3447,6 +3450,9 @@ extension TestStore {
   message:
     "Derive bindings directly from stores using '@ObservableState'. See the following migration guide for more information: https://swiftpackageindex.com/pointfreeco/swift-composable-architecture/main/documentation/composablearchitecture/migratingto1.7#BindingState"
 )
+#if ReliableConcurrency
+  @available(iOS 17, macOS 14, tvOS 17, watchOS 10, *)
+#endif
 extension TestStore where Action: BindableAction, State == Action.State {
   public var bindings: BindingViewStore<State> {
     self._bindings(action: AnyCasePath())
@@ -3650,6 +3656,9 @@ extension TaskResult {
   }
 }
 
+#if ReliableConcurrency
+  @available(iOS 17, macOS 14, tvOS 17, watchOS 10, *)
+#endif
 extension TestStore {
   @available(
     *,
