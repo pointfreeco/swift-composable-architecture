@@ -364,8 +364,8 @@
 		CADECDB92B5CA613009DC881 /* 02-GettingStarted-SharedStateUserDefaultsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "02-GettingStarted-SharedStateUserDefaultsTests.swift"; sourceTree = "<group>"; };
 		CADECDBB2B5CA730009DC881 /* 02-GettingStarted-SharedStateFileStorageTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "02-GettingStarted-SharedStateFileStorageTests.swift"; sourceTree = "<group>"; };
 		CADECDBF2B5DE7C1009DC881 /* 02-SharedState-Onboarding.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "02-SharedState-Onboarding.swift"; sourceTree = "<group>"; };
+		CAE0C7C530D485D10046BE83 /* TestCases.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = TestCases.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		CAE962FC24A7F7BE00EFC025 /* 01-GettingStarted-AlertsAndConfirmationDialogs.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "01-GettingStarted-AlertsAndConfirmationDialogs.swift"; sourceTree = "<group>"; };
-		CAF57FFC29A564210042FB62 /* TestCases.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; name = TestCases.framework; path = "/Users/brandon/Developer/github/pointfreeco/swift-composable-architecture/Examples/build/Debug-iphoneos/TestCases.framework"; sourceTree = "<absolute>"; };
 		CAF88E7024B8E26D00539345 /* tvOSCaseStudies.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = tvOSCaseStudies.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		CAF88E7224B8E26D00539345 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		CAF88E7424B8E26D00539345 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
@@ -929,6 +929,7 @@
 				DC4C6EBC2450DD390066A05D /* UIKitCaseStudiesTests.xctest */,
 				CAF88E7024B8E26D00539345 /* tvOSCaseStudies.app */,
 				CAF88E8324B8E26E00539345 /* tvOSCaseStudiesTests.xctest */,
+				CAE0C7C530D485D10046BE83 /* TestCases.framework */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -1198,7 +1199,7 @@
 			);
 			name = TestCases;
 			productName = TestCases;
-			productReference = CAF57FFC29A564210042FB62 /* TestCases.framework */;
+			productReference = CAE0C7C530D485D10046BE83 /* TestCases.framework */;
 			productType = "com.apple.product-type.framework";
 		};
 		CAF88E6F24B8E26D00539345 /* tvOSCaseStudies */ = {
