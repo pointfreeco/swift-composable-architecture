@@ -65,40 +65,35 @@ final class EffectTests: BaseTCATestCase {
     }
   }
 
+  @MainActor
   func testMerge() async {
-    await withMainSerialExecutor {
-      let clock = TestClock()
+    let clock = TestClock()
 
-      let effect = Effect<Int>.merge(
-        (1...3).map { count in
-          .run { send in
-            try await clock.sleep(for: .seconds(count))
-            await send(count)
-          }
-        }
-      )
-
-      let values = LockIsolated<[Int]>([])
-
-      let task = Task {
-        for await n in effect.actions {
-          values.withValue { $0.append(n) }
+    let effect = Effect<Int>.merge(
+      (1...3).map { count in
+        .run { send in
+          try await clock.sleep(for: .seconds(count))
+          await send(count)
         }
       }
+    )
 
-      XCTAssertEqual(values.value, [])
+    let values = LockIsolated<[Int]>([])
 
-      await clock.advance(by: .seconds(1))
-      XCTAssertEqual(values.value, [1])
+    _EffectPublisher(effect)
+      .sink { n in values.withValue { $0.append(n) } }
+      .store(in: &cancellables)
 
-      await clock.advance(by: .seconds(1))
-      XCTAssertEqual(values.value, [1, 2])
+    XCTAssertEqual(values.value, [])
 
-      await clock.advance(by: .seconds(1))
-      XCTAssertEqual(values.value, [1, 2, 3])
+    await clock.advance(by: .seconds(1))
+    XCTAssertEqual(values.value, [1])
 
-      await task.value
-    }
+    await clock.advance(by: .seconds(1))
+    XCTAssertEqual(values.value, [1, 2])
+
+    await clock.advance(by: .seconds(1))
+    XCTAssertEqual(values.value, [1, 2, 3])
   }
 
   func testDoubleCancelInFlight() async {

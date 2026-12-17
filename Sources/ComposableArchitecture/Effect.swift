@@ -278,14 +278,30 @@ extension Effect {
     ):
       return Self(
         operation: .run { send in
-          await withTaskGroup(of: Void.self) { group in
-            group.addTask(name: lhsName, priority: lhsPriority) {
-              await lhsOperation(send)
+          #if ReliableConcurrency
+            let lhs = await _runEffect(
+              name: lhsName, priority: lhsPriority, operation: lhsOperation, send: send
+            )
+            let rhs = await _runEffect(
+              name: rhsName, priority: rhsPriority, operation: rhsOperation, send: send
+            )
+            await withTaskCancellationHandler {
+              await lhs.value
+              await rhs.value
+            } onCancel: {
+              lhs.cancel()
+              rhs.cancel()
             }
-            group.addTask(name: rhsName, priority: rhsPriority) {
-              await rhsOperation(send)
+          #else
+            await withTaskGroup(of: Void.self) { group in
+              group.addTask(name: lhsName, priority: lhsPriority) {
+                await lhsOperation(send)
+              }
+              group.addTask(name: rhsName, priority: rhsPriority) {
+                await rhsOperation(send)
+              }
             }
-          }
+          #endif
         }
       )
     }
@@ -414,14 +430,28 @@ extension Effect {
       return Self(
         operation: .run { send in
           if let lhsPriority {
-            await Task(name: lhsName, priority: lhsPriority) { await lhsOperation(send) }
+            #if ReliableConcurrency
+              await _runEffect(
+                name: lhsName, priority: lhsPriority, operation: lhsOperation, send: send
+              )
               .cancellableValue
+            #else
+              await Task(name: lhsName, priority: lhsPriority) { await lhsOperation(send) }
+                .cancellableValue
+            #endif
           } else {
             await lhsOperation(send)
           }
           if let rhsPriority {
-            await Task(name: rhsName, priority: rhsPriority) { await rhsOperation(send) }
+            #if ReliableConcurrency
+              await _runEffect(
+                name: rhsName, priority: rhsPriority, operation: rhsOperation, send: send
+              )
               .cancellableValue
+            #else
+              await Task(name: rhsName, priority: rhsPriority) { await rhsOperation(send) }
+                .cancellableValue
+            #endif
           } else {
             await rhsOperation(send)
           }
@@ -534,6 +564,25 @@ extension Effect {
       operation: @escaping @Sendable () async -> ChildTaskResult
     ) {
       addTask(priority: priority, operation: operation)
+    }
+  }
+#endif
+
+#if ReliableConcurrency
+  @MainActor
+  @usableFromInline
+  func _runEffect<Action>(
+    name: String?,
+    priority: TaskPriority?,
+    operation: @escaping EffectOperation<Action>,
+    send: Send<Action>
+  ) -> Task<Void, Never> {
+    let isCancelled = Task.isCancelled
+    return Task.immediateOnMainActorIfReliable(name: name, priority: priority) {
+      if isCancelled {
+        withUnsafeCurrentTask { $0?.cancel() }
+      }
+      await operation(send)
     }
   }
 #endif
