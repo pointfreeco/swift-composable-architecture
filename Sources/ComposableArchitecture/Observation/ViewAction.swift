@@ -26,12 +26,16 @@ extension ViewActionSending {
   /// Send a view action to the store with animation.
   @discardableResult
   public func send(_ action: StoreAction.ViewAction, animation: Animation?) -> StoreTask {
-    self.store.send(.view(action), animation: animation)
+    withAnimation(animation) {
+      self.store.send(.view(action))
+    }
   }
 
   /// Send a view action to the store with a transaction.
   @discardableResult
   public func send(_ action: StoreAction.ViewAction, transaction: Transaction) -> StoreTask {
-    self.store.send(.view(action), transaction: transaction)
+    withTransaction(transaction) {
+      self.store.send(.view(action))
+    }
   }
 }

@@ -541,6 +541,35 @@ extension SwiftUI.Bindable {
         column: column
       ]
     }
+
+    @available(
+      *,
+      deprecated,
+      message: """
+        Use '$store.scope(\\.$destination, action: \\.destination)' (and optional trailing dot syntax '.sheet') instead. For alert or confirmation cases, additional work is needed. See the migration guide for more details: https://swiftpackageindex.com/pointfreeco/swift-composable-architecture/1.25.5/documentation/composablearchitecture/migratingto1.25#Enum-scopes
+        """
+    )
+    @preconcurrency @MainActor
+    public func scope<State: ObservableState, Action, Container: _ScopableState, ChildAction>(
+      _ state: KeyPath<State, Container>,
+      action: CaseKeyPath<Action, PresentationAction<ChildAction>>,
+      fileID: StaticString = #fileID,
+      filePath: StaticString = #filePath,
+      line: UInt = #line,
+      column: UInt = #column
+    ) -> Binding<Store<Container.Unwrapped, ChildAction>?>
+    where Value == Store<State, Action> {
+      self[
+        id: wrappedValue.currentState[keyPath: state]._scopeID,
+        state: Container._scopeKeyPath(state),
+        action: action,
+        isInViewBody: _isInPerceptionTracking,
+        fileID: _HashableStaticString(rawValue: fileID),
+        filePath: _HashableStaticString(rawValue: filePath),
+        line: line,
+        column: column
+      ]
+    }
   #else
     #if ComposableArchitecture2DeprecationOverloads
       @preconcurrency @MainActor
@@ -1125,7 +1154,7 @@ extension Store where State: ObservableState {
       #if DEBUG && !os(visionOS)
         _PerceptionLocals.$isInPerceptionTracking.withValue(isInViewBody) {
           self.scope(
-            state: state,
+            state,
             action: action.appending(path: \.presented),
             fileID: fileID.rawValue,
             filePath: filePath.rawValue,
@@ -1135,7 +1164,7 @@ extension Store where State: ObservableState {
         }
       #else
         self.scope(
-          state: state,
+          state,
           action: action.appending(path: \.presented),
           fileID: fileID.rawValue,
           filePath: filePath.rawValue,

@@ -240,6 +240,14 @@ public enum StackAction<State, Action>: CasePathable, CasePathIterable {
   }
 
   public struct AllCasePaths: CasePathReflectable, Sendable, Sequence {
+    public static func _case(for root: StackAction<State, Action>) -> PartialCaseKeyPath<StackAction<State, Action>> {
+      switch root {
+      case .element: return \.element
+      case .popFrom: return \.popFrom
+      case .push: return \.push
+      }
+    }
+
     public subscript(root: StackAction) -> PartialCaseKeyPath<StackAction> {
       switch root {
       case .element: return \.element
@@ -248,8 +256,12 @@ public enum StackAction<State, Action>: CasePathable, CasePathIterable {
       }
     }
 
+    public static var _allCaseKeyPaths: [PartialCaseKeyPath<StackAction<State, Action>>] {
+      [\.element, \.popFrom, \.push]
+    }
+
     public func makeIterator() -> IndexingIterator<[PartialCaseKeyPath<StackAction>]> {
-      [\.element, \.popFrom, \.push].makeIterator()
+      Self._allCaseKeyPaths.makeIterator()
     }
 
     public var element: AnyCasePath<StackAction, (id: StackElementID, action: Action)> {
