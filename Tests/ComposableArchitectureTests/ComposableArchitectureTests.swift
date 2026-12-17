@@ -4,7 +4,9 @@ import ComposableArchitecture
 import XCTest
 
 final class ComposableArchitectureTests: BaseTCATestCase {
+  @available(iOS 26, macOS 26, tvOS 26, watchOS 26, *)
   func testScheduling() async {
+    @available(iOS 26, macOS 26, tvOS 26, watchOS 26, *)
     struct Counter: Reducer {
       typealias State = Int
       enum Action: Equatable {
@@ -19,15 +21,15 @@ final class ComposableArchitectureTests: BaseTCATestCase {
           case .incrAndSquareLater:
             return .run { send in
               await withThrowingTaskGroup(of: Void.self) { group in
-                group.addTask {
+                group.addImmediateTask {
                   try await self.mainQueue.sleep(for: .seconds(2))
                   await send(.incrNow)
                 }
-                group.addTask {
+                group.addImmediateTask {
                   try await self.mainQueue.sleep(for: .seconds(1))
                   await send(.squareNow)
                 }
-                group.addTask {
+                group.addImmediateTask {
                   try await self.mainQueue.sleep(for: .seconds(2))
                   await send(.squareNow)
                 }

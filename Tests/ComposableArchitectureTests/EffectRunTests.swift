@@ -10,7 +10,9 @@ final class EffectRunTests: BaseTCATestCase {
       Reduce<State, Action> { state, action in
         switch action {
         case .tapped:
-          return .run { send in await send(.response) }
+          return .run { send in
+            await send(.response)
+          }
         case .response:
           return .none
         }

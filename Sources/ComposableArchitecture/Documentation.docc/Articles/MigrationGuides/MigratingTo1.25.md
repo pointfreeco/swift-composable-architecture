@@ -30,6 +30,8 @@ warnings when package traits are enabled. You can enable them in your `Package.s
 These traits allow you to incrementally adopt the changes at your own pace. Hard deprecations, on
 the other hand, will always emit warnings regardless of the trait.
 
+> Tip: See <doc:PackageTraits> for more information on all of the traits the library offers.
+
 ## New features
 
 ### Enum scopes
