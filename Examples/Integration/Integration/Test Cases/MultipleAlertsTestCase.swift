@@ -57,7 +57,7 @@ private struct MultipleAlertsTestCase {
 }
 
 struct MultipleAlertsTestCaseView: View {
-  @Perception.Bindable private var store = Store(initialState: MultipleAlertsTestCase.State()) {
+  @Bindable private var store = Store(initialState: MultipleAlertsTestCase.State()) {
     MultipleAlertsTestCase()
   }
 

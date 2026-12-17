@@ -158,7 +158,7 @@ public struct _StoreCollection<ID: Hashable & Sendable, State, Action>: RandomAc
   fileprivate init(_ store: Store<IdentifiedArray<ID, State>, IdentifiedAction<ID, Action>>) {
     self.store = store
     store._$observationRegistrar.access(store, keyPath: \.currentState)
-    self.data = store.withState { $0 }
+    self.data = store._withState { $0 }
   }
 
   public var startIndex: Int { self.data.startIndex }

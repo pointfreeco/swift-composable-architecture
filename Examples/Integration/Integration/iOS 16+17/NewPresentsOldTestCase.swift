@@ -2,7 +2,7 @@
 import SwiftUI
 
 struct NewPresentsOldTestCase: View {
-  @Perception.Bindable var store = Store(initialState: Feature.State()) {
+  @Bindable var store = Store(initialState: Feature.State()) {
     Feature()
   }
 

@@ -3,7 +3,7 @@ import SwiftUI
 
 struct ObservableBasicsView: View {
   var showExtraButtons = false
-  @Perception.Bindable var store = Store(initialState: Feature.State()) {
+  @Bindable var store = Store(initialState: Feature.State()) {
     Feature()
   }
 

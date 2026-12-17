@@ -315,6 +315,7 @@ extension Notification.Name {
 private struct NotificationReporter: IssueReporter {
   func reportIssue(
     _ message: @autoclosure () -> String?,
+    severity: IssueReporting.IssueSeverity,
     fileID: StaticString,
     filePath: StaticString,
     line: UInt,

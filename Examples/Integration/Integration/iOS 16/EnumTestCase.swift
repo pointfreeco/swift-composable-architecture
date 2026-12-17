@@ -91,23 +91,9 @@ struct EnumView: View {
       case toggle2ButtonTapped
     }
     @Reducer
-    struct Destination {
-      enum State: Equatable {
-        case feature1(BasicsView.Feature.State)
-        case feature2(BasicsView.Feature.State)
-      }
-      enum Action {
-        case feature1(BasicsView.Feature.Action)
-        case feature2(BasicsView.Feature.Action)
-      }
-      var body: some ReducerOf<Self> {
-        Scope(\.feature1, action: \.feature1) {
-          BasicsView.Feature()
-        }
-        Scope(\.feature2, action: \.feature2) {
-          BasicsView.Feature()
-        }
-      }
+    enum Destination {
+      case feature1(BasicsView.Feature)
+      case feature2(BasicsView.Feature)
     }
     var body: some ReducerOf<Self> {
       Reduce { state, action in
@@ -137,11 +123,13 @@ struct EnumView: View {
         }
       }
       .ifLet(\.$destination, action: \.destination) {
-        Destination()
+        Destination.body
       }
     }
   }
 }
+
+extension EnumView.Feature.Destination.State: Equatable {}
 
 #Preview {
   Logger.shared.isEnabled = true

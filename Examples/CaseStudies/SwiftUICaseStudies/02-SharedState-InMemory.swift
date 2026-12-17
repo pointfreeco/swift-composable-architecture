@@ -172,7 +172,7 @@ private struct CounterTabView: View {
       }
     }
     .buttonStyle(.borderless)
-    .alert($store.scope(\.alert, action: \.alert))
+    .alert($store.scope(\.$alert, action: \.alert))
   }
 }
 

@@ -5,7 +5,7 @@ extension View {
   @preconcurrency @MainActor
   public func alert<Action>(_ item: Binding<Store<AlertState<Action>, Action>?>) -> some View {
     let store = item.wrappedValue
-    let alertState = store?.withState { $0 }
+    let alertState = store?._withState { $0 }
     return self.alert(
       (alertState?.title).map(Text.init) ?? Text(verbatim: ""),
       isPresented: Binding(item),
@@ -20,7 +20,9 @@ extension View {
               }
             case .animatedSend(let action, let animation):
               if let action {
-                store?.send(action, animation: animation)
+                withAnimation(animation) {
+                  _ = store?.send(action)
+                }
               }
             @unknown default:
               break
@@ -42,7 +44,7 @@ extension View {
     _ item: Binding<Store<ConfirmationDialogState<Action>, Action>?>
   ) -> some View {
     let store = item.wrappedValue
-    let confirmationDialogState = store?.withState { $0 }
+    let confirmationDialogState = store?._withState { $0 }
     return self.confirmationDialog(
       (confirmationDialogState?.title).map(Text.init) ?? Text(verbatim: ""),
       isPresented: Binding(item),
@@ -59,7 +61,9 @@ extension View {
               }
             case .animatedSend(let action, let animation):
               if let action {
-                store?.send(action, animation: animation)
+                withAnimation(animation) {
+                  _ = store?.send(action)
+                }
               }
             @unknown default:
               break

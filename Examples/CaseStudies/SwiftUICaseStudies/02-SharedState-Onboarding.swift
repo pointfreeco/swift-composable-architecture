@@ -270,7 +270,7 @@ private struct TopicsStep: View {
       }
     }
     .navigationTitle("Topics")
-    .alert($store.scope(\.alert, action: \.alert))
+    .alert($store.scope(\.$alert, action: \.alert))
     .toolbar {
       ToolbarItem {
         if store.isEditingFromSummary {

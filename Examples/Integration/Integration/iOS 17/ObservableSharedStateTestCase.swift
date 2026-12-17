@@ -2,7 +2,7 @@
 import SwiftUI
 
 struct ObservableSharedStateView: View {
-  @Perception.Bindable private var store = Store(initialState: Feature.State()) {
+  @Bindable private var store = Store(initialState: Feature.State()) {
     Feature()
   }
 

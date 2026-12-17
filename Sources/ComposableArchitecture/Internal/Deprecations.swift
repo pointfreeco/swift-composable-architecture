@@ -260,6 +260,10 @@ extension Store {
       "Use '@ObservableState', instead. See the following migration guide for more information: https://swiftpackageindex.com/pointfreeco/swift-composable-architecture/main/documentation/composablearchitecture/migratingto1.7#Using-ObservableState"
   )
   public func withState<R>(_ body: (_ state: State) -> R) -> R {
+    _withState(body)
+  }
+
+  package func _withState<R>(_ body: (_ state: State) -> R) -> R {
     #if DEBUG
       _PerceptionLocals.$skipPerceptionChecking.withValue(true) {
         body(self.currentState)
@@ -1334,7 +1338,7 @@ public struct _CaseLetMismatchView<State, Action>: View {
         Warning: A "CaseLet" at "\(self.fileID):\(self.line)" was encountered when state was set \
         to another case:
 
-            \(debugCaseOutput(self.store.wrappedValue.withState { $0 }))
+            \(debugCaseOutput(self.store.wrappedValue._withState { $0 }))
 
         This usually happens when there is a mismatch between the case being switched on and the \
         "CaseLet" view being rendered.
@@ -2701,7 +2705,7 @@ extension BindingViewStore {
     return BindingViewState(
       binding: ViewStore(self.store, observe: { $0[keyPath: keyPath].wrappedValue })
         .binding(
-          send: { value in
+          send: { [weak store] value in
             #if DEBUG
               let debugger = BindableActionViewStoreDebugger(
                 value: value,
