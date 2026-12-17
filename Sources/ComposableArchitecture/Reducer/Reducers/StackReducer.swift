@@ -240,7 +240,9 @@ public enum StackAction<State, Action>: CasePathable, CasePathIterable {
   }
 
   public struct AllCasePaths: CasePathReflectable, Sendable, Sequence {
-    public static func _case(for root: StackAction<State, Action>) -> PartialCaseKeyPath<StackAction<State, Action>> {
+    public static func _case(for root: StackAction<State, Action>) -> PartialCaseKeyPath<
+      StackAction<State, Action>
+    > {
       switch root {
       case .element: return \.element
       case .popFrom: return \.popFrom

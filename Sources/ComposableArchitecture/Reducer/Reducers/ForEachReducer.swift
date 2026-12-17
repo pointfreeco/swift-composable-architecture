@@ -35,7 +35,9 @@ public enum IdentifiedAction<ID: Hashable & Sendable, Action>: CasePathable, Cas
       )
     }
 
-    public static func _case(for root: IdentifiedAction<ID, Action>) -> PartialCaseKeyPath<IdentifiedAction<ID, Action>> {
+    public static func _case(for root: IdentifiedAction<ID, Action>) -> PartialCaseKeyPath<
+      IdentifiedAction<ID, Action>
+    > {
       switch root {
       case .element: return \.element
       }

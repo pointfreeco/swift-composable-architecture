@@ -252,7 +252,9 @@ extension PresentationAction: CasePathable, CasePathIterable {
       [\.dismiss, \.presented]
     }
 
-    public static func _case(for root: PresentationAction<Action>) -> PartialCaseKeyPath<PresentationAction<Action>> {
+    public static func _case(for root: PresentationAction<Action>) -> PartialCaseKeyPath<
+      PresentationAction<Action>
+    > {
       switch root {
       case .dismiss: return \.dismiss
       case .presented: return \.presented
