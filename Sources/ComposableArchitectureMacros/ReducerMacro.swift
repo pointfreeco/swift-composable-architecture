@@ -642,7 +642,6 @@ private enum ReducerCase {
     }
   }
 
-  /// Renders `statement` for each case that `storeCasePathProperty` gives a case path.
   func storeCaseKeyPathStatement(_ statement: (_ name: String) -> String) -> String {
     switch self {
     case .element(let element, _, _):
