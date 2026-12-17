@@ -296,14 +296,27 @@ To fix this, explicitly wait for effects to finish at the end of the test:
 #### Step 3: Update to Clocks 2
 
 The trait works with both versions 1 and 2 of our [Clocks][swift-clocks] library, but version 1's
-`TestClock` also yields repeatedly under the hood, which can hide problems. Once your tests pass
-with the trait enabled, update to version 2. There are a few things to know before doing so:
+`TestClock` also yields repeatedly under the hood, which can hide problems. We recommend using
+version 2 once your tests pass with the trait enabled. There are a few things to know about its
+`TestClock`:
 
-  * Its `TestClock` requires Swift 6.4.
-  * Its `TestClock` can only sleep in actor-isolated code, which is the case for effects _only_ when
-    this trait is enabled. If you are not ready to enable the trait, stay on version 1.
+  * It requires Swift 6.4.
+  * It can only sleep in actor-isolated code, which is the case for effects _only_ when this trait
+    is enabled.
   * `TestClock.run()` is now a throwing function, and so must be invoked with `try await`.
   * `TestClock.checkSuspension()` has been replaced by `checkSleeps()`, which is synchronous.
+
+Swift packages resolve to the newest version of a dependency that is allowed, and so you may already
+be using version 2. If you use an older version of Swift, or are not ready to enable the trait, you
+can go back to the previous `TestClock` by adding an explicit dependency on version 1 of Clocks:
+
+```swift
+.package(url: "https://github.com/pointfreeco/swift-clocks", from: "1.0.0")
+```
+
+In an Xcode project, add the same URL to your project's package dependencies and choose the "Up to
+Next Major Version" rule, starting from 1.0.0. When you are ready to use version 2, remove the
+dependency or update its version.
 
 ### Subtleties
 
@@ -436,6 +449,7 @@ platforms, raise its minimum deployment target or mark your tests as `@available
 | Problem                                                                 | Solution                                                                                 |
 | ----------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
 | "An effect returned for this action is still running"                   | [Finish effects](#Step-2-Finish-effects-at-the-end-of-tests) at the end of the test.     |
+| "'TestClock' requires Swift 6.4"                                        | Update to Swift 6.4, or [go back to version 1](#Step-3-Update-to-Clocks-2) of Clocks.    |
 | "'TestClock' cannot sleep in nonisolated contexts"                      | Make sure the trait is enabled, and that the clock is not used in a [child task](#Child-tasks-do-not-stay-on-the-main-actor). |
 | Actions are received in a different order from one run to the next      | Look for [child tasks](#Child-tasks-do-not-stay-on-the-main-actor), and use `.merge` instead. |
 | A test hangs when advancing a clock and then awaiting a task            | The work started after the clock was advanced. Run it in an effect using a ``TestStore`` instead of in a `Task`. |
