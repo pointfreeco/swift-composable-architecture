@@ -2747,9 +2747,18 @@ extension ViewStore where ViewAction: BindableAction, ViewAction.State == ViewSt
     let keyPath = keyPath.unsafeSendable()
     return self.binding(
       get: { $0[keyPath: keyPath].wrappedValue },
-      send: { value in
+      send: { [weak self] value in
         #if DEBUG
-          let bindingState = self.state[keyPath: keyPath]
+          guard let bindingState = self?.state[keyPath: keyPath]
+          else {
+            return .binding(
+              .init(
+                keyPath: keyPath,
+                set: { $0[keyPath: keyPath].wrappedValue = value },
+                value: value
+              )
+            )
+          }
           let debugger = BindableActionViewStoreDebugger(
             value: value,
             bindableActionType: ViewAction.self,
@@ -3502,12 +3511,18 @@ public enum TaskResult<Success: Sendable>: Sendable {
   }
 }
 
-extension TaskResult: CasePathable {
+extension TaskResult: CasePathable, CasePathIterable {
   public static var allCasePaths: AllCasePaths {
     AllCasePaths()
   }
 
-  public struct AllCasePaths {
+  public struct AllCasePaths: CasePathReflectable, Sendable, Sequence {
+    public static func _case(for root: TaskResult) -> PartialCaseKeyPath<TaskResult> {
+      switch root {
+      case .success: return \.success
+      case .failure: return \.failure
+      }
+    }
     public var success: AnyCasePath<TaskResult, Success> {
       AnyCasePath(
         embed: { .success($0) },
@@ -3517,7 +3532,6 @@ extension TaskResult: CasePathable {
         }
       )
     }
-
     public var failure: AnyCasePath<TaskResult, any Error> {
       AnyCasePath(
         embed: { .failure($0) },
@@ -3526,6 +3540,12 @@ extension TaskResult: CasePathable {
           return value
         }
       )
+    }
+    public static var _allCaseKeyPaths: [PartialCaseKeyPath<TaskResult<Success>>] {
+      [\.success, \.failure]
+    }
+    public func makeIterator() -> IndexingIterator<[PartialCaseKeyPath<TaskResult<Success>>]> {
+      Self._allCaseKeyPaths.makeIterator()
     }
   }
 }

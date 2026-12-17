@@ -1154,7 +1154,7 @@ extension Store where State: ObservableState {
       #if DEBUG && !os(visionOS)
         _PerceptionLocals.$isInPerceptionTracking.withValue(isInViewBody) {
           self.scope(
-            state: state,
+            state,
             action: action.appending(path: \.presented),
             fileID: fileID.rawValue,
             filePath: filePath.rawValue,
@@ -1164,7 +1164,7 @@ extension Store where State: ObservableState {
         }
       #else
         self.scope(
-          state: state,
+          state,
           action: action.appending(path: \.presented),
           fileID: fileID.rawValue,
           filePath: filePath.rawValue,

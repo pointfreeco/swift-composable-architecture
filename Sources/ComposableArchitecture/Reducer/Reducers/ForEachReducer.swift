@@ -17,8 +17,12 @@ public enum IdentifiedAction<ID: Hashable & Sendable, Action>: CasePathable, Cas
       \.element
     }
 
+    public static var _allCaseKeyPaths: [PartialCaseKeyPath<IdentifiedAction<ID, Action>>] {
+      [\.element]
+    }
+
     public func makeIterator() -> IndexingIterator<[PartialCaseKeyPath<IdentifiedAction>]> {
-      [\.element].makeIterator()
+      Self._allCaseKeyPaths.makeIterator()
     }
 
     public var element: AnyCasePath<IdentifiedAction, (id: ID, action: Action)> {
@@ -29,6 +33,12 @@ public enum IdentifiedAction<ID: Hashable & Sendable, Action>: CasePathable, Cas
           return (id, action)
         }
       )
+    }
+
+    public static func _case(for root: IdentifiedAction<ID, Action>) -> PartialCaseKeyPath<IdentifiedAction<ID, Action>> {
+      switch root {
+      case .element: return \.element
+      }
     }
 
     public subscript(id id: ID) -> AnyCasePath<IdentifiedAction, Action> {
