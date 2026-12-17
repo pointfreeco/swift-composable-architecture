@@ -86,7 +86,7 @@ struct SyncUpsListView: View {
       }
     }
     .navigationTitle("Daily Sync-ups")
-    .sheet(item: $store.scope(\.addSyncUp, action: \.addSyncUp)) { addSyncUpStore in
+    .sheet(item: $store.scope(\.$addSyncUp, action: \.addSyncUp)) { addSyncUpStore in
       NavigationStack {
         SyncUpFormView(store: addSyncUpStore)
           .navigationTitle("New sync-up")

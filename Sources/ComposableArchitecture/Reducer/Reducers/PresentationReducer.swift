@@ -248,6 +248,19 @@ extension PresentationAction: CasePathable, CasePathIterable {
 
   @dynamicMemberLookup
   public struct AllCasePaths: CasePathReflectable, Sendable, Sequence {
+    public static var _allCaseKeyPaths: [PartialCaseKeyPath<PresentationAction<Action>>] {
+      [\.dismiss, \.presented]
+    }
+
+    public static func _case(for root: PresentationAction<Action>) -> PartialCaseKeyPath<
+      PresentationAction<Action>
+    > {
+      switch root {
+      case .dismiss: return \.dismiss
+      case .presented: return \.presented
+      }
+    }
+
     public subscript(root: PresentationAction) -> PartialCaseKeyPath<PresentationAction> {
       switch root {
       case .dismiss: return \.dismiss
@@ -256,7 +269,7 @@ extension PresentationAction: CasePathable, CasePathIterable {
     }
 
     public func makeIterator() -> IndexingIterator<[PartialCaseKeyPath<PresentationAction>]> {
-      [\.dismiss, \.presented].makeIterator()
+      Self._allCaseKeyPaths.makeIterator()
     }
 
     public var dismiss: AnyCasePath<PresentationAction, Void> {

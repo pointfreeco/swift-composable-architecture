@@ -67,6 +67,7 @@ public protocol Reducer<State, Action> {
 }
 
 extension Reducer {
+  @available(*, deprecated)
   public func _reduce(into state: inout State, action: Action) -> Effect<Action> {
     reduce(into: &state, action: action)
   }
