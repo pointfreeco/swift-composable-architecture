@@ -1,3 +1,4 @@
+import Combine
 import ComposableArchitecture
 import XCTest
 
@@ -32,6 +33,22 @@ final class ForEachReducerTests: BaseTCATestCase {
     }
 
     await store.send(.buttonTapped)
+  }
+
+  func testBulkRemoval() {
+    let expectation = self.expectation(description: "completed")
+    DispatchQueue.global().async {
+      var state = BulkRemovalElements.State(
+        rows: IdentifiedArrayOf(
+          uniqueElements: (0..<10_000).map { BulkRemovalElements.State.Row(id: $0) }
+        )
+      )
+      let effect = BulkRemovalElements()._reduce(into: &state, action: .replaceRows)
+      XCTAssertEqual(Array(state.rows.ids), Array(0..<20))
+      _ = _EffectPublisher(effect)
+        .sink(receiveCompletion: { _ in expectation.fulfill() }, receiveValue: { _ in })
+    }
+    self.wait(for: [expectation], timeout: 10)
   }
 
   func testMissingElement() async {
@@ -243,6 +260,34 @@ struct Elements {
           ? .run { await $0("Empty") }
           : .none
       }
+    }
+  }
+}
+
+@Reducer
+private struct BulkRemovalElements {
+  struct State: Equatable {
+    struct Row: Equatable, Identifiable {
+      let id: Int
+    }
+    var rows: IdentifiedArrayOf<Row> = []
+  }
+  enum Action: Equatable {
+    case replaceRows
+    case rows(IdentifiedAction<Int, Never>)
+  }
+  var body: some ReducerOf<Self> {
+    Reduce { state, action in
+      switch action {
+      case .replaceRows:
+        state.rows = IdentifiedArrayOf(uniqueElements: Array(state.rows.prefix(20)))
+        return .none
+      case .rows:
+        return .none
+      }
+    }
+    .forEach(\.rows, action: \.rows) {
+      EmptyReducer()
     }
   }
 }
