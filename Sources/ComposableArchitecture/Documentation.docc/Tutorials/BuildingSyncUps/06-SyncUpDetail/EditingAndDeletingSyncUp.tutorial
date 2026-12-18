@@ -376,7 +376,9 @@
       @Step {
         Add a case for each destination that can be navigated to from this feature. Each case will
         hold onto the _reducer_ type of the feature being navigated to, except for the `alert` case.
-        It will simply hold onto `AlertState`.
+        It will simply hold onto `AlertState`, and because `AlertState` is not a reducer we mark
+        that case with ``ComposableArchitecture/ReducerCaseIgnored()`` and declare the
+        `Destination`'s `Action` enum explicitly, with a case for the actions the alert can send.
         
         We will also move the `Alert` action enum from the `SyncUpDetail.Action` type to be nested 
         inside `Destination`.

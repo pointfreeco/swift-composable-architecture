@@ -488,6 +488,22 @@ private enum ReducerCase {
     let cases: [ReducerCase]
   }
 
+  private static var ephemeralCasePathDeprecation: String {
+    #if ComposableArchitecture2Deprecations
+      return """
+        @available(*, deprecated, message: "Mark this case '@ReducerCaseIgnored' and declare its action in an explicit 'Action' enum to scope to a store. See the migration guide for more details: https://swiftpackageindex.com/pointfreeco/swift-composable-architecture/main/documentation/composablearchitecture/migratingto1.25#Enum-scopes")
+        """
+    #else
+      return ["iOS", "macOS", "tvOS", "watchOS"]
+        .map {
+          """
+          @available(\($0), deprecated: 9999, message: "Mark this case '@ReducerCaseIgnored' and declare its action in an explicit 'Action' enum to scope to a store. See the migration guide for more details: https://swiftpackageindex.com/pointfreeco/swift-composable-architecture/main/documentation/composablearchitecture/migratingto1.25#Enum-scopes")
+          """
+        }
+        .joined(separator: "\n")
+    #endif
+  }
+
   private static func renderedIfConfig(
     _ configs: [IfConfig],
     transform: (ReducerCase) -> String?
@@ -618,7 +634,7 @@ private enum ReducerCase {
         let parameter = parameterClause.parameters.first
       {
         return """
-          \(accessPrefix)var \(name): CasePaths.AnyCasePath<CaseScope, \(parameter.type.trimmed)> {
+          \(attribute == .ephemeral ? Self.ephemeralCasePathDeprecation + "\n" : "")\(accessPrefix)var \(name): CasePaths.AnyCasePath<CaseScope, \(parameter.type.trimmed)> {
           CasePaths.AnyCasePath(
           embed: CaseScope.\(name),
           extract: { guard case let .\(name)(v0) = $0 else { return nil }; return v0 }
