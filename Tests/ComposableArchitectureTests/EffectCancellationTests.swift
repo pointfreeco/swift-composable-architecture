@@ -404,7 +404,7 @@ final class EffectCancellationTests: BaseTCATestCase {
         XCTExpectFailure(strict: false)
       }
       uncheckedUseMainSerialExecutor = false
-      await _yield()
+      await yieldIfUnreliable()
       XCTAssertTrue(!Thread.isMainThread, "Should not be on main thread")
       let ids = (1...100).map { _ in UUID() }
 

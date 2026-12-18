@@ -15,7 +15,7 @@ final class TaskCancellationTests: BaseTCATestCase {
     }
     await stream.first(where: { true })
     Task.cancel(id: CancelID.task)
-    await _megaYield()
+    await megaYieldIfUnreliable()
     XCTAssertEqual(_cancellationCancellables.count, 0)
     do {
       try await task.cancellableValue

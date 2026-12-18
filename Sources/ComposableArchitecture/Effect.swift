@@ -5,12 +5,18 @@ import SwiftUI
 #if ReliableConcurrency
   public typealias EffectOperation<Action> =
     nonisolated(nonsending) @Sendable (_ send: Send<Action>) async -> Void
-public typealias EffectThrowingOperation<Action> = nonisolated(nonsending) @Sendable (_ send: Send<Action>) async throws -> Void
-public typealias EffectErrorHandler<Action> = (nonisolated(nonsending) @Sendable (_ error: any Error, _ send: Send<Action>) async -> Void)
+  public typealias EffectThrowingOperation<Action> =
+    nonisolated(nonsending) @Sendable (_ send: Send<Action>) async throws -> Void
+  public typealias EffectErrorHandler<Action> = (
+    nonisolated(nonsending) @Sendable (_ error: any Error, _ send: Send<Action>) async -> Void
+  )
 #else
   public typealias EffectOperation<Action> = @Sendable (_ send: Send<Action>) async -> Void
-public typealias EffectThrowingOperation<Action> = @Sendable (_ send: Send<Action>) async throws -> Void
-public typealias EffectErrorHandler<Action> = (@Sendable (_ error: any Error, _ send: Send<Action>) async -> Void)
+  public typealias EffectThrowingOperation<Action> =
+    @Sendable (_ send: Send<Action>) async throws -> Void
+  public typealias EffectErrorHandler<Action> = (
+    @Sendable (_ error: any Error, _ send: Send<Action>) async -> Void
+  )
 #endif
 
 public struct Effect<Action>: Sendable {
@@ -280,18 +286,19 @@ extension Effect {
         operation: .run { send in
           #if ReliableConcurrency
             let lhs = await _runEffect(
-              name: lhsName, priority: lhsPriority, operation: lhsOperation, send: send
+              name: lhsName,
+              priority: lhsPriority,
+              operation: lhsOperation,
+              send: send
             )
             let rhs = await _runEffect(
-              name: rhsName, priority: rhsPriority, operation: rhsOperation, send: send
+              name: rhsName,
+              priority: rhsPriority,
+              operation: rhsOperation,
+              send: send
             )
-            await withTaskCancellationHandler {
-              await lhs.value
-              await rhs.value
-            } onCancel: {
-              lhs.cancel()
-              rhs.cancel()
-            }
+            await lhs.cancellableValue
+            await rhs.cancellableValue
           #else
             await withTaskGroup(of: Void.self) { group in
               group.addTask(name: lhsName, priority: lhsPriority) {
@@ -432,7 +439,10 @@ extension Effect {
           if let lhsPriority {
             #if ReliableConcurrency
               await _runEffect(
-                name: lhsName, priority: lhsPriority, operation: lhsOperation, send: send
+                name: lhsName,
+                priority: lhsPriority,
+                operation: lhsOperation,
+                send: send
               )
               .cancellableValue
             #else
@@ -445,7 +455,10 @@ extension Effect {
           if let rhsPriority {
             #if ReliableConcurrency
               await _runEffect(
-                name: rhsName, priority: rhsPriority, operation: rhsOperation, send: send
+                name: rhsName,
+                priority: rhsPriority,
+                operation: rhsOperation,
+                send: send
               )
               .cancellableValue
             #else

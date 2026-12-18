@@ -595,7 +595,7 @@ final class StoreTests: BaseTCATestCase {
     let scopedStore = store.scope(state: { $0 }, action: { $0 })
 
     let sendTask: Task? = scopedStore.send(())
-    await _yield()
+    await yieldIfUnreliable()
     neverEndingTask.cancel()
     try await XCTUnwrap(sendTask).value
     XCTAssertEqual(store.effectCancellables.count, 0)
