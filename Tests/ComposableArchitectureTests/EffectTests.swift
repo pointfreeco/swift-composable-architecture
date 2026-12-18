@@ -210,7 +210,14 @@ final class EffectTests: BaseTCATestCase {
   @MainActor
   func testPublisher_CancelStoreTaskOnMainThread() async {
     let didCancel = LockIsolated(false)
-    let store = storeWithLongLivingPublisher { didCancel.setValue(true) }
+    let store = Store<Int, Void>(initialState: 0) {
+      Reduce { _, _ in
+        .publisher {
+          Empty(completeImmediately: false)
+            .handleEvents(receiveCancel: { didCancel.setValue(true) })
+        }
+      }
+    }
     let task = store.send(())
     await Task.yield()
     task.cancel()
@@ -222,7 +229,14 @@ final class EffectTests: BaseTCATestCase {
   @MainActor
   func testPublisher_CancelStoreTaskOffMainThread() async {
     let didCancel = LockIsolated(false)
-    let store = storeWithLongLivingPublisher { didCancel.setValue(true) }
+    let store = Store<Int, Void>(initialState: 0) {
+      Reduce { _, _ in
+        .publisher {
+          Empty(completeImmediately: false)
+            .handleEvents(receiveCancel: { didCancel.setValue(true) })
+        }
+      }
+    }
     let task = store.send(())
     await Task.yield()
     await Task.detached {
@@ -233,19 +247,6 @@ final class EffectTests: BaseTCATestCase {
     await task.finish()
     XCTAssertEqual(didCancel.value, true)
     XCTAssertEqual(store.effectCancellables.count, 0)
-  }
-
-  @MainActor
-  private func storeWithLongLivingPublisher(
-    onCancel: @escaping @Sendable () -> Void
-  ) -> Store<Int, Void> {
-    Store(initialState: 0) {
-      Reduce { _, _ in
-        .publisher {
-          Empty(completeImmediately: false).handleEvents(receiveCancel: onCancel)
-        }
-      }
-    }
   }
 
   func testCanary1() async {
