@@ -136,29 +136,40 @@ extension Publishers.Create {
   fileprivate final class Subscription<Downstream: Subscriber>: Combine.Subscription, Sendable
   where Downstream.Input == Output, Downstream.Failure == Never {
     private let buffer: DemandBuffer<Downstream>
+    private let callback: LockIsolated<(@Sendable (Effect<Output>.Subscriber) -> any Cancellable)?>
     private let cancellable = LockIsolated<(any Cancellable)?>(nil)
+    private let isCancelled = LockIsolated(false)
 
     init(
       callback: @escaping @Sendable (Effect<Output>.Subscriber) -> any Cancellable,
       downstream: Downstream
     ) {
       self.buffer = DemandBuffer(subscriber: downstream)
-
-      self.cancellable.setValue(
-        callback(
-          .init(
-            send: { [weak self] in _ = self?.buffer.buffer(value: $0) },
-            complete: { [weak self] in self?.buffer.complete(completion: $0) }
-          )
-        )
-      )
+      self.callback = LockIsolated(callback)
     }
 
     func request(_ demand: Subscribers.Demand) {
       _ = self.buffer.demand(demand)
+      let callback = self.callback.withValue { callback in
+        defer { callback = nil }
+        return callback
+      }
+      guard let callback, !self.isCancelled.value else { return }
+      let cancellable = callback(
+        .init(
+          send: { [weak self] in _ = self?.buffer.buffer(value: $0) },
+          complete: { [weak self] in self?.buffer.complete(completion: $0) }
+        )
+      )
+      self.cancellable.setValue(cancellable)
+      if self.isCancelled.value {
+        cancellable.cancel()
+      }
     }
 
     func cancel() {
+      self.isCancelled.setValue(true)
+      self.callback.setValue(nil)
       self.cancellable.value?.cancel()
     }
   }
