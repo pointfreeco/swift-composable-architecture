@@ -55,6 +55,7 @@
 		CADECDBA2B5CA613009DC881 /* 02-GettingStarted-SharedStateUserDefaultsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CADECDB92B5CA613009DC881 /* 02-GettingStarted-SharedStateUserDefaultsTests.swift */; };
 		CADECDBC2B5CA730009DC881 /* 02-GettingStarted-SharedStateFileStorageTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CADECDBB2B5CA730009DC881 /* 02-GettingStarted-SharedStateFileStorageTests.swift */; };
 		CADECDC02B5DE7C1009DC881 /* 02-SharedState-Onboarding.swift in Sources */ = {isa = PBXBuildFile; fileRef = CADECDBF2B5DE7C1009DC881 /* 02-SharedState-Onboarding.swift */; };
+		CAE0C7C730D58B240046BE83 /* 04-Navigation-Sheet-DetachedStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAE0C7C630D58B240046BE83 /* 04-Navigation-Sheet-DetachedStore.swift */; };
 		CAE962FD24A7F7BE00EFC025 /* 01-GettingStarted-AlertsAndConfirmationDialogs.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAE962FC24A7F7BE00EFC025 /* 01-GettingStarted-AlertsAndConfirmationDialogs.swift */; };
 		CAF88E7324B8E26D00539345 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAF88E7224B8E26D00539345 /* AppDelegate.swift */; };
 		CAF88E7524B8E26D00539345 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAF88E7424B8E26D00539345 /* RootView.swift */; };
@@ -365,6 +366,7 @@
 		CADECDBB2B5CA730009DC881 /* 02-GettingStarted-SharedStateFileStorageTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "02-GettingStarted-SharedStateFileStorageTests.swift"; sourceTree = "<group>"; };
 		CADECDBF2B5DE7C1009DC881 /* 02-SharedState-Onboarding.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "02-SharedState-Onboarding.swift"; sourceTree = "<group>"; };
 		CAE0C7C530D485D10046BE83 /* TestCases.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = TestCases.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		CAE0C7C630D58B240046BE83 /* 04-Navigation-Sheet-DetachedStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "04-Navigation-Sheet-DetachedStore.swift"; sourceTree = "<group>"; };
 		CAE962FC24A7F7BE00EFC025 /* 01-GettingStarted-AlertsAndConfirmationDialogs.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "01-GettingStarted-AlertsAndConfirmationDialogs.swift"; sourceTree = "<group>"; };
 		CAF88E7024B8E26D00539345 /* tvOSCaseStudies.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = tvOSCaseStudies.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		CAF88E7224B8E26D00539345 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
@@ -960,6 +962,7 @@
 				DC89C45224465451006900B9 /* 04-Navigation-Lists-NavigateAndLoad.swift */,
 				433B8B752A49C9AF0035DEE4 /* 04-Navigation-Multiple-Destinations.swift */,
 				DC89C44C244621A5006900B9 /* 04-Navigation-NavigateAndLoad.swift */,
+				CAE0C7C630D58B240046BE83 /* 04-Navigation-Sheet-DetachedStore.swift */,
 				DC072321244663B1003A8B65 /* 04-Navigation-Sheet-LoadThenPresent.swift */,
 				DCC68EAA244666AF0037F998 /* 04-Navigation-Sheet-PresentAndLoad.swift */,
 				DC3C87AF29A48C4D004D9104 /* 04-NavigationStack.swift */,
@@ -1811,6 +1814,7 @@
 			isa = PBXSourcesBuildPhase;
 			files = (
 				DC3C87B029A48C4D004D9104 /* 04-NavigationStack.swift in Sources */,
+				CAE0C7C730D58B240046BE83 /* 04-Navigation-Sheet-DetachedStore.swift in Sources */,
 				DCC68EE12447C4630037F998 /* 01-GettingStarted-Composition-TwoCounters.swift in Sources */,
 				DC072322244663B1003A8B65 /* 04-Navigation-Sheet-LoadThenPresent.swift in Sources */,
 				DC89C45324465452006900B9 /* 04-Navigation-Lists-NavigateAndLoad.swift in Sources */,
