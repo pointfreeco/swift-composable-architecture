@@ -6,7 +6,7 @@
   final class ReducerMacroTests: XCTestCase {
     override func invokeTest() {
       withMacroTesting(
-        // record: .failed,
+//         record: .failed,
         macros: [ReducerMacro.self]
       ) {
         super.invokeTest()
@@ -1374,6 +1374,23 @@
             public static var allCasePaths: AllCasePaths {
               AllCasePaths()
             }
+
+            public var `case`: CasePaths.PartialCaseKeyPath<CaseScope> {
+              if case .alert = self {
+                return \.alert
+              }
+              if case .settings = self {
+                return \.settings
+              }
+              return \.never
+            }
+
+            public static var _allCaseKeyPaths: [CasePaths.PartialCaseKeyPath<CaseScope>] {
+              var allCaseKeyPaths: [CasePaths.PartialCaseKeyPath<CaseScope>] = []
+              allCaseKeyPaths.append(\.alert)
+              allCaseKeyPaths.append(\.settings)
+              return allCaseKeyPaths
+            }
           }
 
           @preconcurrency @MainActor
@@ -1381,9 +1398,9 @@
           public static func scope(_ store: ComposableArchitecture.Store<Self.State, Self.Action>) -> CaseScope {
             switch store.state {
             case .alert:
-              return .alert(store.scope(\.alert, action: \.alert)!)
+              return .alert(store._scope(\.alert, action: \.alert)!)
             case .settings:
-              return .settings(store.scope(\.settings, action: \.settings)!)
+              return .settings(store._scope(\.settings, action: \.settings)!)
             }
           }
         }
