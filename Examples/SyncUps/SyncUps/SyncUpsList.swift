@@ -34,7 +34,7 @@ struct SyncUpsList {
 
       case .confirmAddSyncUpButtonTapped:
         guard let editState = state.addSyncUp
-                else { return .none }
+        else { return .none }
         var syncUp = editState.syncUp
         syncUp.attendees.removeAll { attendee in
           attendee.name.allSatisfy(\.isWhitespace)
@@ -42,7 +42,7 @@ struct SyncUpsList {
         if syncUp.attendees.isEmpty {
           syncUp.attendees.append(
             editState.syncUp.attendees.first
-            ?? Attendee(id: Attendee.ID(uuid()))
+              ?? Attendee(id: Attendee.ID(uuid()))
           )
         }
         state.$syncUps.withLock { _ = $0.append(syncUp) }
