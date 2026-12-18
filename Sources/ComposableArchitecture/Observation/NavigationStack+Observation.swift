@@ -574,10 +574,10 @@ extension Store where State: ObservableState {
     get {
       #if DEBUG && !os(visionOS)
         _PerceptionLocals.$isInPerceptionTracking.withValue(isInViewBody) {
-          self.scope(state: state, action: action)
+          self.scope(state, action: action)
         }
       #else
-        self.scope(state: state, action: action)
+        self.scope(state, action: action)
       #endif
     }
     set {}

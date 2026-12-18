@@ -69,25 +69,25 @@ struct SyncUpFormView: View {
       Section {
         TextField("Title", text: $store.syncUp.title)
           .focused($focus, equals: .title)
-        HStack {
-          Slider(value: $store.syncUp.duration.minutes, in: 5...30, step: 1) {
-            Text("Length")
-          }
-          Spacer()
-          Text(store.syncUp.duration.formatted(.units()))
-        }
-        ThemePicker(selection: $store.syncUp.theme)
+        //        HStack {
+        //          Slider(value: $store.syncUp.duration.minutes, in: 5...30, step: 1) {
+        //            Text("Length")
+        //          }
+        //          Spacer()
+        //          Text(store.syncUp.duration.formatted(.units()))
+        //        }
+        //        ThemePicker(selection: $store.syncUp.theme)
       } header: {
         Text("Sync-up Info")
       }
       Section {
-        ForEach($store.syncUp.attendees) { $attendee in
-          TextField("Name", text: $attendee.name)
-            .focused($focus, equals: .attendee(attendee.id))
-        }
-        .onDelete { indices in
-          store.send(.deleteAttendees(atOffsets: indices))
-        }
+        //        ForEach($store.syncUp.attendees) { $attendee in
+        //          TextField("Name", text: $attendee.name)
+        //            .focused($focus, equals: .attendee(attendee.id))
+        //        }
+        //        .onDelete { indices in
+        //          store.send(.deleteAttendees(atOffsets: indices))
+        //        }
 
         Button("New attendee") {
           store.send(.addAttendeeButtonTapped)
@@ -96,7 +96,7 @@ struct SyncUpFormView: View {
         Text("Attendees")
       }
     }
-    .bind($store.focus, to: $focus)
+    //    .bind($store.focus, to: $focus)
   }
 }
 

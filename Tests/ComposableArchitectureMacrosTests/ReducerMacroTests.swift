@@ -236,7 +236,7 @@
         enum Destination {}
         """
       } expansion: {
-        """
+        #"""
         enum Destination {
 
             @CasePathable
@@ -266,6 +266,12 @@
                 static var allCasePaths: AllCasePaths {
                     AllCasePaths()
                 }
+                var `case`: CasePaths.PartialCaseKeyPath<CaseScope> {
+                    return \.never
+                }
+                static var _allCaseKeyPaths: [CasePaths.PartialCaseKeyPath<CaseScope>] {
+                    []
+                }
             }
 
             @preconcurrency @MainActor
@@ -278,7 +284,7 @@
 
         extension Destination: ComposableArchitecture.CaseReducer, ComposableArchitecture.Reducer {
         }
-        """
+        """#
       }
     }
 
@@ -400,17 +406,40 @@
             static var allCasePaths: AllCasePaths {
               AllCasePaths()
             }
+            var `case`: CasePaths.PartialCaseKeyPath<CaseScope> {
+              if case .activity = self {
+                return \.activity
+              }
+              if case .timeline = self {
+                return \.timeline
+              }
+              if case .tweet = self {
+                return \.tweet
+              }
+              if case .alert = self {
+                return \.alert
+              }
+              return \.never
+            }
+            static var _allCaseKeyPaths: [CasePaths.PartialCaseKeyPath<CaseScope>] {
+              var allCaseKeyPaths: [CasePaths.PartialCaseKeyPath<CaseScope>] = []
+              allCaseKeyPaths.append(\.activity)
+              allCaseKeyPaths.append(\.timeline)
+              allCaseKeyPaths.append(\.tweet)
+              allCaseKeyPaths.append(\.alert)
+              return allCaseKeyPaths
+            }
           }
 
           @preconcurrency @MainActor
           static func scope(_ store: ComposableArchitecture.Store<Self.State, Self.Action>) -> CaseScope {
             switch store.state {
             case .activity:
-              return .activity(store.scope(\.activity, action: \.activity)!)
+              return .activity(store._scope(\.activity, action: \.activity)!)
             case .timeline:
-              return .timeline(store.scope(\.timeline, action: \.timeline)!)
+              return .timeline(store._scope(\.timeline, action: \.timeline)!)
             case .tweet:
-              return .tweet(store.scope(\.tweet, action: \.tweet)!)
+              return .tweet(store._scope(\.tweet, action: \.tweet)!)
             case let .alert(v0):
               return .alert(v0)
             }
@@ -497,15 +526,30 @@
             static var allCasePaths: AllCasePaths {
               AllCasePaths()
             }
+            var `case`: CasePaths.PartialCaseKeyPath<CaseScope> {
+              if case .timeline = self {
+                return \.timeline
+              }
+              if case .meeting = self {
+                return \.meeting
+              }
+              return \.never
+            }
+            static var _allCaseKeyPaths: [CasePaths.PartialCaseKeyPath<CaseScope>] {
+              var allCaseKeyPaths: [CasePaths.PartialCaseKeyPath<CaseScope>] = []
+              allCaseKeyPaths.append(\.timeline)
+              allCaseKeyPaths.append(\.meeting)
+              return allCaseKeyPaths
+            }
           }
 
           @preconcurrency @MainActor
           static func scope(_ store: ComposableArchitecture.Store<Self.State, Self.Action>) -> CaseScope {
             switch store.state {
             case .timeline:
-              return .timeline(store.scope(\.timeline, action: \.timeline)!)
+              return .timeline(store._scope(\.timeline, action: \.timeline)!)
             case .meeting:
-              return .meeting(store.scope(\.meeting, action: \.meeting)!)
+              return .meeting(store._scope(\.meeting, action: \.meeting)!)
             }
           }
         }
@@ -524,7 +568,7 @@
         }
         """
       } expansion: {
-        """
+        #"""
         enum Destination {
 
             @CasePathable
@@ -554,6 +598,12 @@
                 static var allCasePaths: AllCasePaths {
                     AllCasePaths()
                 }
+                var `case`: CasePaths.PartialCaseKeyPath<CaseScope> {
+                    return \.never
+                }
+                static var _allCaseKeyPaths: [CasePaths.PartialCaseKeyPath<CaseScope>] {
+                    []
+                }
             }
 
             @preconcurrency @MainActor
@@ -566,7 +616,7 @@
 
         extension Destination: ComposableArchitecture.CaseReducer, ComposableArchitecture.Reducer {
         }
-        """
+        """#
       }
     }
 
@@ -578,7 +628,7 @@
         }
         """
       } expansion: {
-        """
+        #"""
         package enum Destination {
 
             @CasePathable
@@ -615,6 +665,14 @@
                 package static var allCasePaths: AllCasePaths {
                     AllCasePaths()
                 }
+
+                package var `case`: CasePaths.PartialCaseKeyPath<CaseScope> {
+                    return \.never
+                }
+
+                package static var _allCaseKeyPaths: [CasePaths.PartialCaseKeyPath<CaseScope>] {
+                    []
+                }
             }
 
             @preconcurrency @MainActor
@@ -628,7 +686,7 @@
 
         extension Destination: ComposableArchitecture.CaseReducer, ComposableArchitecture.Reducer {
         }
-        """
+        """#
       }
     }
 
@@ -640,7 +698,7 @@
         }
         """
       } expansion: {
-        """
+        #"""
         public enum Destination {
 
             @CasePathable
@@ -677,6 +735,14 @@
                 public static var allCasePaths: AllCasePaths {
                     AllCasePaths()
                 }
+
+                public var `case`: CasePaths.PartialCaseKeyPath<CaseScope> {
+                    return \.never
+                }
+
+                public static var _allCaseKeyPaths: [CasePaths.PartialCaseKeyPath<CaseScope>] {
+                    []
+                }
             }
 
             @preconcurrency @MainActor
@@ -690,7 +756,7 @@
 
         extension Destination: ComposableArchitecture.CaseReducer, ComposableArchitecture.Reducer {
         }
-        """
+        """#
       }
     }
 
@@ -703,7 +769,7 @@
         }
         """
       } expansion: {
-        """
+        #"""
         enum Destination {
           @ReducerCaseEphemeral
           case alert(AlertState<Never>)
@@ -745,6 +811,17 @@
             static var allCasePaths: AllCasePaths {
               AllCasePaths()
             }
+            var `case`: CasePaths.PartialCaseKeyPath<CaseScope> {
+              if case .alert = self {
+                return \.alert
+              }
+              return \.never
+            }
+            static var _allCaseKeyPaths: [CasePaths.PartialCaseKeyPath<CaseScope>] {
+              var allCaseKeyPaths: [CasePaths.PartialCaseKeyPath<CaseScope>] = []
+              allCaseKeyPaths.append(\.alert)
+              return allCaseKeyPaths
+            }
           }
 
           @preconcurrency @MainActor
@@ -758,7 +835,7 @@
 
         extension Destination: ComposableArchitecture.CaseReducer, ComposableArchitecture.Reducer {
         }
-        """
+        """#
       }
     }
 
@@ -836,15 +913,30 @@
             static var allCasePaths: AllCasePaths {
               AllCasePaths()
             }
+            var `case`: CasePaths.PartialCaseKeyPath<CaseScope> {
+              if case .activity = self {
+                return \.activity
+              }
+              if case .timeline = self {
+                return \.timeline
+              }
+              return \.never
+            }
+            static var _allCaseKeyPaths: [CasePaths.PartialCaseKeyPath<CaseScope>] {
+              var allCaseKeyPaths: [CasePaths.PartialCaseKeyPath<CaseScope>] = []
+              allCaseKeyPaths.append(\.activity)
+              allCaseKeyPaths.append(\.timeline)
+              return allCaseKeyPaths
+            }
           }
 
           @preconcurrency @MainActor
           static func scope(_ store: ComposableArchitecture.Store<Self.State, Self.Action>) -> CaseScope {
             switch store.state {
             case .activity:
-              return .activity(store.scope(\.activity, action: \.activity)!)
+              return .activity(store._scope(\.activity, action: \.activity)!)
             case .timeline:
-              return .timeline(store.scope(\.timeline, action: \.timeline)!)
+              return .timeline(store._scope(\.timeline, action: \.timeline)!)
             }
           }
         }
@@ -936,6 +1028,23 @@
             public static var allCasePaths: AllCasePaths {
               AllCasePaths()
             }
+
+            public var `case`: CasePaths.PartialCaseKeyPath<CaseScope> {
+              if case .activity = self {
+                return \.activity
+              }
+              if case .timeline = self {
+                return \.timeline
+              }
+              return \.never
+            }
+
+            public static var _allCaseKeyPaths: [CasePaths.PartialCaseKeyPath<CaseScope>] {
+              var allCaseKeyPaths: [CasePaths.PartialCaseKeyPath<CaseScope>] = []
+              allCaseKeyPaths.append(\.activity)
+              allCaseKeyPaths.append(\.timeline)
+              return allCaseKeyPaths
+            }
           }
 
           @preconcurrency @MainActor
@@ -943,9 +1052,9 @@
           public static func scope(_ store: ComposableArchitecture.Store<Self.State, Self.Action>) -> CaseScope {
             switch store.state {
             case .activity:
-              return .activity(store.scope(\.activity, action: \.activity)!)
+              return .activity(store._scope(\.activity, action: \.activity)!)
             case .timeline:
-              return .timeline(store.scope(\.timeline, action: \.timeline)!)
+              return .timeline(store._scope(\.timeline, action: \.timeline)!)
             }
           }
         }
@@ -1029,13 +1138,28 @@
             static var allCasePaths: AllCasePaths {
               AllCasePaths()
             }
+            var `case`: CasePaths.PartialCaseKeyPath<CaseScope> {
+              if case .timeline = self {
+                return \.timeline
+              }
+              if case .meeting = self {
+                return \.meeting
+              }
+              return \.never
+            }
+            static var _allCaseKeyPaths: [CasePaths.PartialCaseKeyPath<CaseScope>] {
+              var allCaseKeyPaths: [CasePaths.PartialCaseKeyPath<CaseScope>] = []
+              allCaseKeyPaths.append(\.timeline)
+              allCaseKeyPaths.append(\.meeting)
+              return allCaseKeyPaths
+            }
           }
 
           @preconcurrency @MainActor
           static func scope(_ store: ComposableArchitecture.Store<Self.State, Self.Action>) -> CaseScope {
             switch store.state {
             case .timeline:
-              return .timeline(store.scope(\.timeline, action: \.timeline)!)
+              return .timeline(store._scope(\.timeline, action: \.timeline)!)
             case let .meeting(v0):
               return .meeting(v0)
             }
@@ -1125,10 +1249,128 @@
             static var allCasePaths: AllCasePaths {
               AllCasePaths()
             }
+            var `case`: CasePaths.PartialCaseKeyPath<CaseScope> {
+              if case .alert = self {
+                return \.alert
+              }
+              if case .settings = self {
+                return \.settings
+              }
+              return \.never
+            }
+            static var _allCaseKeyPaths: [CasePaths.PartialCaseKeyPath<CaseScope>] {
+              var allCaseKeyPaths: [CasePaths.PartialCaseKeyPath<CaseScope>] = []
+              allCaseKeyPaths.append(\.alert)
+              allCaseKeyPaths.append(\.settings)
+              return allCaseKeyPaths
+            }
           }
 
           @preconcurrency @MainActor
           static func scope(_ store: ComposableArchitecture.Store<Self.State, Self.Action>) -> CaseScope {
+            switch store.state {
+            case .alert:
+              return .alert(store._scope(\.alert, action: \.alert)!)
+            case .settings:
+              return .settings(store._scope(\.settings, action: \.settings)!)
+            }
+          }
+        }
+
+        extension Destination: ComposableArchitecture.CaseReducer, ComposableArchitecture.Reducer {
+        }
+        """#
+      }
+    }
+
+    func testEnum_CaseIgnoredExplicitActions_AccessControl_Public() {
+      assertMacro {
+        """
+        @Reducer
+        public enum Destination {
+          @ReducerCaseIgnored case alert(AlertState<Alert>)
+          case settings(Settings)
+
+          public enum Action {
+            case alert(Alert)
+            case settings(Settings.Action)
+          }
+        }
+        """
+      } expansion: {
+        #"""
+        public enum Destination {
+          @ReducerCaseIgnored
+          @ReducerCaseEphemeral case alert(AlertState<Alert>)
+          case settings(Settings)
+          @CasePathable
+
+          public enum Action {
+            case alert(Alert)
+            case settings(Settings.Action)
+          }
+
+          @CasePathable
+          @dynamicMemberLookup
+          @ObservableState
+
+          public enum State: ComposableArchitecture.CaseReducerState {
+
+            public typealias StateReducer = Destination
+            case alert(AlertState<Alert>)
+            case settings(Settings.State)
+          }
+
+          @ComposableArchitecture.ReducerBuilder<Self.State, Self.Action>
+
+          public static var body: Reduce<Self.State, Self.Action> {
+            ComposableArchitecture.Reduce(
+              ComposableArchitecture.EmptyReducer<Self.State, Self.Action>()
+              .ifCaseLet(\Self.State.Cases.settings, action: \Self.Action.Cases.settings) {
+                Settings()
+              }
+            )
+          }
+
+          @dynamicMemberLookup
+
+          public enum CaseScope: ComposableArchitecture._CaseScopeProtocol, CasePaths.CasePathable {
+            case alert(ComposableArchitecture.Store<AlertState<Alert>, Alert>)
+            case settings(ComposableArchitecture.StoreOf<Settings>)
+
+            public struct AllCasePaths {
+              public var alert: CasePaths.AnyCasePath<CaseScope, ComposableArchitecture.Store<AlertState<Alert>, Alert>> {
+                CasePaths.AnyCasePath(
+                  embed: CaseScope.alert,
+                  extract: {
+                    guard case let .alert(v0) = $0 else {
+                      return nil
+                    };
+                    return v0
+                  }
+                )
+              }
+              public var settings: CasePaths.AnyCasePath<CaseScope, ComposableArchitecture.StoreOf<Settings>> {
+                CasePaths.AnyCasePath(
+                  embed: CaseScope.settings,
+                  extract: {
+                    guard case let .settings(v0) = $0 else {
+                      return nil
+                    };
+                    return v0
+                  }
+                )
+              }
+            }
+
+            public static var allCasePaths: AllCasePaths {
+              AllCasePaths()
+            }
+          }
+
+          @preconcurrency @MainActor
+
+          public static func scope(_ store: ComposableArchitecture.Store<Self.State, Self.Action>) -> CaseScope {
             switch store.state {
             case .alert:
               return .alert(store.scope(\.alert, action: \.alert)!)
@@ -1155,7 +1397,7 @@
         }
         """
       } expansion: {
-        """
+        #"""
         enum Destination {
           @ReducerCaseEphemeral
           case alert(AlertState<Alert>)
@@ -1219,6 +1461,21 @@
             static var allCasePaths: AllCasePaths {
               AllCasePaths()
             }
+            var `case`: CasePaths.PartialCaseKeyPath<CaseScope> {
+              if case .alert = self {
+                return \.alert
+              }
+              if case .dialog = self {
+                return \.dialog
+              }
+              return \.never
+            }
+            static var _allCaseKeyPaths: [CasePaths.PartialCaseKeyPath<CaseScope>] {
+              var allCaseKeyPaths: [CasePaths.PartialCaseKeyPath<CaseScope>] = []
+              allCaseKeyPaths.append(\.alert)
+              allCaseKeyPaths.append(\.dialog)
+              return allCaseKeyPaths
+            }
           }
 
           @preconcurrency @MainActor
@@ -1236,7 +1493,7 @@
 
         extension Destination: ComposableArchitecture.CaseReducer, ComposableArchitecture.Reducer {
         }
-        """
+        """#
       }
     }
 
@@ -1333,17 +1590,36 @@
             static var allCasePaths: AllCasePaths {
               AllCasePaths()
             }
+            var `case`: CasePaths.PartialCaseKeyPath<CaseScope> {
+              if case .drillDown = self {
+                return \.drillDown
+              }
+              if case .popover = self {
+                return \.popover
+              }
+              if case .sheet = self {
+                return \.sheet
+              }
+              return \.never
+            }
+            static var _allCaseKeyPaths: [CasePaths.PartialCaseKeyPath<CaseScope>] {
+              var allCaseKeyPaths: [CasePaths.PartialCaseKeyPath<CaseScope>] = []
+              allCaseKeyPaths.append(\.drillDown)
+              allCaseKeyPaths.append(\.popover)
+              allCaseKeyPaths.append(\.sheet)
+              return allCaseKeyPaths
+            }
           }
 
           @preconcurrency @MainActor
           static func scope(_ store: ComposableArchitecture.Store<Self.State, Self.Action>) -> CaseScope {
             switch store.state {
             case .drillDown:
-              return .drillDown(store.scope(\.drillDown, action: \.drillDown)!)
+              return .drillDown(store._scope(\.drillDown, action: \.drillDown)!)
             case .popover:
-              return .popover(store.scope(\.popover, action: \.popover)!)
+              return .popover(store._scope(\.popover, action: \.popover)!)
             case .sheet:
-              return .sheet(store.scope(\.sheet, action: \.sheet)!)
+              return .sheet(store._scope(\.sheet, action: \.sheet)!)
             }
           }
         }
@@ -1409,13 +1685,24 @@
             static var allCasePaths: AllCasePaths {
               AllCasePaths()
             }
+            var `case`: CasePaths.PartialCaseKeyPath<CaseScope> {
+              if case .feature = self {
+                return \.feature
+              }
+              return \.never
+            }
+            static var _allCaseKeyPaths: [CasePaths.PartialCaseKeyPath<CaseScope>] {
+              var allCaseKeyPaths: [CasePaths.PartialCaseKeyPath<CaseScope>] = []
+              allCaseKeyPaths.append(\.feature)
+              return allCaseKeyPaths
+            }
           }
 
           @preconcurrency @MainActor
           static func scope(_ store: ComposableArchitecture.Store<Self.State, Self.Action>) -> CaseScope {
             switch store.state {
             case .feature:
-              return .feature(store.scope(\.feature, action: \.feature)!)
+              return .feature(store._scope(\.feature, action: \.feature)!)
             }
           }
         }
@@ -1853,24 +2140,83 @@
             static var allCasePaths: AllCasePaths {
               AllCasePaths()
             }
+            var `case`: CasePaths.PartialCaseKeyPath<CaseScope> {
+              if case .child = self {
+                return \.child
+              }
+              #if os(macOS)
+              if case .mac = self {
+                return \.mac
+              }
+              if case .macAlert = self {
+                return \.macAlert
+              }
+              #elseif os(iOS)
+              if case .phone = self {
+                return \.phone
+              }
+              #else
+              if case .other = self {
+                return \.other
+              }
+              if case .another = self {
+                return \.another
+              }
+              #endif
+
+              #if DEBUG
+              #if INNER
+              if case .inner = self {
+                return \.inner
+              }
+              if case .innerDialog = self {
+                return \.innerDialog
+              }
+              #endif
+              #endif
+
+              return \.never
+            }
+            static var _allCaseKeyPaths: [CasePaths.PartialCaseKeyPath<CaseScope>] {
+              var allCaseKeyPaths: [CasePaths.PartialCaseKeyPath<CaseScope>] = []
+              allCaseKeyPaths.append(\.child)
+              #if os(macOS)
+              allCaseKeyPaths.append(\.mac)
+              allCaseKeyPaths.append(\.macAlert)
+              #elseif os(iOS)
+              allCaseKeyPaths.append(\.phone)
+              #else
+              allCaseKeyPaths.append(\.other)
+              allCaseKeyPaths.append(\.another)
+              #endif
+
+              #if DEBUG
+              #if INNER
+              allCaseKeyPaths.append(\.inner)
+              allCaseKeyPaths.append(\.innerDialog)
+              #endif
+              #endif
+
+              return allCaseKeyPaths
+            }
           }
 
           @preconcurrency @MainActor
           static func scope(_ store: ComposableArchitecture.Store<Self.State, Self.Action>) -> CaseScope {
             switch store.state {
             case .child:
-              return .child(store.scope(\.child, action: \.child)!)
+              return .child(store._scope(\.child, action: \.child)!)
             #if os(macOS)
             case .mac:
-              return .mac(store.scope(\.mac, action: \.mac)!)
+              return .mac(store._scope(\.mac, action: \.mac)!)
             case let .macAlert(v0):
               return .macAlert(v0)
             #elseif os(iOS)
             case .phone:
-              return .phone(store.scope(\.phone, action: \.phone)!)
+              return .phone(store._scope(\.phone, action: \.phone)!)
             #else
             case .other:
-              return .other(store.scope(\.other, action: \.other)!)
+              return .other(store._scope(\.other, action: \.other)!)
             case .another:
               return .another
             #endif
@@ -1878,7 +2224,7 @@
             #if DEBUG
             #if INNER
             case .inner:
-              return .inner(store.scope(\.inner, action: \.inner)!)
+              return .inner(store._scope(\.inner, action: \.inner)!)
             case let .innerDialog(v0):
               return .innerDialog(v0)
             #endif
@@ -1970,13 +2316,24 @@
             static var allCasePaths: AllCasePaths {
               AllCasePaths()
             }
+            var `case`: CasePaths.PartialCaseKeyPath<CaseScope> {
+              if case .child = self {
+                return \.child
+              }
+              return \.never
+            }
+            static var _allCaseKeyPaths: [CasePaths.PartialCaseKeyPath<CaseScope>] {
+              var allCaseKeyPaths: [CasePaths.PartialCaseKeyPath<CaseScope>] = []
+              allCaseKeyPaths.append(\.child)
+              return allCaseKeyPaths
+            }
           }
 
           @preconcurrency @MainActor
           static func scope(_ store: ComposableArchitecture.Store<Self.State, Self.Action>) -> CaseScope {
             switch store.state {
             case .child:
-              return .child(store.scope(\.child, action: \.child)!)
+              return .child(store._scope(\.child, action: \.child)!)
             #if DEBUG
             case let .value(v0, v1):
               return .value(v0, v1)

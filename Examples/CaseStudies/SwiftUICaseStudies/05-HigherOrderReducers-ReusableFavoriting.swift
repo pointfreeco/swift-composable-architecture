@@ -79,7 +79,7 @@ struct FavoriteButton<ID: Hashable & Sendable>: View {
       Image(systemName: "heart")
         .symbolVariant(store.isFavorite ? .fill : .none)
     }
-    .alert($store.scope(\.alert, action: \.alert))
+    .alert($store.scope(\.$alert, action: \.alert))
   }
 }
 

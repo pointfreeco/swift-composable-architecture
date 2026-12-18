@@ -182,7 +182,7 @@ struct WebSocketView: View {
         Text("Received messages")
       }
     }
-    .alert($store.scope(\.alert, action: \.alert))
+    .alert($store.scope(\.$alert, action: \.alert))
     .navigationTitle("Web Socket")
   }
 }
