@@ -17,20 +17,14 @@ public protocol Reducer<State, Action> {
   /// infers this type to be `Never`.
   associatedtype Body
 
-  @available(
-    *,
-    deprecated,
-    message: """
-      Don't invoke a reducer directly. Reducers are processed by the store. If you need to run a \
-      reducer on some child state given some child action, use a 'send' effect:
-
-        \u{2212} return Child().reduce(&child.state, action: .childAction).map(Action.child)
-        \u{002B} return .send(.child(.childAction))
-
-      Or, if you don't want to send a new action through the store, extract helpers that can be \
-      invoked by either reducer.
-      """
-  )
+  /// Evolves the current state of the reducer to the next state.
+  ///
+  /// - Parameters:
+  ///   - state: The current state of the reducer.
+  ///   - action: An action that can cause the state of the reducer to change, and/or kick off a
+  ///     side effect that can communicate with the outside world.
+  /// - Returns: An effect that can communicate with the outside world and feed actions back into
+  ///   the system.
   func reduce(into state: inout State, action: Action) -> Effect<Action>
 
   func _reduce(into state: inout State, action: Action) -> Effect<Action>
@@ -67,25 +61,10 @@ public protocol Reducer<State, Action> {
 }
 
 extension Reducer {
-  @available(*, deprecated)
   public func _reduce(into state: inout State, action: Action) -> Effect<Action> {
     reduce(into: &state, action: action)
   }
 
-  @available(
-    *,
-    deprecated,
-    message: """
-      Don't invoke a reducer directly. Reducers are processed by the store. If you need to run a \
-      reducer on some child state given some child action, use a 'send' effect:
-
-        \u{2212} return Child().reduce(&state.child, action: .childAction).map(Action.child)
-        \u{002B} return .send(.child(.childAction))
-
-      Or, if you don't want to send a new action through the store, extract helpers that can be \
-      invoked by either reducer.
-      """
-  )
   public func reduce(into state: inout State, action: Action) -> Effect<Action> {
     _reduce(into: &state, action: action)
   }

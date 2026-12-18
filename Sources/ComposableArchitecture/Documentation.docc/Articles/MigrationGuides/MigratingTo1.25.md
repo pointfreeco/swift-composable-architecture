@@ -145,11 +145,6 @@ For example:
 Using `Scope(state:action:) { ... }` for enum state has been deprecated. Use a `@Reducer enum` or
 `ifCaseLet(_:action:)` on a base reducer instead.
 
-### `Reducer.reduce`
-
-Directly invoking `reducer.reduce(into:action:)` is deprecated. Actions should be sent through the
-store _via_ `store.send(_:)` or `Effect.send`.
-
 ## Trait deprecations
 
 The following APIs are deprecated only when the `ComposableArchitecture2Deprecations` package trait
