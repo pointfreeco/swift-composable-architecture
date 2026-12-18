@@ -17,14 +17,58 @@ public protocol Reducer<State, Action> {
   /// infers this type to be `Never`.
   associatedtype Body
 
-  /// Evolves the current state of the reducer to the next state.
-  ///
-  /// - Parameters:
-  ///   - state: The current state of the reducer.
-  ///   - action: An action that can cause the state of the reducer to change, and/or kick off a
-  ///     side effect that can communicate with the outside world.
-  /// - Returns: An effect that can communicate with the outside world and feed actions back into
-  ///   the system.
+  @available(
+    iOS,
+    deprecated: 9999,
+    message: """
+      Prefer to use 'Effect.send' for invoking child reducers:
+
+        \u{2212} return Child().reduce(&child.state, action: .childAction).map(Action.child)
+        \u{002B} return .send(.child(.childAction))
+
+      If performance is a concern you can continue using 'reduce(into:action:)' and migrate to \
+      modern patterns in Composable Architecture 2.0.
+      """
+  )
+  @available(
+    macOS,
+    deprecated: 9999,
+    message: """
+      Prefer to use 'Effect.send' for invoking child reducers:
+
+        \u{2212} return Child().reduce(&child.state, action: .childAction).map(Action.child)
+        \u{002B} return .send(.child(.childAction))
+
+      If performance is a concern you can continue using 'reduce(into:action:)' and migrate to \
+      modern patterns in Composable Architecture 2.0.
+      """
+  )
+  @available(
+    tvOS,
+    deprecated: 9999,
+    message: """
+      Prefer to use 'Effect.send' for invoking child reducers:
+
+        \u{2212} return Child().reduce(&child.state, action: .childAction).map(Action.child)
+        \u{002B} return .send(.child(.childAction))
+
+      If performance is a concern you can continue using 'reduce(into:action:)' and migrate to \
+      modern patterns in Composable Architecture 2.0.
+      """
+  )
+  @available(
+    watchOS,
+    deprecated: 9999,
+    message: """
+      Prefer to use 'Effect.send' for invoking child reducers:
+
+        \u{2212} return Child().reduce(&child.state, action: .childAction).map(Action.child)
+        \u{002B} return .send(.child(.childAction))
+
+      If performance is a concern you can continue using 'reduce(into:action:)' and migrate to \
+      modern patterns in Composable Architecture 2.0.
+      """
+  )
   func reduce(into state: inout State, action: Action) -> Effect<Action>
 
   func _reduce(into state: inout State, action: Action) -> Effect<Action>
@@ -85,7 +129,8 @@ extension Reducer where Body: Reducer<State, Action> {
   @inlinable
   @_optimize(none)
   public func _reduce(
-    into state: inout Body.State, action: Body.Action
+    into state: inout Body.State,
+    action: Body.Action
   ) -> Effect<Body.Action> {
     self.body._reduce(into: &state, action: action)
   }
