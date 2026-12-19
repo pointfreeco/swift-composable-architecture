@@ -3461,6 +3461,7 @@ extension TestStore where Action: BindableAction, State == Action.State {
 
 @available(
   *,
+  deprecated,
   message:
     "Use 'Result', instead. See the following migration guide for more information: https://swiftpackageindex.com/pointfreeco/swift-composable-architecture/main/documentation/composablearchitecture/migratingto1.4#Moving-off-of-TaskResult"
 )
@@ -3522,6 +3523,7 @@ public enum TaskResult<Success: Sendable>: Sendable {
   }
 }
 
+@available(*, deprecated)
 extension TaskResult: CasePathable, CasePathIterable {
   public static var allCasePaths: AllCasePaths {
     AllCasePaths()
@@ -3564,6 +3566,7 @@ extension TaskResult: CasePathable, CasePathIterable {
 extension Result where Success: Sendable, Failure == any Error {
   @available(
     *,
+    deprecated,
     message:
       "Use 'Result', instead. See the following migration guide for more information: https://swiftpackageindex.com/pointfreeco/swift-composable-architecture/main/documentation/composablearchitecture/migratingto1.4#Moving-off-of-TaskResult"
   )
@@ -3582,6 +3585,7 @@ enum TaskResultDebugging {
   @TaskLocal static var emitRuntimeWarnings = true
 }
 
+@available(*, deprecated)
 extension TaskResult: Equatable where Success: Equatable {
   public static func == (lhs: Self, rhs: Self) -> Bool {
     switch (lhs, rhs) {
@@ -3616,6 +3620,7 @@ extension TaskResult: Equatable where Success: Equatable {
   }
 }
 
+@available(*, deprecated)
 extension TaskResult: Hashable where Success: Hashable {
   public func hash(into hasher: inout Hasher) {
     switch self {
@@ -3648,6 +3653,7 @@ extension TaskResult: Hashable where Success: Hashable {
   }
 }
 
+@available(*, deprecated)
 extension TaskResult {
   // NB: For those that try to interface with `TaskResult` using `Result`'s old API.
   @available(*, unavailable, renamed: "value")
