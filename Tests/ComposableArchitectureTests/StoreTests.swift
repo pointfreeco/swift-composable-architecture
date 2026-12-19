@@ -595,7 +595,7 @@ final class StoreTests: BaseTCATestCase {
     let scopedStore = store.scope(state: { $0 }, action: { $0 })
 
     let sendTask: Task? = scopedStore.send(())
-    await Task.yield()
+    await yieldIfUnreliable()
     neverEndingTask.cancel()
     try await XCTUnwrap(sendTask).value
     XCTAssertEqual(store.effectCancellables.count, 0)
@@ -718,7 +718,7 @@ final class StoreTests: BaseTCATestCase {
       Feature_testStoreVsTestStore()
     }
     await store.send(.tap)?.value
-    XCTAssertEqual(store.withState(\.count), testStore.state.count)
+    XCTAssertEqual(store._withState(\.count), testStore.state.count)
   }
 
   @Reducer
@@ -780,7 +780,7 @@ final class StoreTests: BaseTCATestCase {
       Feature_testStoreVsTestStore_Publisher()
     }
     await store.send(.tap)?.value
-    XCTAssertEqual(store.withState(\.count), testStore.state.count)
+    XCTAssertEqual(store._withState(\.count), testStore.state.count)
   }
 
   @Reducer
@@ -887,7 +887,7 @@ final class StoreTests: BaseTCATestCase {
       $0.date = .constant(Date(timeIntervalSinceReferenceDate: 1_234_567_890))
     }
 
-    XCTAssertEqual(store.withState(\.date), Date(timeIntervalSinceReferenceDate: 1_234_567_890))
+    XCTAssertEqual(store._withState(\.date), Date(timeIntervalSinceReferenceDate: 1_234_567_890))
   }
 
   @MainActor
@@ -912,7 +912,7 @@ final class StoreTests: BaseTCATestCase {
     }
 
     store.send(.tap)
-    XCTAssertEqual(store.withState(\.date), Date(timeIntervalSinceReferenceDate: 1_234_567_890))
+    XCTAssertEqual(store._withState(\.date), Date(timeIntervalSinceReferenceDate: 1_234_567_890))
   }
 
   @Reducer
@@ -1069,7 +1069,7 @@ final class StoreTests: BaseTCATestCase {
     store.send(.tap)
     try? await Task.sleep(nanoseconds: 1_000_000)
     XCTAssertEqual(
-      store.withState { $0 },
+      store._withState { $0 },
       Feature.State(count: 0, isOn: false, subjectCount: 1)
     )
   }
@@ -1152,12 +1152,12 @@ final class StoreTests: BaseTCATestCase {
 
     store.send(())
     XCTAssertEqual(
-      store.withState { $0 },
+      store._withState { $0 },
       UUID(0)
     )
     store.send(())
     XCTAssertEqual(
-      store.withState { $0 },
+      store._withState { $0 },
       UUID(1)
     )
   }
@@ -1177,7 +1177,7 @@ final class StoreTests: BaseTCATestCase {
   @MainActor
   func testSubscriptionOwnsStorePublisher() {
     var store: Store<Void, Void>? = Store(initialState: ()) {}
-    weak var weakStore = store
+    weak let weakStore = store
     let cancellable = store!.publisher
       .sink { _ in }
     store = nil
@@ -1345,7 +1345,7 @@ final class StoreTests: BaseTCATestCase {
       try await Task.sleep(for: .seconds(0.1))
       #expect(store.count == 42)
       task.cancel()
-      await clock.run()
+      try await clock.run()
       withKnownIssue("Cancelling the root effect should not cancel the child effects.") {
         #expect(store.count == 1729)
       }

@@ -156,7 +156,7 @@ final class RootCore<Root: Reducer>: Core {
         }
       case .run(let name, let priority, let operation):
         withEscapedDependencies { continuation in
-          let task = Task(name: name, priority: priority) { @MainActor [weak self] in
+          let task = Task.immediateOnMainActorIfReliable(name: name, priority: priority) { [weak self] in
             let isCompleted = LockIsolated(false)
             defer { isCompleted.setValue(true) }
             await operation(
@@ -199,7 +199,7 @@ final class RootCore<Root: Reducer>: Core {
     }
 
     guard !tasks.isEmpty else { return nil }
-    return Task { @MainActor in
+    return Task.immediateOnMainActorIfReliable {
       await withTaskCancellationHandler {
         var index = tasks.startIndex
         while index < tasks.endIndex {

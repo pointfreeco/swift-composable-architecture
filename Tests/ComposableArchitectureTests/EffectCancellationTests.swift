@@ -404,7 +404,7 @@ final class EffectCancellationTests: BaseTCATestCase {
         XCTExpectFailure(strict: false)
       }
       uncheckedUseMainSerialExecutor = false
-      await Task.yield()
+      await yieldIfUnreliable()
       XCTAssertTrue(!Thread.isMainThread, "Should not be on main thread")
       let ids = (1...100).map { _ in UUID() }
 
@@ -417,7 +417,7 @@ final class EffectCancellationTests: BaseTCATestCase {
             }
           }
           group.addTask {
-            try? await Task.sleep(nanoseconds: .random(in: 1_000_000...2_000_000))
+            try? await Task.sleep(nanoseconds: .random(in: 1_000_000_000...2_000_000_0000))
             Task.cancel(id: id)
             return true
           }

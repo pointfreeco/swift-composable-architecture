@@ -1338,7 +1338,7 @@ public struct _CaseLetMismatchView<State, Action>: View {
         Warning: A "CaseLet" at "\(self.fileID):\(self.line)" was encountered when state was set \
         to another case:
 
-            \(debugCaseOutput(self.store.wrappedValue._withState { $0 }))
+            \(debugCaseOutput(self.store.wrappedValue._withState(\.self)))
 
         This usually happens when there is a mismatch between the case being switched on and the \
         "CaseLet" view being rendered.
@@ -3388,6 +3388,9 @@ extension StackState {
   }
 }
 
+#if ReliableConcurrency
+  @available(iOS 17, macOS 14, tvOS 17, watchOS 10, *)
+#endif
 extension TestStore {
   @_disfavoredOverload
   @available(
@@ -3447,6 +3450,9 @@ extension TestStore {
   message:
     "Derive bindings directly from stores using '@ObservableState'. See the following migration guide for more information: https://swiftpackageindex.com/pointfreeco/swift-composable-architecture/main/documentation/composablearchitecture/migratingto1.7#BindingState"
 )
+#if ReliableConcurrency
+  @available(iOS 17, macOS 14, tvOS 17, watchOS 10, *)
+#endif
 extension TestStore where Action: BindableAction, State == Action.State {
   public var bindings: BindingViewStore<State> {
     self._bindings(action: AnyCasePath())
@@ -3455,6 +3461,7 @@ extension TestStore where Action: BindableAction, State == Action.State {
 
 @available(
   *,
+  deprecated,
   message:
     "Use 'Result', instead. See the following migration guide for more information: https://swiftpackageindex.com/pointfreeco/swift-composable-architecture/main/documentation/composablearchitecture/migratingto1.4#Moving-off-of-TaskResult"
 )
@@ -3516,6 +3523,7 @@ public enum TaskResult<Success: Sendable>: Sendable {
   }
 }
 
+@available(*, deprecated)
 extension TaskResult: CasePathable, CasePathIterable {
   public static var allCasePaths: AllCasePaths {
     AllCasePaths()
@@ -3558,6 +3566,7 @@ extension TaskResult: CasePathable, CasePathIterable {
 extension Result where Success: Sendable, Failure == any Error {
   @available(
     *,
+    deprecated,
     message:
       "Use 'Result', instead. See the following migration guide for more information: https://swiftpackageindex.com/pointfreeco/swift-composable-architecture/main/documentation/composablearchitecture/migratingto1.4#Moving-off-of-TaskResult"
   )
@@ -3576,6 +3585,7 @@ enum TaskResultDebugging {
   @TaskLocal static var emitRuntimeWarnings = true
 }
 
+@available(*, deprecated)
 extension TaskResult: Equatable where Success: Equatable {
   public static func == (lhs: Self, rhs: Self) -> Bool {
     switch (lhs, rhs) {
@@ -3610,6 +3620,7 @@ extension TaskResult: Equatable where Success: Equatable {
   }
 }
 
+@available(*, deprecated)
 extension TaskResult: Hashable where Success: Hashable {
   public func hash(into hasher: inout Hasher) {
     switch self {
@@ -3642,6 +3653,7 @@ extension TaskResult: Hashable where Success: Hashable {
   }
 }
 
+@available(*, deprecated)
 extension TaskResult {
   // NB: For those that try to interface with `TaskResult` using `Result`'s old API.
   @available(*, unavailable, renamed: "value")
@@ -3650,6 +3662,9 @@ extension TaskResult {
   }
 }
 
+#if ReliableConcurrency
+  @available(iOS 17, macOS 14, tvOS 17, watchOS 10, *)
+#endif
 extension TestStore {
   @available(
     *,

@@ -81,6 +81,7 @@ day-to-day when building applications, such as:
 
 ### Migration guides
 
+- <doc:PackageTraits>
 - <doc:MigrationGuides>
 
 ## See Also

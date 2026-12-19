@@ -30,10 +30,11 @@ final class IfCaseLetReducerTests: BaseTCATestCase {
     }
   }
 
+  @MainActor
   func testNilChild() async {
     struct SomeError: Error, Equatable {}
 
-    let store = await TestStore(initialState: Result.failure(SomeError())) {
+    let store = TestStore(initialState: Result.failure(SomeError())) {
       EmptyReducer<Result<Int, SomeError>, Result<Int, SomeError>>()
         .ifCaseLet(\.success, action: \.success) {}
     }

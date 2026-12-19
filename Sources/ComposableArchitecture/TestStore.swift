@@ -426,6 +426,9 @@ import IssueReporting
 /// [merowing.info]: https://www.merowing.info
 /// [exhaustive-testing-in-tca]: https://www.merowing.info/exhaustive-testing-in-tca/
 /// [Composable-Architecture-at-Scale]: https://vimeo.com/751173570
+#if ReliableConcurrency
+  @available(iOS 17, macOS 14, tvOS 17, watchOS 10, *)
+#endif
 @preconcurrency @MainActor
 public final class TestStore<State: Equatable, Action> {
   /// The current dependencies of the test store.
@@ -470,11 +473,16 @@ public final class TestStore<State: Equatable, Action> {
   public var exhaustivity: Exhaustivity = .on
 
   /// Serializes all async work to the main thread for the lifetime of the test store.
+  #if !ReliableConcurrency
+    @available(*, deprecated)
+  #endif
   public var useMainSerialExecutor: Bool {
     get { uncheckedUseMainSerialExecutor }
     set { uncheckedUseMainSerialExecutor = newValue }
   }
-  private let originalUseMainSerialExecutor = uncheckedUseMainSerialExecutor
+  #if !ReliableConcurrency
+    private let originalUseMainSerialExecutor = uncheckedUseMainSerialExecutor
+  #endif
 
   /// The current state of the test store.
   ///
@@ -512,9 +520,6 @@ public final class TestStore<State: Equatable, Action> {
   ///
   /// - Parameters:
   ///   - initialState: The state the feature starts in.
-  ///   - useMainSerialExecutor: Force all tasks while this TestStore is live to run on the main
-  ///     actor. For historical reasons, this defaults to true. If possible, you should set this to
-  ///     false.
   ///   - reducer: The reducer that powers the runtime of the feature. Unlike
   ///     ``Store/init(initialState:reducer:withDependencies:)``, this is _not_ a builder closure
   ///     due to a [Swift bug](https://github.com/apple/swift/issues/72399) that is more likely to
@@ -529,7 +534,6 @@ public final class TestStore<State: Equatable, Action> {
   ///   - column: The column.
   public init(
     initialState: @autoclosure () -> State,
-    useMainSerialExecutor: Bool = true,
     reducer: () -> some Reducer<State, Action>,
     withDependencies prepareDependencies: (inout DependencyValues) -> Void = { _ in },
     fileID: StaticString = #fileID,
@@ -553,8 +557,66 @@ public final class TestStore<State: Equatable, Action> {
     self.store = Store(initialState: reducer.state) { reducer }
     self.timeout = .seconds(1)
     self.sharedChangeTracker = sharedChangeTracker
-    self.useMainSerialExecutor = useMainSerialExecutor
+    #if !ReliableConcurrency
+      uncheckedUseMainSerialExecutor = true
+    #endif
     self.reducer.store = self
+  }
+
+  /// Creates a test store with an initial state and a reducer powering its runtime.
+  ///
+  /// See <doc:TestingTCA> and the documentation of ``TestStore`` for more information on how to best
+  /// use a test store.
+  ///
+  /// - Parameters:
+  ///   - initialState: The state the feature starts in.
+  ///   - useMainSerialExecutor: Force all tasks while this TestStore is live to run on the main
+  ///     actor. For historical reasons, this defaults to true in
+  ///     ``init(initialState:reducer:withDependencies:fileID:file:line:column:)``. If possible, you
+  ///     should set this to false. This argument is ignored when the `ReliableConcurrency` package
+  ///     trait is enabled.
+  ///   - reducer: The reducer that powers the runtime of the feature. Unlike
+  ///     ``Store/init(initialState:reducer:withDependencies:)``, this is _not_ a builder closure
+  ///     due to a [Swift bug](https://github.com/apple/swift/issues/72399) that is more likely to
+  ///     affect test store initialization. If you must compose multiple reducers in this closure,
+  ///     wrap them in ``CombineReducers``.
+  ///   - prepareDependencies: A closure that can be used to override dependencies that will be
+  ///     accessed during the test. These dependencies will be used when producing the initial
+  ///     state.
+  ///   - fileID: The fileID.
+  ///   - filePath: The filePath.
+  ///   - line: The line.
+  ///   - column: The column.
+  #if ReliableConcurrency
+    @available(
+      *,
+      deprecated,
+      message:
+        "Test stores no longer use the main serial executor when the 'ReliableConcurrency' trait is enabled, and so 'useMainSerialExecutor' is ignored. Remove this argument."
+    )
+  #endif
+  public convenience init(
+    initialState: @autoclosure () -> State,
+    useMainSerialExecutor: Bool,
+    reducer: () -> some Reducer<State, Action>,
+    withDependencies prepareDependencies: (inout DependencyValues) -> Void = { _ in },
+    fileID: StaticString = #fileID,
+    file filePath: StaticString = #filePath,
+    line: UInt = #line,
+    column: UInt = #column
+  ) {
+    self.init(
+      initialState: initialState(),
+      reducer: reducer,
+      withDependencies: prepareDependencies,
+      fileID: fileID,
+      file: filePath,
+      line: line,
+      column: column
+    )
+    #if !ReliableConcurrency
+      uncheckedUseMainSerialExecutor = useMainSerialExecutor
+    #endif
   }
 
   /// Suspends until all in-flight effects have finished, or until it times out.
@@ -579,7 +641,7 @@ public final class TestStore<State: Equatable, Action> {
     let duration = duration ?? self.timeout
     let clock = ContinuousClock()
     let deadline = clock.now.advanced(by: duration)
-    await Task.megaYield()
+    await megaYieldIfUnreliable()
     while !self.reducer.inFlightEffects.isEmpty {
       guard clock.now < deadline
       else {
@@ -617,7 +679,9 @@ public final class TestStore<State: Equatable, Action> {
   }
 
   deinit {
-    uncheckedUseMainSerialExecutor = self.originalUseMainSerialExecutor
+    #if !ReliableConcurrency
+      uncheckedUseMainSerialExecutor = self.originalUseMainSerialExecutor
+    #endif
     mainActorNow { self.completed() }
   }
 
@@ -803,8 +867,14 @@ public final class TestStore<State: Equatable, Action> {
 /// ```swift
 /// let testStore: TestStoreOf<Feature>
 /// ```
+#if ReliableConcurrency
+  @available(iOS 17, macOS 14, tvOS 17, watchOS 10, *)
+#endif
 public typealias TestStoreOf<R: Reducer> = TestStore<R.State, R.Action> where R.State: Equatable
 
+#if ReliableConcurrency
+  @available(iOS 17, macOS 14, tvOS 17, watchOS 10, *)
+#endif
 extension TestStore {
   /// Sends an action to the store and asserts when state changes.
   ///
@@ -944,7 +1014,7 @@ extension TestStore {
         )
       )
       if uncheckedUseMainSerialExecutor {
-        await Task.yield()
+        await yieldIfUnreliable()
       } else {
         for await _ in self.reducer.effectDidSubscribe.stream {
           break
@@ -978,9 +1048,7 @@ extension TestStore {
           column: column
         )
       }
-      // NB: Give concurrency runtime more time to kick off effects so users don't need to manually
-      //     instrument their effects.
-      await Task.megaYield(count: 20)
+      await megaYieldIfUnreliable()
       return .init(rawValue: task.rawValue, timeout: self.timeout)
     }
   }
@@ -1131,7 +1199,7 @@ extension TestStore {
         {
           var expectedWhenGivenPreviousState = current
           if let updateStateToExpectedResult {
-            withExpectedIssue(isIntermittent: true) {
+            _withKnownIssue(isIntermittent: true) {
               do {
                 try Dependencies.withDependencies {
                   $0 = self.reducer.dependencies
@@ -1224,6 +1292,9 @@ extension TestStore {
   }
 }
 
+#if ReliableConcurrency
+  @available(iOS 17, macOS 14, tvOS 17, watchOS 10, *)
+#endif
 extension TestStore where Action: Equatable {
   private func _receive(
     _ expectedAction: Action,
@@ -1358,11 +1429,14 @@ extension TestStore where Action: Equatable {
           column: column
         )
       }()
-      await Task.megaYield()
+      await megaYieldIfUnreliable()
     }
   }
 }
 
+#if ReliableConcurrency
+  @available(iOS 17, macOS 14, tvOS 17, watchOS 10, *)
+#endif
 extension TestStore {
   private func _receive(
     _ isMatching: (Action) -> Bool,
@@ -1549,7 +1623,7 @@ extension TestStore {
           column: column
         )
       }()
-      await Task.megaYield()
+      await megaYieldIfUnreliable()
     }
   }
 
@@ -1651,7 +1725,7 @@ extension TestStore {
           column: column
         )
       }()
-      await Task.megaYield()
+      await megaYieldIfUnreliable()
     }
   }
 
@@ -1731,7 +1805,7 @@ extension TestStore {
           column: column
         )
       }()
-      await Task.megaYield()
+      await megaYieldIfUnreliable()
     }
   }
 
@@ -1855,9 +1929,11 @@ extension TestStore {
     let clock = ContinuousClock()
     let deadline = clock.now.advanced(by: duration)
 
-    await Task.megaYield()
+    await megaYieldIfUnreliable()
     while !Task.isCancelled {
-      await Task.detached(priority: .background) { await Task.yield() }.value
+      #if !ReliableConcurrency
+        await Task.detached(priority: .background) { await Task.yield() }.value
+      #endif
 
       switch self.exhaustivity {
       case .on:
@@ -1907,10 +1983,14 @@ extension TestStore {
         )
         return
       }
+      await Task.yield()
     }
   }
 }
 
+#if ReliableConcurrency
+  @available(iOS 17, macOS 14, tvOS 17, watchOS 10, *)
+#endif
 extension TestStore {
   /// Sends an action to the store and asserts when state changes.
   ///
@@ -1944,16 +2024,24 @@ extension TestStore {
     @available(*, deprecated, message: "Send the action directly, instead: 'store.send(.action)'")
   #else
     @available(
-      iOS, deprecated: 9999, message: "Send the action directly, instead: 'store.send(.action)'"
+      iOS,
+      deprecated: 9999,
+      message: "Send the action directly, instead: 'store.send(.action)'"
     )
     @available(
-      macOS, deprecated: 9999, message: "Send the action directly, instead: 'store.send(.action)'"
+      macOS,
+      deprecated: 9999,
+      message: "Send the action directly, instead: 'store.send(.action)'"
     )
     @available(
-      tvOS, deprecated: 9999, message: "Send the action directly, instead: 'store.send(.action)'"
+      tvOS,
+      deprecated: 9999,
+      message: "Send the action directly, instead: 'store.send(.action)'"
     )
     @available(
-      watchOS, deprecated: 9999, message: "Send the action directly, instead: 'store.send(.action)'"
+      watchOS,
+      deprecated: 9999,
+      message: "Send the action directly, instead: 'store.send(.action)'"
     )
   #endif
   @_disfavoredOverload
@@ -2008,28 +2096,33 @@ extension TestStore {
   ///   sending the action.
   #if ComposableArchitecture2Deprecations
     @available(
-      *, deprecated,
+      *,
+      deprecated,
       message:
         "Send the action directly with its associated value, instead: 'store.send(.action(value))'"
     )
   #else
     @available(
-      iOS, deprecated: 9999,
+      iOS,
+      deprecated: 9999,
       message:
         "Send the action directly with its associated value, instead: 'store.send(.action(value))'"
     )
     @available(
-      macOS, deprecated: 9999,
+      macOS,
+      deprecated: 9999,
       message:
         "Send the action directly with its associated value, instead: 'store.send(.action(value))'"
     )
     @available(
-      tvOS, deprecated: 9999,
+      tvOS,
+      deprecated: 9999,
       message:
         "Send the action directly with its associated value, instead: 'store.send(.action(value))'"
     )
     @available(
-      watchOS, deprecated: 9999,
+      watchOS,
+      deprecated: 9999,
       message:
         "Send the action directly with its associated value, instead: 'store.send(.action(value))'"
     )
@@ -2056,6 +2149,9 @@ extension TestStore {
   }
 }
 
+#if ReliableConcurrency
+  @available(iOS 17, macOS 14, tvOS 17, watchOS 10, *)
+#endif
 extension TestStore {
   /// Clears the queue of received actions from effects.
   ///
@@ -2090,7 +2186,7 @@ extension TestStore {
     line: UInt = #line,
     column: UInt = #column
   ) async {
-    await Task.megaYield()
+    await megaYieldIfUnreliable()
     _ = {
       self._skipReceivedActions(
         strict: strict,
@@ -2179,7 +2275,7 @@ extension TestStore {
     line: UInt = #line,
     column: UInt = #column
   ) async {
-    await Task.megaYield()
+    await megaYieldIfUnreliable()
     _ = {
       self._skipInFlightEffects(
         strict: strict,
@@ -2250,7 +2346,7 @@ extension TestStore {
       reportIssue(message, fileID: fileID, filePath: filePath, line: line, column: column)
     case .off(let showSkippedAssertions):
       if showSkippedAssertions {
-        withExpectedIssue {
+        _withKnownIssue {
           reportIssue(
             """
             Skipped assertions.
@@ -2342,7 +2438,7 @@ public struct TestStoreTask: Hashable, Sendable {
     column: UInt = #column
   ) async {
     let duration = duration ?? self.timeout
-    await Task.megaYield()
+    await megaYieldIfUnreliable()
     do {
       try await withThrowingTaskGroup(of: Void.self) { group in
         group.addTask { await self.rawValue?.cancellableValue }
@@ -2393,6 +2489,9 @@ public struct TestStoreTask: Hashable, Sendable {
   }
 }
 
+#if ReliableConcurrency
+  @available(iOS 17, macOS 14, tvOS 17, watchOS 10, *)
+#endif
 class TestReducer<State: Equatable, Action>: Reducer {
   let base: Reduce<State, Action>
   var dependencies: DependencyValues
@@ -2447,10 +2546,14 @@ class TestReducer<State: Equatable, Action>: Reducer {
           .handleEvents(
             receiveSubscription: { _ in
               self?.inFlightEffects.insert(effect)
-              Task {
-                await Task.megaYield()
+              #if ReliableConcurrency
                 effectDidSubscribe.continuation.yield()
-              }
+              #else
+                Task {
+                  await megaYieldIfUnreliable()
+                  effectDidSubscribe.continuation.yield()
+                }
+              #endif
             },
             receiveCompletion: { [weak self] _ in
               self?.inFlightEffects.remove(effect)
@@ -2545,6 +2648,9 @@ public enum Exhaustivity: Equatable, Sendable {
   public static let off = Self.off(showSkippedAssertions: false)
 }
 
+#if ReliableConcurrency
+  @available(iOS 17, macOS 14, tvOS 17, watchOS 10, *)
+#endif
 extension TestStore {
   @available(
     *,
@@ -2581,6 +2687,14 @@ private func _withIssueContext<R>(
     isolation: isolation,
     operation: operation
   )
-  await Task.yield()
+  await yieldIfUnreliable()
   return result
 }
+
+#if ReliableConcurrency
+  package nonisolated(nonsending) func megaYieldIfUnreliable() async {}
+  package nonisolated(nonsending) func yieldIfUnreliable() async {}
+#else
+  package func megaYieldIfUnreliable() async { await Task.megaYield() }
+  package nonisolated(nonsending) func yieldIfUnreliable() async { await Task.yield() }
+#endif

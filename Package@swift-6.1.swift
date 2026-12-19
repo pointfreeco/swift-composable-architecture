@@ -18,6 +18,7 @@ let package = Package(
     )
   ],
   traits: [
+    // NB: Swift <6.2 does not have the ReliableConcurrency trait
     .trait(
       name: "ComposableArchitecture2Deprecations",
       description: """
@@ -31,7 +32,8 @@ let package = Package(
         Prepare for the next major release by enabling some of the more viral deprecations. These \
         deprecations rely on overloads that can tax the compiler and prevent existing applications \
         from compiling. Temporarily enable this trait to perform these specific migrations.
-        """
+        """,
+      enabledTraits: ["ComposableArchitecture2Deprecations"]
     ),
   ],
   dependencies: [

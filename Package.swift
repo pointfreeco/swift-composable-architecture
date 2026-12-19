@@ -18,6 +18,15 @@ let package = Package(
     )
   ],
   traits: [
+    // NB: this is temporary while testing, remove later
+    .default(enabledTraits: ["ReliableConcurrency"]),
+    .trait(
+      name: "ReliableConcurrency",
+      description: """
+        Prepare for the next major release by embracing 'nonisolated(nonsending)' in your \
+        dependencies to make tests faster and deterministic.
+        """
+    ),
     .trait(
       name: "ComposableArchitecture2Deprecations",
       description: """
@@ -31,7 +40,8 @@ let package = Package(
         Prepare for the next major release by enabling some of the more viral deprecations. These \
         deprecations rely on overloads that can tax the compiler and prevent existing applications \
         from compiling. Temporarily enable this trait to perform these specific migrations.
-        """
+        """,
+      enabledTraits: ["ComposableArchitecture2Deprecations"]
     ),
   ],
   dependencies: [
@@ -48,10 +58,14 @@ let package = Package(
         ),
       ]
     ),
-    .package(url: "https://github.com/pointfreeco/swift-clocks", from: "1.0.4"),
+    .package(
+      url: "https://github.com/pointfreeco/swift-clocks",
+      branch: "clocks-2",
+      traits: ["IssueReporting"]
+    ),
     .package(url: "https://github.com/pointfreeco/swift-concurrency-extras", from: "1.2.0"),
     .package(url: "https://github.com/pointfreeco/swift-custom-dump", from: "1.3.2"),
-    .package(url: "https://github.com/pointfreeco/swift-dependencies", from: "1.4.0"),
+    .package(url: "https://github.com/pointfreeco/swift-dependencies", branch: "clocks-2"),
     .package(url: "https://github.com/pointfreeco/swift-identified-collections", from: "1.1.0"),
     .package(url: "https://github.com/pointfreeco/swift-issue-reporting", from: "2.1.0"),
     .package(url: "https://github.com/pointfreeco/swift-macro-testing", from: "0.2.0"),

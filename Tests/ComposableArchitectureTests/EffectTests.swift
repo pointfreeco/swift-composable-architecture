@@ -6,42 +6,37 @@ final class EffectTests: BaseTCATestCase {
   var cancellables: Set<AnyCancellable> = []
   let mainQueue = DispatchQueue.test
 
-  func testConcatenate() async {
-    await withMainSerialExecutor {
-      let clock = TestClock()
-      let values = LockIsolated<[Int]>([])
+  @MainActor
+  func testConcatenate() async throws {
+    let clock = TestClock()
+    let values = LockIsolated<[Int]>([])
 
-      let effect = Effect<Int>.concatenate(
-        (1...3).map { count in
-          .run { send in
-            try await clock.sleep(for: .seconds(count))
-            await send(count)
-          }
-        }
-      )
-
-      let task = Task {
-        for await n in effect.actions {
-          values.withValue { $0.append(n) }
+    let effect = Effect<Int>.concatenate(
+      (1...3).map { count in
+        .run { send in
+          try await clock.sleep(for: .seconds(count))
+          await send(count)
         }
       }
+    )
 
-      XCTAssertEqual(values.value, [])
+    _EffectPublisher(effect)
+      .sink { n in values.withValue { $0.append(n) } }
+      .store(in: &cancellables)
 
-      await clock.advance(by: .seconds(1))
-      XCTAssertEqual(values.value, [1])
+    XCTAssertEqual(values.value, [])
 
-      await clock.advance(by: .seconds(2))
-      XCTAssertEqual(values.value, [1, 2])
+    await clock.advance(by: .seconds(1))
+    XCTAssertEqual(values.value, [1])
 
-      await clock.advance(by: .seconds(3))
-      XCTAssertEqual(values.value, [1, 2, 3])
+    await clock.advance(by: .seconds(2))
+    XCTAssertEqual(values.value, [1, 2])
 
-      await clock.run()
-      XCTAssertEqual(values.value, [1, 2, 3])
+    await clock.advance(by: .seconds(3))
+    XCTAssertEqual(values.value, [1, 2, 3])
 
-      await task.value
-    }
+    try await clock.run()
+    XCTAssertEqual(values.value, [1, 2, 3])
   }
 
   func testConcatenateOneEffect() async {
@@ -70,40 +65,35 @@ final class EffectTests: BaseTCATestCase {
     }
   }
 
+  @MainActor
   func testMerge() async {
-    await withMainSerialExecutor {
-      let clock = TestClock()
+    let clock = TestClock()
 
-      let effect = Effect<Int>.merge(
-        (1...3).map { count in
-          .run { send in
-            try await clock.sleep(for: .seconds(count))
-            await send(count)
-          }
-        }
-      )
-
-      let values = LockIsolated<[Int]>([])
-
-      let task = Task {
-        for await n in effect.actions {
-          values.withValue { $0.append(n) }
+    let effect = Effect<Int>.merge(
+      (1...3).map { count in
+        .run { send in
+          try await clock.sleep(for: .seconds(count))
+          await send(count)
         }
       }
+    )
 
-      XCTAssertEqual(values.value, [])
+    let values = LockIsolated<[Int]>([])
 
-      await clock.advance(by: .seconds(1))
-      XCTAssertEqual(values.value, [1])
+    _EffectPublisher(effect)
+      .sink { n in values.withValue { $0.append(n) } }
+      .store(in: &cancellables)
 
-      await clock.advance(by: .seconds(1))
-      XCTAssertEqual(values.value, [1, 2])
+    XCTAssertEqual(values.value, [])
 
-      await clock.advance(by: .seconds(1))
-      XCTAssertEqual(values.value, [1, 2, 3])
+    await clock.advance(by: .seconds(1))
+    XCTAssertEqual(values.value, [1])
 
-      await task.value
-    }
+    await clock.advance(by: .seconds(1))
+    XCTAssertEqual(values.value, [1, 2])
+
+    await clock.advance(by: .seconds(1))
+    XCTAssertEqual(values.value, [1, 2, 3])
   }
 
   func testDoubleCancelInFlight() async {
@@ -215,6 +205,48 @@ final class EffectTests: BaseTCATestCase {
       }
       XCTAssertEqual(output, Date(timeIntervalSince1970: 1_234_567_890))
     }
+  }
+
+  @MainActor
+  func testPublisher_CancelStoreTaskOnMainThread() async {
+    let didCancel = LockIsolated(false)
+    let store = Store<Int, Void>(initialState: 0) {
+      Reduce { _, _ in
+        .publisher {
+          Empty(completeImmediately: false)
+            .handleEvents(receiveCancel: { didCancel.setValue(true) })
+        }
+      }
+    }
+    let task = store.send(())
+    await Task.yield()
+    task.cancel()
+    await task.finish()
+    XCTAssertEqual(didCancel.value, true)
+    XCTAssertEqual(store.effectCancellables.count, 0)
+  }
+
+  @MainActor
+  func testPublisher_CancelStoreTaskOffMainThread() async {
+    let didCancel = LockIsolated(false)
+    let store = Store<Int, Void>(initialState: 0) {
+      Reduce { _, _ in
+        .publisher {
+          Empty(completeImmediately: false)
+            .handleEvents(receiveCancel: { didCancel.setValue(true) })
+        }
+      }
+    }
+    let task = store.send(())
+    await Task.yield()
+    await Task.detached {
+      XCTAssertFalse(Thread.isMainThread)
+      task.cancel()
+    }
+    .value
+    await task.finish()
+    XCTAssertEqual(didCancel.value, true)
+    XCTAssertEqual(store.effectCancellables.count, 0)
   }
 
   func testCanary1() async {
