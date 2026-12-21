@@ -25,7 +25,7 @@
       "location" : "https://github.com/pointfreeco/swift-clocks",
       "state" : {
         "branch" : "clocks-2",
-        "revision" : "30e479b6161b46a9a9bc352d8860a0db4658894d"
+        "revision" : "bc7f1df82225b4315492ea242fbfd7ab46589a99"
       }
     },
     {
@@ -61,7 +61,7 @@
       "location" : "https://github.com/pointfreeco/swift-dependencies",
       "state" : {
         "branch" : "clocks-2",
-        "revision" : "313b1a00f5cb0889e1bc0b8dc0e6ab3fa5b20de7"
+        "revision" : "ed4d982f0c92c36623953e8e6248013cc1938841"
       }
     },
     {

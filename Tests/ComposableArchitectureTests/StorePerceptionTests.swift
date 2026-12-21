@@ -43,7 +43,7 @@ final class StorePerceptionTests: BaseTCATestCase {
         XCTExpectFailure {
           render(FeatureView())
         } issueMatcher: {
-          $0.compactDescription.contains("Perceptible state was accessed")
+          $0.compactDescription.contains("was accessed from a view but is not being tracked")
         }
       #endif
     }
