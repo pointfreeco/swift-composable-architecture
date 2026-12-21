@@ -63,10 +63,10 @@ jobs:
 
   examples:
     name: Examples
-    runs-on: macos-26
+    runs-on: xcode-27
     strategy:
       matrix:
-        xcode: ['26.6']
+        xcode: ['27.2']
     steps:
       - uses: actions/checkout@v5
       - name: Cache derived data
