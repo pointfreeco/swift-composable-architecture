@@ -139,9 +139,7 @@ final class IfCaseLetReducerTests: BaseTCATestCase {
     await store.send(.child1(.timerButtonTapped))
     await clock.advance(by: .seconds(1))
     await store.receive(.child1(.timerTick)) {
-      try (/Parent.State.child1).modify(&$0) {
-        $0.count = 1
-      }
+      $0 = .child1(Child.State(count: 1))
     }
     await store.send(.child2ButtonTapped) {
       $0 = .child2(Child.State())

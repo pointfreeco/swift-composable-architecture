@@ -41,6 +41,13 @@ let package = Package(
         """,
       enabledTraits: ["ComposableArchitecture2Deprecations"]
     ),
+    .trait(
+      name: "RethrowingTestStore",
+      description: """
+        Rethrow errors thrown from 'TestStore' assertion closures, rather than reporting them as \
+        test failures. This matches the behavior of Composable Architecture 2.0.
+        """
+    ),
   ],
   dependencies: [
     .package(url: "https://github.com/apple/swift-collections", from: "1.1.0"),

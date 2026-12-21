@@ -18,17 +18,55 @@ public protocol Reducer<State, Action> {
   associatedtype Body
 
   @available(
-    *,
-    deprecated,
+    iOS,
+    deprecated: 9999,
     message: """
-      Don't invoke a reducer directly. Reducers are processed by the store. If you need to run a \
-      reducer on some child state given some child action, use a 'send' effect:
+      Prefer to use 'Effect.send' for invoking child reducers:
 
         \u{2212} return Child().reduce(&child.state, action: .childAction).map(Action.child)
         \u{002B} return .send(.child(.childAction))
 
-      Or, if you don't want to send a new action through the store, extract helpers that can be \
-      invoked by either reducer.
+      If performance is a concern you can continue using 'reduce(into:action:)' and migrate to \
+      modern patterns in Composable Architecture 2.0.
+      """
+  )
+  @available(
+    macOS,
+    deprecated: 9999,
+    message: """
+      Prefer to use 'Effect.send' for invoking child reducers:
+
+        \u{2212} return Child().reduce(&child.state, action: .childAction).map(Action.child)
+        \u{002B} return .send(.child(.childAction))
+
+      If performance is a concern you can continue using 'reduce(into:action:)' and migrate to \
+      modern patterns in Composable Architecture 2.0.
+      """
+  )
+  @available(
+    tvOS,
+    deprecated: 9999,
+    message: """
+      Prefer to use 'Effect.send' for invoking child reducers:
+
+        \u{2212} return Child().reduce(&child.state, action: .childAction).map(Action.child)
+        \u{002B} return .send(.child(.childAction))
+
+      If performance is a concern you can continue using 'reduce(into:action:)' and migrate to \
+      modern patterns in Composable Architecture 2.0.
+      """
+  )
+  @available(
+    watchOS,
+    deprecated: 9999,
+    message: """
+      Prefer to use 'Effect.send' for invoking child reducers:
+
+        \u{2212} return Child().reduce(&child.state, action: .childAction).map(Action.child)
+        \u{002B} return .send(.child(.childAction))
+
+      If performance is a concern you can continue using 'reduce(into:action:)' and migrate to \
+      modern patterns in Composable Architecture 2.0.
       """
   )
   func reduce(into state: inout State, action: Action) -> Effect<Action>
@@ -67,25 +105,10 @@ public protocol Reducer<State, Action> {
 }
 
 extension Reducer {
-  @available(*, deprecated)
   public func _reduce(into state: inout State, action: Action) -> Effect<Action> {
     reduce(into: &state, action: action)
   }
 
-  @available(
-    *,
-    deprecated,
-    message: """
-      Don't invoke a reducer directly. Reducers are processed by the store. If you need to run a \
-      reducer on some child state given some child action, use a 'send' effect:
-
-        \u{2212} return Child().reduce(&state.child, action: .childAction).map(Action.child)
-        \u{002B} return .send(.child(.childAction))
-
-      Or, if you don't want to send a new action through the store, extract helpers that can be \
-      invoked by either reducer.
-      """
-  )
   public func reduce(into state: inout State, action: Action) -> Effect<Action> {
     _reduce(into: &state, action: action)
   }
@@ -106,7 +129,8 @@ extension Reducer where Body: Reducer<State, Action> {
   @inlinable
   @_optimize(none)
   public func _reduce(
-    into state: inout Body.State, action: Body.Action
+    into state: inout Body.State,
+    action: Body.Action
   ) -> Effect<Body.Action> {
     self.body._reduce(into: &state, action: action)
   }

@@ -16,6 +16,7 @@ You can adopt the traits in any order, but we recommend starting with
   * [ComposableArchitecture2Deprecations](#ComposableArchitecture2Deprecations)
   * [ComposableArchitecture2DeprecationOverloads](#ComposableArchitecture2DeprecationOverloads)
   * [ReliableConcurrency](#ReliableConcurrency)
+  * [RethrowingTestStore](#RethrowingTestStore)
 
 ## Enabling traits
 
@@ -29,6 +30,7 @@ Package.swift:
   traits: [
     "ComposableArchitecture2Deprecations",
     "ReliableConcurrency",
+    "RethrowingTestStore",
   ]
 )
 ```
@@ -345,6 +347,29 @@ Test stores no longer serialize all work to the main thread, and the `useMainSer
 argument of ``TestStore``'s initializer is ignored. If your tests relied on this to order work in
 task groups or unstructured tasks, you may need to do more work to get a deterministically passing
 test suite.
+
+## RethrowingTestStore
+
+By default, an error thrown from the trailing closure of a ``TestStore`` assertion, such as
+`send`, `receive`, or `assert`, is caught and reported as a test failure. In Composable
+Architecture 2.0 these errors are instead rethrown, and so the assertion must be marked with `try`
+and the test must be marked `throws`. Enable this trait to adopt this behavior today:
+
+```diff
+-@Test func increment() async {
++@Test func increment() async throws {
+   let store = TestStore(initialState: Feature.State(child: .loaded(Child.State()))) {
+     Feature()
+   }
+-  await store.send(.child(.loaded(.incrementButtonTapped))) {
++  try await store.send(.child(.loaded(.incrementButtonTapped))) {
+     try $0.child.modify(\.loaded) { $0.count = 1 }
+   }
+ }
+```
+
+Non-throwing assertions are unaffected. Errors thrown while exhaustivity is off and the assertion
+is skipped are still reported as test failures, rather than rethrown.
 
 [combine-schedulers]: https://github.com/pointfreeco/combine-schedulers
 [new-discussion]: https://github.com/pointfreeco/swift-composable-architecture/discussions/new

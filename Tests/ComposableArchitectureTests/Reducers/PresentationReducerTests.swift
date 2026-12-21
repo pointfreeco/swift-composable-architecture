@@ -975,14 +975,10 @@ final class PresentationReducerTests: BaseTCATestCase {
     await store.send(.destination(.presented(.child(.startButtonTapped))))
     await clock.advance(by: .seconds(2))
     await store.receive(.destination(.presented(.child(.tick)))) {
-      try (/Parent.Destination.State.child).modify(&$0.destination) {
-        $0.count = 1
-      }
+      $0.destination = .child(Child.State(id: UUID(0), count: 1))
     }
     await store.receive(.destination(.presented(.child(.tick)))) {
-      try (/Parent.Destination.State.child).modify(&$0.destination) {
-        $0.count = 2
-      }
+      $0.destination = .child(Child.State(id: UUID(0), count: 2))
     }
     await store.send(.destination(.presented(.child(.closeButtonTapped))))
     await store.receive(.destination(.dismiss)) {
@@ -997,32 +993,22 @@ final class PresentationReducerTests: BaseTCATestCase {
     await store.send(.destination(.presented(.child(.startButtonTapped))))
     await clock.advance(by: .seconds(2))
     await store.receive(.destination(.presented(.child(.tick)))) {
-      try (/Parent.Destination.State.child).modify(&$0.destination) {
-        $0.count = 1
-      }
+      $0.destination = .child(Child.State(id: UUID(1), count: 1))
     }
     await store.receive(.destination(.presented(.child(.tick)))) {
-      try (/Parent.Destination.State.child).modify(&$0.destination) {
-        $0.count = 2
-      }
+      $0.destination = .child(Child.State(id: UUID(1), count: 2))
     }
     await store.send(
       .presentChild(id: UUID(1))
     ) {
-      try (/Parent.Destination.State.child).modify(&$0.destination) {
-        $0.count = 0
-      }
+      $0.destination = .child(Child.State(id: UUID(1)))
     }
     await clock.advance(by: .seconds(2))
     await store.receive(.destination(.presented(.child(.tick)))) {
-      try (/Parent.Destination.State.child).modify(&$0.destination) {
-        $0.count = 1
-      }
+      $0.destination = .child(Child.State(id: UUID(1), count: 1))
     }
     await store.receive(.destination(.presented(.child(.tick)))) {
-      try (/Parent.Destination.State.child).modify(&$0.destination) {
-        $0.count = 2
-      }
+      $0.destination = .child(Child.State(id: UUID(1), count: 2))
     }
     await store.send(.presentAlert) {
       $0.destination = .alert(
@@ -2039,15 +2025,10 @@ final class PresentationReducerTests: BaseTCATestCase {
       )
     }
     await store.send(.destination(.presented(.child1(.tap)))) {
-      try (/Parent.Destination.State.child1).modify(&$0.destination) {
-        $0.count = 1
-      }
+      $0.destination = .child1(Child.State(id: UUID(0), count: 1))
     }
     await store.send(.destination(.presented(.child1(.resetIdentity)))) {
-      try (/Parent.Destination.State.child1).modify(&$0.destination) {
-        $0.id = UUID(1)
-        $0.count = 0
-      }
+      $0.destination = .child1(Child.State(id: UUID(1)))
     }
     await mainQueue.run()
     await store.send(.destination(.dismiss)) {

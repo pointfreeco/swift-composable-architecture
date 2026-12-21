@@ -254,24 +254,13 @@ extension ReducerMacro: MemberMacro {
     if let enumDecl = declaration.as(EnumDeclSyntax.self) {
       var enumCaseElements = [ReducerCase](members: enumDecl.memberBlock.members)
       if hasAction {
-        let existingActionCases: [String: EnumCaseElementSyntax] = {
-          guard
-            let actionEnum = enumDecl.memberBlock.members.lazy
-              .compactMap({ $0.decl.as(EnumDeclSyntax.self) })
-              .first(where: { $0.name.text == "Action" })
-          else { return [:] }
-          var cases: [String: EnumCaseElementSyntax] = [:]
-          for member in actionEnum.memberBlock.members {
-            if let caseDecl = member.decl.as(EnumCaseDeclSyntax.self) {
-              for element in caseDecl.elements {
-                cases[element.name.text] = element
-              }
-            }
-          }
-          return cases
-        }()
-        if !existingActionCases.isEmpty {
-          enumCaseElements = enumCaseElements.resolvingExplicitActions(existingActionCases)
+        let actionEnum = enumDecl.memberBlock.members.lazy
+          .compactMap { $0.decl.as(EnumDeclSyntax.self) }
+          .first { $0.name.text == "Action" }
+        if let actionEnum {
+          enumCaseElements = enumCaseElements.resolvingExplicitActions(
+            [ReducerCase](members: actionEnum.memberBlock.members)
+          )
         }
       }
       var stateCaseDecls: [String] = []
@@ -763,39 +752,48 @@ extension [ReducerCase] {
     }
   }
 
+  // NB: An action is only visible to a case in the same '#if' clause, or in a clause nested in it.
   fileprivate func resolvingExplicitActions(
-    _ actionCases: [String: EnumCaseElementSyntax]
+    _ actionCases: [ReducerCase],
+    outer: [String: EnumCaseElementSyntax] = [:]
   ) -> [ReducerCase] {
-    self.map { $0.resolvingExplicitActions(actionCases) }
-  }
-}
-
-extension ReducerCase {
-  fileprivate func resolvingExplicitActions(
-    _ actionCases: [String: EnumCaseElementSyntax]
-  ) -> ReducerCase {
-    switch self {
-    case .element(let element, .ignored, _):
-      if let actionElement = actionCases[element.name.text],
-        let actionParams = actionElement.parameterClause?.parameters,
-        actionParams.count == 1,
-        let actionType = actionParams.first?.type,
-        element.parameterClause?.parameters.count == 1
-      {
+    var visible = outer
+    for case .element(let element, _, _) in actionCases {
+      visible[element.name.text] = element
+    }
+    return self.map { reducerCase in
+      switch reducerCase {
+      case .element(let element, .ignored, _):
+        guard
+          let actionParameters = visible[element.name.text]?.parameterClause?.parameters,
+          actionParameters.count == 1,
+          let actionType = actionParameters.first?.type,
+          element.parameterClause?.parameters.count == 1
+        else { return reducerCase }
         return .element(element, attribute: .ignored, explicitActionType: actionType)
+      case .element:
+        return reducerCase
+      case .ifConfig(let configs):
+        return .ifConfig(
+          configs.indices.map { index in
+            let conditions = configs[...index].map { $0.condition?.trimmedDescription }
+            let matchingActionCases = actionCases.flatMap { actionCase -> [ReducerCase] in
+              guard
+                case .ifConfig(let actionConfigs) = actionCase,
+                actionConfigs.indices.contains(index),
+                actionConfigs[...index].map({ $0.condition?.trimmedDescription }) == conditions
+              else { return [] }
+              return actionConfigs[index].cases
+            }
+            return ReducerCase.IfConfig(
+              poundKeyword: configs[index].poundKeyword,
+              condition: configs[index].condition,
+              cases: configs[index].cases
+                .resolvingExplicitActions(matchingActionCases, outer: visible)
+            )
+          }
+        )
       }
-      return self
-    case .ifConfig(let configs):
-      return .ifConfig(
-        configs.map {
-          IfConfig(
-            poundKeyword: $0.poundKeyword,
-            condition: $0.condition,
-            cases: $0.cases.map { $0.resolvingExplicitActions(actionCases) }
-          )
-        })
-    default:
-      return self
     }
   }
 }

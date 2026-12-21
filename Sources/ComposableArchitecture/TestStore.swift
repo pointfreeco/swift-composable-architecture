@@ -878,87 +878,146 @@ public typealias TestStoreOf<R: Reducer> = TestStore<R.State, R.Action> where R.
   @available(iOS 17, macOS 14, tvOS 17, watchOS 10, *)
 #endif
 extension TestStore {
-  /// Sends an action to the store and asserts when state changes.
-  ///
-  /// To assert on how state changes you can provide a trailing closure, and that closure is handed
-  /// a mutable variable that represents the feature's state _before_ the action was sent. You need
-  /// to mutate that variable so that it is equal to the feature's state _after_ the action is sent:
-  ///
-  /// ```swift
-  /// await store.send(.incrementButtonTapped) {
-  ///   $0.count = 1
-  /// }
-  /// await store.send(.decrementButtonTapped) {
-  ///   $0.count = 0
-  /// }
-  /// ```
-  ///
-  /// This method suspends in order to allow any effects to start. For example, if you track an
-  /// analytics event in an effect when an action is sent, you can assert on that behavior
-  /// immediately after awaiting `store.send`:
-  ///
-  /// ```swift
-  /// @Test
-  /// func analytics() async {
-  ///   let events = LockIsolated<[String]>([])
-  ///   let analytics = AnalyticsClient(
-  ///     track: { event in
-  ///       events.withValue { $0.append(event) }
-  ///     }
-  ///   )
-  ///
-  ///   let store = TestStore(initialState: Feature.State()) {
-  ///     Feature()
-  ///   } withDependencies {
-  ///     $0.analytics = analytics
-  ///   }
-  ///
-  ///   await store.send(.buttonTapped)
-  ///
-  ///   events.withValue { XCTAssertEqual($0, ["Button Tapped"]) }
-  /// }
-  /// ```
-  ///
-  /// This method suspends only for the duration until the effect _starts_ from sending the action.
-  /// It does _not_ suspend for the duration of the effect.
-  ///
-  /// In order to suspend for the duration of the effect you can use its return value, a
-  /// ``TestStoreTask``, which represents the lifecycle of the effect started from sending an
-  /// action. You can use this value to suspend until the effect finishes, or to force the
-  /// cancellation of the effect, which is helpful for effects that are tied to a view's lifecycle
-  /// and not torn down when an action is sent, such as actions sent in SwiftUI's `task` view
-  /// modifier.
-  ///
-  /// For example, if your feature kicks off a long-living effect when the view appears by using
-  /// SwiftUI's `task` view modifier, then you can write a test for such a feature by explicitly
-  /// canceling the effect's task after you make all assertions:
-  ///
-  /// ```swift
-  /// let store = TestStore(/* ... */)
-  ///
-  /// // Emulate the view appearing
-  /// let task = await store.send(.task)
-  ///
-  /// // Assertions
-  ///
-  /// // Emulate the view disappearing
-  /// await task.cancel()
-  /// ```
-  ///
-  /// - Parameters:
-  ///   - action: An action.
-  ///   - updateStateToExpectedResult: A closure that asserts state changed by sending the action to
-  ///     the store. The mutable state sent to this closure must be modified to match the state of
-  ///     the store after processing the given action. Do not provide a closure if no change is
-  ///     expected.
-  ///   - fileID: The fileID.
-  ///   - filePath: The filePath.
-  ///   - line: The line.
-  ///   - column: The column.
-  /// - Returns: A ``TestStoreTask`` that represents the lifecycle of the effect executed when
-  ///   sending the action.
-  @discardableResult
-  public func send(
+  #if RethrowingTestStore
+    @discardableResult
+    public func send(
+      _ action: Action,
+      fileID: StaticString = #fileID,
+      file filePath: StaticString = #filePath,
+      line: UInt = #line,
+      column: UInt = #column
+    ) async -> TestStoreTask {
+      await self._send(
+        action,
+        assert: nil,
+        fileID: fileID,
+        file: filePath,
+        line: line,
+        column: column
+      )
+    }
+
+    @discardableResult
+    public func send<Failure: Error>(
+      _ action: Action,
+      assert updateStateToExpectedResult: (_ state: inout State) throws(Failure) -> Void,
+      fileID: StaticString = #fileID,
+      file filePath: StaticString = #filePath,
+      line: UInt = #line,
+      column: UInt = #column
+    ) async throws(Failure) -> TestStoreTask {
+      try await self.rethrowing(updateStateToExpectedResult) { updateStateToExpectedResult in
+        await self._send(
+          action,
+          assert: updateStateToExpectedResult,
+          fileID: fileID,
+          file: filePath,
+          line: line,
+          column: column
+        )
+      }
+    }
+  #else
+    /// Sends an action to the store and asserts when state changes.
+    ///
+    /// To assert on how state changes you can provide a trailing closure, and that closure is handed
+    /// a mutable variable that represents the feature's state _before_ the action was sent. You need
+    /// to mutate that variable so that it is equal to the feature's state _after_ the action is sent:
+    ///
+    /// ```swift
+    /// await store.send(.incrementButtonTapped) {
+    ///   $0.count = 1
+    /// }
+    /// await store.send(.decrementButtonTapped) {
+    ///   $0.count = 0
+    /// }
+    /// ```
+    ///
+    /// This method suspends in order to allow any effects to start. For example, if you track an
+    /// analytics event in an effect when an action is sent, you can assert on that behavior
+    /// immediately after awaiting `store.send`:
+    ///
+    /// ```swift
+    /// @Test
+    /// func analytics() async {
+    ///   let events = LockIsolated<[String]>([])
+    ///   let analytics = AnalyticsClient(
+    ///     track: { event in
+    ///       events.withValue { $0.append(event) }
+    ///     }
+    ///   )
+    ///
+    ///   let store = TestStore(initialState: Feature.State()) {
+    ///     Feature()
+    ///   } withDependencies {
+    ///     $0.analytics = analytics
+    ///   }
+    ///
+    ///   await store.send(.buttonTapped)
+    ///
+    ///   events.withValue { XCTAssertEqual($0, ["Button Tapped"]) }
+    /// }
+    /// ```
+    ///
+    /// This method suspends only for the duration until the effect _starts_ from sending the action.
+    /// It does _not_ suspend for the duration of the effect.
+    ///
+    /// In order to suspend for the duration of the effect you can use its return value, a
+    /// ``TestStoreTask``, which represents the lifecycle of the effect started from sending an
+    /// action. You can use this value to suspend until the effect finishes, or to force the
+    /// cancellation of the effect, which is helpful for effects that are tied to a view's lifecycle
+    /// and not torn down when an action is sent, such as actions sent in SwiftUI's `task` view
+    /// modifier.
+    ///
+    /// For example, if your feature kicks off a long-living effect when the view appears by using
+    /// SwiftUI's `task` view modifier, then you can write a test for such a feature by explicitly
+    /// canceling the effect's task after you make all assertions:
+    ///
+    /// ```swift
+    /// let store = TestStore(/* ... */)
+    ///
+    /// // Emulate the view appearing
+    /// let task = await store.send(.task)
+    ///
+    /// // Assertions
+    ///
+    /// // Emulate the view disappearing
+    /// await task.cancel()
+    /// ```
+    ///
+    /// - Parameters:
+    ///   - action: An action.
+    ///   - updateStateToExpectedResult: A closure that asserts state changed by sending the action to
+    ///     the store. The mutable state sent to this closure must be modified to match the state of
+    ///     the store after processing the given action. Do not provide a closure if no change is
+    ///     expected.
+    ///   - fileID: The fileID.
+    ///   - filePath: The filePath.
+    ///   - line: The line.
+    ///   - column: The column.
+    /// - Returns: A ``TestStoreTask`` that represents the lifecycle of the effect executed when
+    ///   sending the action.
+    @discardableResult
+    public func send(
+      _ action: Action,
+      assert updateStateToExpectedResult: ((_ state: inout State) throws -> Void)? = nil,
+      fileID: StaticString = #fileID,
+      file filePath: StaticString = #filePath,
+      line: UInt = #line,
+      column: UInt = #column
+    ) async -> TestStoreTask {
+      await self._send(
+        action,
+        assert: updateStateToExpectedResult,
+        fileID: fileID,
+        file: filePath,
+        line: line,
+        column: column
+      )
+    }
+  #endif
+
+  private func _send(
     _ action: Action,
     assert updateStateToExpectedResult: ((_ state: inout State) throws -> Void)? = nil,
     fileID: StaticString = #fileID,
@@ -1042,55 +1101,93 @@ extension TestStore {
           column: column
         )
       } catch {
-        reportIssue(
-          "Threw error: \(error)",
-          fileID: fileID,
-          filePath: filePath,
-          line: line,
-          column: column
-        )
+        #if !RethrowingTestStore
+          reportIssue(
+            error,
+            fileID: fileID,
+            filePath: filePath,
+            line: line,
+            column: column
+          )
+        #endif
       }
       await megaYieldIfUnreliable()
       return .init(rawValue: task.rawValue, timeout: self.timeout)
     }
   }
 
-  /// Assert against the current state of the store.
-  ///
-  /// The trailing closure provided is given a mutable argument that represents the current state,
-  /// and you can provide any mutations you want to the state. If your mutations cause the argument
-  /// to differ from the current state of the test store, a test failure will be triggered.
-  ///
-  /// This tool is most useful in non-exhaustive test stores (see
-  /// <doc:TestingTCA#Non-exhaustive-testing>), which allow you to assert on a subset of the things
-  /// happening inside your features. For example, you can send an action in a child feature
-  /// without asserting on how many changes in the system, and then tell the test store to
-  /// ``finish(timeout:fileID:file:line:column:)-klnc`` by executing all of its effects, and finally
-  /// to ``skipReceivedActions(strict:fileID:file:line:column:)`` to receive all actions. After that
-  /// is done you can assert on the final state of the store:
-  ///
-  /// ```swift
-  /// store.exhaustivity = .off
-  /// await store.send(\.child.closeButtonTapped)
-  /// await store.finish()
-  /// await store.skipReceivedActions()
-  /// store.assert {
-  ///   $0.child = nil
-  /// }
-  /// ```
-  ///
-  /// > Note: This helper is only intended to be used with non-exhaustive test stores. It is not
-  /// needed in exhaustive test stores since any assertion you may make inside the trailing closure
-  /// has already been handled by a previous `send` or `receive`.
-  ///
-  /// - Parameters:
-  ///   - updateStateToExpectedResult: A closure that asserts against the current state of the test
-  ///   store.
-  ///   - fileID: The fileID.
-  ///   - filePath: The filePath.
-  ///   - line: The line.
-  ///   - column: The column.
-  public func assert(
+  #if RethrowingTestStore
+    public func assert<Failure: Error>(
+      _ updateStateToExpectedResult: (_ state: inout State) throws(Failure) -> Void,
+      fileID: StaticString = #fileID,
+      file filePath: StaticString = #filePath,
+      line: UInt = #line,
+      column: UInt = #column
+    ) throws(Failure) {
+      try self.rethrowing(updateStateToExpectedResult) { updateStateToExpectedResult in
+        self._assert(
+          updateStateToExpectedResult,
+          fileID: fileID,
+          file: filePath,
+          line: line,
+          column: column
+        )
+      }
+    }
+  #else
+    /// Assert against the current state of the store.
+    ///
+    /// The trailing closure provided is given a mutable argument that represents the current state,
+    /// and you can provide any mutations you want to the state. If your mutations cause the argument
+    /// to differ from the current state of the test store, a test failure will be triggered.
+    ///
+    /// This tool is most useful in non-exhaustive test stores (see
+    /// <doc:TestingTCA#Non-exhaustive-testing>), which allow you to assert on a subset of the things
+    /// happening inside your features. For example, you can send an action in a child feature
+    /// without asserting on how many changes in the system, and then tell the test store to
+    /// ``finish(timeout:fileID:file:line:column:)-klnc`` by executing all of its effects, and finally
+    /// to ``skipReceivedActions(strict:fileID:file:line:column:)`` to receive all actions. After that
+    /// is done you can assert on the final state of the store:
+    ///
+    /// ```swift
+    /// store.exhaustivity = .off
+    /// await store.send(\.child.closeButtonTapped)
+    /// await store.finish()
+    /// await store.skipReceivedActions()
+    /// store.assert {
+    ///   $0.child = nil
+    /// }
+    /// ```
+    ///
+    /// > Note: This helper is only intended to be used with non-exhaustive test stores. It is not
+    /// needed in exhaustive test stores since any assertion you may make inside the trailing closure
+    /// has already been handled by a previous `send` or `receive`.
+    ///
+    /// - Parameters:
+    ///   - updateStateToExpectedResult: A closure that asserts against the current state of the test
+    ///   store.
+    ///   - fileID: The fileID.
+    ///   - filePath: The filePath.
+    ///   - line: The line.
+    ///   - column: The column.
+    public func assert(
+      _ updateStateToExpectedResult: @escaping (_ state: inout State) throws -> Void,
+      fileID: StaticString = #fileID,
+      file filePath: StaticString = #filePath,
+      line: UInt = #line,
+      column: UInt = #column
+    ) {
+      self._assert(
+        updateStateToExpectedResult,
+        fileID: fileID,
+        file: filePath,
+        line: line,
+        column: column
+      )
+    }
+  #endif
+
+  private func _assert(
     _ updateStateToExpectedResult: @escaping (_ state: inout State) throws -> Void,
     fileID: StaticString = #fileID,
     file filePath: StaticString = #filePath,
@@ -1111,13 +1208,15 @@ extension TestStore {
         column: column
       )
     } catch {
-      reportIssue(
-        "Threw error: \(error)",
-        fileID: fileID,
-        filePath: filePath,
-        line: line,
-        column: column
-      )
+      #if !RethrowingTestStore
+        reportIssue(
+          error,
+          fileID: fileID,
+          filePath: filePath,
+          line: line,
+          column: column
+        )
+      #endif
     }
   }
 
@@ -1212,11 +1311,8 @@ extension TestStore {
                 }
               } catch {
                 reportIssue(
-                  """
-                  Skipped assertions.
-
-                  Threw error: \(error)
-                  """,
+                  error,
+                  "Skipped assertions",
                   fileID: fileID,
                   filePath: filePath,
                   line: line,
@@ -1336,58 +1432,101 @@ extension TestStore where Action: Equatable {
     )
   }
 
-  /// Asserts an action was received from an effect and asserts how the state changes.
-  ///
-  /// When an effect is executed in your feature and sends an action back into the system, you can
-  /// use this method to assert that fact, and further assert how state changes after the effect
-  /// action is received:
-  ///
-  /// ```swift
-  /// await store.send(.buttonTapped)
-  /// await store.receive(.response(.success(42)) {
-  ///   $0.count = 42
-  /// }
-  /// ```
-  ///
-  /// Due to the variability of concurrency in Swift, sometimes a small amount of time needs to pass
-  /// before effects execute and send actions, and that is why this method suspends. The default
-  /// time waited is very small, and typically it is enough so you should be controlling your
-  /// dependencies so that they do not wait for real world time to pass (see
-  /// <doc:DependencyManagement> for more information on how to do that).
-  ///
-  /// To change the amount of time this method waits for an action, pass an explicit `timeout`
-  /// argument, or set the ``timeout`` on the ``TestStore``.
-  ///
-  /// - Parameters:
-  ///   - expectedAction: An action expected from an effect.
-  ///   - duration: The amount of time to wait for the expected action.
-  ///   - updateStateToExpectedResult: A closure that asserts state changed by sending the action
-  ///     to the store. The mutable state sent to this closure must be modified to match the state
-  ///     of the store after processing the given action. Do not provide a closure if no change
-  ///     is expected.
-  ///   - fileID: The fileID.
-  ///   - filePath: The filePath.
-  ///   - line: The line.
-  ///   - column: The column.
-  public func receive(
-    _ expectedAction: Action,
-    timeout duration: Duration? = nil,
-    assert updateStateToExpectedResult: ((_ state: inout State) throws -> Void)? = nil,
-    fileID: StaticString = #fileID,
-    file filePath: StaticString = #filePath,
-    line: UInt = #line,
-    column: UInt = #column
-  ) async {
-    await self._receiveExpectedAction(
-      expectedAction,
-      timeout: duration,
-      assert: updateStateToExpectedResult,
-      fileID: fileID,
-      file: filePath,
-      line: line,
-      column: column
-    )
-  }
+  #if RethrowingTestStore
+    public func receive(
+      _ expectedAction: Action,
+      timeout duration: Duration? = nil,
+      fileID: StaticString = #fileID,
+      file filePath: StaticString = #filePath,
+      line: UInt = #line,
+      column: UInt = #column
+    ) async {
+      await self._receiveExpectedAction(
+        expectedAction,
+        timeout: duration,
+        assert: nil,
+        fileID: fileID,
+        file: filePath,
+        line: line,
+        column: column
+      )
+    }
+
+    public func receive<Failure: Error>(
+      _ expectedAction: Action,
+      timeout duration: Duration? = nil,
+      assert updateStateToExpectedResult: (_ state: inout State) throws(Failure) -> Void,
+      fileID: StaticString = #fileID,
+      file filePath: StaticString = #filePath,
+      line: UInt = #line,
+      column: UInt = #column
+    ) async throws(Failure) {
+      try await self.rethrowing(updateStateToExpectedResult) { updateStateToExpectedResult in
+        await self._receiveExpectedAction(
+          expectedAction,
+          timeout: duration,
+          assert: updateStateToExpectedResult,
+          fileID: fileID,
+          file: filePath,
+          line: line,
+          column: column
+        )
+      }
+    }
+  #else
+    /// Asserts an action was received from an effect and asserts how the state changes.
+    ///
+    /// When an effect is executed in your feature and sends an action back into the system, you can
+    /// use this method to assert that fact, and further assert how state changes after the effect
+    /// action is received:
+    ///
+    /// ```swift
+    /// await store.send(.buttonTapped)
+    /// await store.receive(.response(.success(42)) {
+    ///   $0.count = 42
+    /// }
+    /// ```
+    ///
+    /// Due to the variability of concurrency in Swift, sometimes a small amount of time needs to pass
+    /// before effects execute and send actions, and that is why this method suspends. The default
+    /// time waited is very small, and typically it is enough so you should be controlling your
+    /// dependencies so that they do not wait for real world time to pass (see
+    /// <doc:DependencyManagement> for more information on how to do that).
+    ///
+    /// To change the amount of time this method waits for an action, pass an explicit `timeout`
+    /// argument, or set the ``timeout`` on the ``TestStore``.
+    ///
+    /// - Parameters:
+    ///   - expectedAction: An action expected from an effect.
+    ///   - duration: The amount of time to wait for the expected action.
+    ///   - updateStateToExpectedResult: A closure that asserts state changed by sending the action
+    ///     to the store. The mutable state sent to this closure must be modified to match the state
+    ///     of the store after processing the given action. Do not provide a closure if no change
+    ///     is expected.
+    ///   - fileID: The fileID.
+    ///   - filePath: The filePath.
+    ///   - line: The line.
+    ///   - column: The column.
+    public func receive(
+      _ expectedAction: Action,
+      timeout duration: Duration? = nil,
+      assert updateStateToExpectedResult: ((_ state: inout State) throws -> Void)? = nil,
+      fileID: StaticString = #fileID,
+      file filePath: StaticString = #filePath,
+      line: UInt = #line,
+      column: UInt = #column
+    ) async {
+      await self._receiveExpectedAction(
+        expectedAction,
+        timeout: duration,
+        assert: updateStateToExpectedResult,
+        fileID: fileID,
+        file: filePath,
+        line: line,
+        column: column
+      )
+    }
+  #endif
 
   private func _receiveExpectedAction(
     _ expectedAction: Action,
@@ -1525,63 +1664,108 @@ extension TestStore {
     )
   }
 
-  /// Asserts an action was received from an effect that matches a predicate, and asserts how the
-  /// state changes.
-  ///
-  /// This method is similar to ``receive(_:timeout:assert:fileID:file:line:column:)-8zqxk``, except
-  /// it allows you to assert that an action was received that matches a predicate instead of a case
-  /// key path:
-  ///
-  /// ```swift
-  /// await store.send(.buttonTapped)
-  /// await store.receive {
-  ///   guard case .response(.success) = $0 else { return false }
-  ///   return true
-  /// } assert: {
-  ///   store.count = 42
-  /// }
-  /// ```
-  ///
-  /// When the store's ``exhaustivity`` is set to anything other than ``Exhaustivity/off``, a grey
-  /// information box will show next to the `store.receive` line in Xcode letting you know what data
-  /// was in the effect that you chose not to assert on.
-  ///
-  /// If you only want to check that a particular action case was received, then you might find the
-  /// ``receive(_:timeout:assert:fileID:file:line:column:)-53wic`` overload of this method more
-  /// useful.
-  ///
-  /// - Parameters:
-  ///   - isMatching: A closure that attempts to match an action. If it returns `false`, a test
-  ///     failure is reported.
-  ///   - duration: The amount of time to wait for the expected action.
-  ///   - updateStateToExpectedResult: A closure that asserts state changed by sending the action
-  ///     to the store. The mutable state sent to this closure must be modified to match the state
-  ///     of the store after processing the given action. Do not provide a closure if no change is
-  ///     expected.
-  ///   - fileID: The fileID.
-  ///   - filePath: The filePath.
-  ///   - line: The line.
-  ///   - column: The column.
-  @_disfavoredOverload
-  public func receive(
-    _ isMatching: (_ action: Action) -> Bool,
-    timeout duration: Duration? = nil,
-    assert updateStateToExpectedResult: ((_ state: inout State) throws -> Void)? = nil,
-    fileID: StaticString = #fileID,
-    file filePath: StaticString = #filePath,
-    line: UInt = #line,
-    column: UInt = #column
-  ) async {
-    await self._receiveMatchingAction(
-      isMatching,
-      timeout: duration,
-      assert: updateStateToExpectedResult,
-      fileID: fileID,
-      file: filePath,
-      line: line,
-      column: column
-    )
-  }
+  #if RethrowingTestStore
+    @_disfavoredOverload
+    public func receive(
+      _ isMatching: (_ action: Action) -> Bool,
+      timeout duration: Duration? = nil,
+      fileID: StaticString = #fileID,
+      file filePath: StaticString = #filePath,
+      line: UInt = #line,
+      column: UInt = #column
+    ) async {
+      await self._receiveMatchingAction(
+        isMatching,
+        timeout: duration,
+        assert: nil,
+        fileID: fileID,
+        file: filePath,
+        line: line,
+        column: column
+      )
+    }
+
+    @_disfavoredOverload
+    public func receive<Failure: Error>(
+      _ isMatching: (_ action: Action) -> Bool,
+      timeout duration: Duration? = nil,
+      assert updateStateToExpectedResult: (_ state: inout State) throws(Failure) -> Void,
+      fileID: StaticString = #fileID,
+      file filePath: StaticString = #filePath,
+      line: UInt = #line,
+      column: UInt = #column
+    ) async throws(Failure) {
+      try await self.rethrowing(updateStateToExpectedResult) { updateStateToExpectedResult in
+        await self._receiveMatchingAction(
+          isMatching,
+          timeout: duration,
+          assert: updateStateToExpectedResult,
+          fileID: fileID,
+          file: filePath,
+          line: line,
+          column: column
+        )
+      }
+    }
+  #else
+    /// Asserts an action was received from an effect that matches a predicate, and asserts how the
+    /// state changes.
+    ///
+    /// This method is similar to ``receive(_:timeout:assert:fileID:file:line:column:)-8zqxk``, except
+    /// it allows you to assert that an action was received that matches a predicate instead of a case
+    /// key path:
+    ///
+    /// ```swift
+    /// await store.send(.buttonTapped)
+    /// await store.receive {
+    ///   guard case .response(.success) = $0 else { return false }
+    ///   return true
+    /// } assert: {
+    ///   store.count = 42
+    /// }
+    /// ```
+    ///
+    /// When the store's ``exhaustivity`` is set to anything other than ``Exhaustivity/off``, a grey
+    /// information box will show next to the `store.receive` line in Xcode letting you know what data
+    /// was in the effect that you chose not to assert on.
+    ///
+    /// If you only want to check that a particular action case was received, then you might find the
+    /// ``receive(_:timeout:assert:fileID:file:line:column:)-53wic`` overload of this method more
+    /// useful.
+    ///
+    /// - Parameters:
+    ///   - isMatching: A closure that attempts to match an action. If it returns `false`, a test
+    ///     failure is reported.
+    ///   - duration: The amount of time to wait for the expected action.
+    ///   - updateStateToExpectedResult: A closure that asserts state changed by sending the action
+    ///     to the store. The mutable state sent to this closure must be modified to match the state
+    ///     of the store after processing the given action. Do not provide a closure if no change is
+    ///     expected.
+    ///   - fileID: The fileID.
+    ///   - filePath: The filePath.
+    ///   - line: The line.
+    ///   - column: The column.
+    @_disfavoredOverload
+    public func receive(
+      _ isMatching: (_ action: Action) -> Bool,
+      timeout duration: Duration? = nil,
+      assert updateStateToExpectedResult: ((_ state: inout State) throws -> Void)? = nil,
+      fileID: StaticString = #fileID,
+      file filePath: StaticString = #filePath,
+      line: UInt = #line,
+      column: UInt = #column
+    ) async {
+      await self._receiveMatchingAction(
+        isMatching,
+        timeout: duration,
+        assert: updateStateToExpectedResult,
+        fileID: fileID,
+        file: filePath,
+        line: line,
+        column: column
+      )
+    }
+  #endif
 
   private func _receiveMatchingAction(
     _ isMatching: (_ action: Action) -> Bool,
@@ -1629,61 +1813,106 @@ extension TestStore {
     }
   }
 
-  /// Asserts an action was received matching a case path and asserts how the state changes.
-  ///
-  /// This method is similar to ``receive(_:timeout:assert:fileID:file:line:column:)-8zqxk``, except
-  /// it allows you to assert that an action was received that matches a case key path instead of a
-  /// predicate.
-  ///
-  /// It can be useful to assert that a particular action was received without asserting on the data
-  /// inside the action. For example:
-  ///
-  /// ```swift
-  /// await store.receive(\.searchResponse) {
-  ///   $0.results = [
-  ///     "CasePaths",
-  ///     "ComposableArchitecture",
-  ///     "IdentifiedCollections",
-  ///     "XCTestDynamicOverlay",
-  ///   ]
-  /// }
-  /// ```
-  ///
-  /// When the store's ``exhaustivity`` is set to anything other than ``Exhaustivity/off``, a grey
-  /// information box will show next to the `store.receive` line in Xcode letting you know what data
-  /// was in the effect that you chose not to assert on.
-  ///
-  /// - Parameters:
-  ///   - actionCase: A case path identifying the case of an action to enum to receive
-  ///   - duration: The amount of time to wait for the expected action.
-  ///   - updateStateToExpectedResult: A closure that asserts state changed by sending the action
-  ///     to the store. The mutable state sent to this closure must be modified to match the state
-  ///     of the store after processing the given action. Do not provide a closure if no change is
-  ///     expected.
-  ///   - fileID: The fileID.
-  ///   - filePath: The filePath.
-  ///   - line: The line.
-  ///   - column: The column.
-  @_disfavoredOverload
-  public func receive<Value>(
-    _ actionCase: CaseKeyPath<Action, Value>,
-    timeout duration: Duration? = nil,
-    assert updateStateToExpectedResult: ((_ state: inout State) throws -> Void)? = nil,
-    fileID: StaticString = #fileID,
-    file filePath: StaticString = #filePath,
-    line: UInt = #line,
-    column: UInt = #column
-  ) async {
-    await self._receive(
-      AnyCasePath(actionCase),
-      timeout: duration,
-      assert: updateStateToExpectedResult,
-      fileID: fileID,
-      file: filePath,
-      line: line,
-      column: column
-    )
-  }
+  #if RethrowingTestStore
+    @_disfavoredOverload
+    public func receive<Value>(
+      _ actionCase: CaseKeyPath<Action, Value>,
+      timeout duration: Duration? = nil,
+      fileID: StaticString = #fileID,
+      file filePath: StaticString = #filePath,
+      line: UInt = #line,
+      column: UInt = #column
+    ) async {
+      await self._receive(
+        AnyCasePath(actionCase),
+        timeout: duration,
+        assert: nil,
+        fileID: fileID,
+        file: filePath,
+        line: line,
+        column: column
+      )
+    }
+
+    @_disfavoredOverload
+    public func receive<Value, Failure: Error>(
+      _ actionCase: CaseKeyPath<Action, Value>,
+      timeout duration: Duration? = nil,
+      assert updateStateToExpectedResult: (_ state: inout State) throws(Failure) -> Void,
+      fileID: StaticString = #fileID,
+      file filePath: StaticString = #filePath,
+      line: UInt = #line,
+      column: UInt = #column
+    ) async throws(Failure) {
+      try await self.rethrowing(updateStateToExpectedResult) { updateStateToExpectedResult in
+        await self._receive(
+          AnyCasePath(actionCase),
+          timeout: duration,
+          assert: updateStateToExpectedResult,
+          fileID: fileID,
+          file: filePath,
+          line: line,
+          column: column
+        )
+      }
+    }
+  #else
+    /// Asserts an action was received matching a case path and asserts how the state changes.
+    ///
+    /// This method is similar to ``receive(_:timeout:assert:fileID:file:line:column:)-8zqxk``, except
+    /// it allows you to assert that an action was received that matches a case key path instead of a
+    /// predicate.
+    ///
+    /// It can be useful to assert that a particular action was received without asserting on the data
+    /// inside the action. For example:
+    ///
+    /// ```swift
+    /// await store.receive(\.searchResponse) {
+    ///   $0.results = [
+    ///     "CasePaths",
+    ///     "ComposableArchitecture",
+    ///     "IdentifiedCollections",
+    ///     "XCTestDynamicOverlay",
+    ///   ]
+    /// }
+    /// ```
+    ///
+    /// When the store's ``exhaustivity`` is set to anything other than ``Exhaustivity/off``, a grey
+    /// information box will show next to the `store.receive` line in Xcode letting you know what data
+    /// was in the effect that you chose not to assert on.
+    ///
+    /// - Parameters:
+    ///   - actionCase: A case path identifying the case of an action to enum to receive
+    ///   - duration: The amount of time to wait for the expected action.
+    ///   - updateStateToExpectedResult: A closure that asserts state changed by sending the action
+    ///     to the store. The mutable state sent to this closure must be modified to match the state
+    ///     of the store after processing the given action. Do not provide a closure if no change is
+    ///     expected.
+    ///   - fileID: The fileID.
+    ///   - filePath: The filePath.
+    ///   - line: The line.
+    ///   - column: The column.
+    @_disfavoredOverload
+    public func receive<Value>(
+      _ actionCase: CaseKeyPath<Action, Value>,
+      timeout duration: Duration? = nil,
+      assert updateStateToExpectedResult: ((_ state: inout State) throws -> Void)? = nil,
+      fileID: StaticString = #fileID,
+      file filePath: StaticString = #filePath,
+      line: UInt = #line,
+      column: UInt = #column
+    ) async {
+      await self._receive(
+        AnyCasePath(actionCase),
+        timeout: duration,
+        assert: updateStateToExpectedResult,
+        fileID: fileID,
+        file: filePath,
+        line: line,
+        column: column
+      )
+    }
+  #endif
 
   func _receive<Value>(
     _ actionCase: AnyCasePath<Action, Value>,
@@ -1731,36 +1960,110 @@ extension TestStore {
     }
   }
 
-  /// Asserts an action was received matching a case path with a specific payload, and asserts how
-  /// the state changes.
-  ///
-  /// This method is similar to ``receive(_:timeout:assert:fileID:file:line:column:)-53wic``, except
-  /// it allows you to assert on the value inside the action too.
-  ///
-  /// It can be useful when asserting on delegate actions sent by a child feature:
-  ///
-  /// ```swift
-  /// await store.receive(\.delegate.success, "Hello!")
-  /// ```
-  ///
-  /// When the store's ``exhaustivity`` is set to anything other than ``Exhaustivity/off``, a grey
-  /// information box will show next to the `store.receive` line in Xcode letting you know what data
-  /// was in the effect that you chose not to assert on.
-  ///
-  /// - Parameters:
-  ///   - actionCase: A case path identifying the case of an action to enum to receive
-  ///   - value: The value to match in the action.
-  ///   - duration: The amount of time to wait for the expected action.
-  ///   - updateStateToExpectedResult: A closure that asserts state changed by sending the action
-  ///     to the store. The mutable state sent to this closure must be modified to match the state
-  ///     of the store after processing the given action. Do not provide a closure if no change is
-  ///     expected.
-  ///   - fileID: The fileID.
-  ///   - filePath: The filePath.
-  ///   - line: The line.
-  ///   - column: The column.
-  @_disfavoredOverload
-  public func receive<Value: Equatable>(
+  #if RethrowingTestStore
+    @_disfavoredOverload
+    public func receive<Value: Equatable>(
+      _ actionCase: CaseKeyPath<Action, Value>,
+      _ value: Value,
+      timeout duration: Duration? = nil,
+      fileID: StaticString = #fileID,
+      file filePath: StaticString = #filePath,
+      line: UInt = #line,
+      column: UInt = #column
+    ) async
+    where Action: CasePathable {
+      await self._receive(
+        actionCase,
+        value,
+        timeout: duration,
+        assert: nil,
+        fileID: fileID,
+        file: filePath,
+        line: line,
+        column: column
+      )
+    }
+
+    @_disfavoredOverload
+    public func receive<Value: Equatable, Failure: Error>(
+      _ actionCase: CaseKeyPath<Action, Value>,
+      _ value: Value,
+      timeout duration: Duration? = nil,
+      assert updateStateToExpectedResult: (_ state: inout State) throws(Failure) -> Void,
+      fileID: StaticString = #fileID,
+      file filePath: StaticString = #filePath,
+      line: UInt = #line,
+      column: UInt = #column
+    ) async throws(Failure)
+    where Action: CasePathable {
+      try await self.rethrowing(updateStateToExpectedResult) { updateStateToExpectedResult in
+        await self._receive(
+          actionCase,
+          value,
+          timeout: duration,
+          assert: updateStateToExpectedResult,
+          fileID: fileID,
+          file: filePath,
+          line: line,
+          column: column
+        )
+      }
+    }
+  #else
+    /// Asserts an action was received matching a case path with a specific payload, and asserts how
+    /// the state changes.
+    ///
+    /// This method is similar to ``receive(_:timeout:assert:fileID:file:line:column:)-53wic``, except
+    /// it allows you to assert on the value inside the action too.
+    ///
+    /// It can be useful when asserting on delegate actions sent by a child feature:
+    ///
+    /// ```swift
+    /// await store.receive(\.delegate.success, "Hello!")
+    /// ```
+    ///
+    /// When the store's ``exhaustivity`` is set to anything other than ``Exhaustivity/off``, a grey
+    /// information box will show next to the `store.receive` line in Xcode letting you know what data
+    /// was in the effect that you chose not to assert on.
+    ///
+    /// - Parameters:
+    ///   - actionCase: A case path identifying the case of an action to enum to receive
+    ///   - value: The value to match in the action.
+    ///   - duration: The amount of time to wait for the expected action.
+    ///   - updateStateToExpectedResult: A closure that asserts state changed by sending the action
+    ///     to the store. The mutable state sent to this closure must be modified to match the state
+    ///     of the store after processing the given action. Do not provide a closure if no change is
+    ///     expected.
+    ///   - fileID: The fileID.
+    ///   - filePath: The filePath.
+    ///   - line: The line.
+    ///   - column: The column.
+    @_disfavoredOverload
+    public func receive<Value: Equatable>(
+      _ actionCase: CaseKeyPath<Action, Value>,
+      _ value: Value,
+      timeout duration: Duration? = nil,
+      assert updateStateToExpectedResult: ((_ state: inout State) throws -> Void)? = nil,
+      fileID: StaticString = #fileID,
+      file filePath: StaticString = #filePath,
+      line: UInt = #line,
+      column: UInt = #column
+    ) async
+    where Action: CasePathable {
+      await self._receive(
+        actionCase,
+        value,
+        timeout: duration,
+        assert: updateStateToExpectedResult,
+        fileID: fileID,
+        file: filePath,
+        line: line,
+        column: column
+      )
+    }
+  #endif
+
+  private func _receive<Value: Equatable>(
     _ actionCase: CaseKeyPath<Action, Value>,
     _ value: Value,
     timeout duration: Duration? = nil,
@@ -1907,13 +2210,15 @@ extension TestStore {
           column: column
         )
       } catch {
-        reportIssue(
-          "Threw error: \(error)",
-          fileID: fileID,
-          filePath: filePath,
-          line: line,
-          column: column
-        )
+        #if !RethrowingTestStore
+          reportIssue(
+            error,
+            fileID: fileID,
+            filePath: filePath,
+            line: line,
+            column: column
+          )
+        #endif
       }
     }
     self.reducer.state = state
@@ -1994,161 +2299,327 @@ extension TestStore {
   @available(iOS 17, macOS 14, tvOS 17, watchOS 10, *)
 #endif
 extension TestStore {
-  /// Sends an action to the store and asserts when state changes.
-  ///
-  /// This method is similar to ``send(_:assert:fileID:file:line:column:)-8f2pl``, except it allows
-  /// you to specify a case key path to an action, which can be useful when testing the integration
-  /// of features and sending deeply nested actions. For example:
-  ///
-  /// ```swift
-  /// await store.send(.destination(.presented(.child(.tap))))
-  /// ```
-  ///
-  /// …can be simplified to:
-  ///
-  /// ```swift
-  /// await store.send(\.destination.child.tap)
-  /// ```
-  ///
-  /// - Parameters:
-  ///   - action: A case key path to an action.
-  ///   - updateStateToExpectedResult: A closure that asserts state changed by sending the action to
-  ///     the store. The mutable state sent to this closure must be modified to match the state of
-  ///     the store after processing the given action. Do not provide a closure if no change is
-  ///     expected.
-  ///   - fileID: The fileID.
-  ///   - filePath: The filePath.
-  ///   - line: The line.
-  ///   - column: The column.
-  /// - Returns: A ``TestStoreTask`` that represents the lifecycle of the effect executed when
-  ///   sending the action.
-  #if ComposableArchitecture2Deprecations
-    @available(*, deprecated, message: "Send the action directly, instead: 'store.send(.action)'")
-  #else
-    @available(
-      iOS,
-      deprecated: 9999,
-      message: "Send the action directly, instead: 'store.send(.action)'"
-    )
-    @available(
-      macOS,
-      deprecated: 9999,
-      message: "Send the action directly, instead: 'store.send(.action)'"
-    )
-    @available(
-      tvOS,
-      deprecated: 9999,
-      message: "Send the action directly, instead: 'store.send(.action)'"
-    )
-    @available(
-      watchOS,
-      deprecated: 9999,
-      message: "Send the action directly, instead: 'store.send(.action)'"
-    )
-  #endif
-  @_disfavoredOverload
-  @discardableResult
-  public func send(
-    _ action: CaseKeyPath<Action, Void>,
-    assert updateStateToExpectedResult: ((_ state: inout State) throws -> Void)? = nil,
-    fileID: StaticString = #fileID,
-    file filePath: StaticString = #filePath,
-    line: UInt = #line,
-    column: UInt = #column
-  ) async -> TestStoreTask {
-    await self.send(
-      action(),
-      assert: updateStateToExpectedResult,
-      fileID: fileID,
-      file: filePath,
-      line: line,
-      column: column
-    )
-  }
+  #if RethrowingTestStore
+    #if ComposableArchitecture2Deprecations
+      @available(*, deprecated, message: "Send the action directly, instead: 'store.send(.action)'")
+    #else
+      @available(
+        iOS, deprecated: 9999, message: "Send the action directly, instead: 'store.send(.action)'"
+      )
+      @available(
+        macOS, deprecated: 9999, message: "Send the action directly, instead: 'store.send(.action)'"
+      )
+      @available(
+        tvOS, deprecated: 9999, message: "Send the action directly, instead: 'store.send(.action)'"
+      )
+      @available(
+        watchOS, deprecated: 9999,
+        message: "Send the action directly, instead: 'store.send(.action)'"
+      )
+    #endif
+    @_disfavoredOverload
+    @discardableResult
+    public func send(
+      _ action: CaseKeyPath<Action, Void>,
+      fileID: StaticString = #fileID,
+      file filePath: StaticString = #filePath,
+      line: UInt = #line,
+      column: UInt = #column
+    ) async -> TestStoreTask {
+      await self._send(
+        action(),
+        assert: nil,
+        fileID: fileID,
+        file: filePath,
+        line: line,
+        column: column
+      )
+    }
 
-  /// Sends an action to the store and asserts when state changes.
-  ///
-  /// This method is similar to ``send(_:assert:fileID:file:line:column:)-8f2pl``, except it allows
-  /// you to specify a value for the associated value of the action.
-  ///
-  /// It can be useful when sending nested action.  For example:
-  ///
-  /// ```swift
-  /// await store.send(.destination(.presented(.child(.emailChanged("blob@pointfree.co")))))
-  /// ```
-  ///
-  /// …can be simplified to:
-  ///
-  /// ```swift
-  /// await store.send(\.destination.child.emailChanged, "blob@pointfree.co")
-  /// ```
-  ///
-  /// - Parameters:
-  ///   - action: A case key path to an action.
-  ///   - value: A value to embed in `action`.
-  ///   - updateStateToExpectedResult: A closure that asserts state changed by sending the action to
-  ///     the store. The mutable state sent to this closure must be modified to match the state of
-  ///     the store after processing the given action. Do not provide a closure if no change is
-  ///     expected.
-  ///   - fileID: The fileID.
-  ///   - filePath: The filePath.
-  ///   - line: The line.
-  ///   - column: The column.
-  /// - Returns: A ``TestStoreTask`` that represents the lifecycle of the effect executed when
-  ///   sending the action.
-  #if ComposableArchitecture2Deprecations
-    @available(
-      *,
-      deprecated,
-      message:
-        "Send the action directly with its associated value, instead: 'store.send(.action(value))'"
-    )
+    #if ComposableArchitecture2Deprecations
+      @available(*, deprecated, message: "Send the action directly, instead: 'store.send(.action)'")
+    #else
+      @available(
+        iOS, deprecated: 9999, message: "Send the action directly, instead: 'store.send(.action)'"
+      )
+      @available(
+        macOS, deprecated: 9999, message: "Send the action directly, instead: 'store.send(.action)'"
+      )
+      @available(
+        tvOS, deprecated: 9999, message: "Send the action directly, instead: 'store.send(.action)'"
+      )
+      @available(
+        watchOS, deprecated: 9999,
+        message: "Send the action directly, instead: 'store.send(.action)'"
+      )
+    #endif
+    @_disfavoredOverload
+    @discardableResult
+    public func send<Failure: Error>(
+      _ action: CaseKeyPath<Action, Void>,
+      assert updateStateToExpectedResult: (_ state: inout State) throws(Failure) -> Void,
+      fileID: StaticString = #fileID,
+      file filePath: StaticString = #filePath,
+      line: UInt = #line,
+      column: UInt = #column
+    ) async throws(Failure) -> TestStoreTask {
+      try await self.rethrowing(updateStateToExpectedResult) { updateStateToExpectedResult in
+        await self._send(
+          action(),
+          assert: updateStateToExpectedResult,
+          fileID: fileID,
+          file: filePath,
+          line: line,
+          column: column
+        )
+      }
+    }
   #else
-    @available(
-      iOS,
-      deprecated: 9999,
-      message:
-        "Send the action directly with its associated value, instead: 'store.send(.action(value))'"
-    )
-    @available(
-      macOS,
-      deprecated: 9999,
-      message:
-        "Send the action directly with its associated value, instead: 'store.send(.action(value))'"
-    )
-    @available(
-      tvOS,
-      deprecated: 9999,
-      message:
-        "Send the action directly with its associated value, instead: 'store.send(.action(value))'"
-    )
-    @available(
-      watchOS,
-      deprecated: 9999,
-      message:
-        "Send the action directly with its associated value, instead: 'store.send(.action(value))'"
-    )
+    /// Sends an action to the store and asserts when state changes.
+    ///
+    /// This method is similar to ``send(_:assert:fileID:file:line:column:)-8f2pl``, except it allows
+    /// you to specify a case key path to an action, which can be useful when testing the integration
+    /// of features and sending deeply nested actions. For example:
+    ///
+    /// ```swift
+    /// await store.send(.destination(.presented(.child(.tap))))
+    /// ```
+    ///
+    /// …can be simplified to:
+    ///
+    /// ```swift
+    /// await store.send(\.destination.child.tap)
+    /// ```
+    ///
+    /// - Parameters:
+    ///   - action: A case key path to an action.
+    ///   - updateStateToExpectedResult: A closure that asserts state changed by sending the action to
+    ///     the store. The mutable state sent to this closure must be modified to match the state of
+    ///     the store after processing the given action. Do not provide a closure if no change is
+    ///     expected.
+    ///   - fileID: The fileID.
+    ///   - filePath: The filePath.
+    ///   - line: The line.
+    ///   - column: The column.
+    /// - Returns: A ``TestStoreTask`` that represents the lifecycle of the effect executed when
+    ///   sending the action.
+    #if ComposableArchitecture2Deprecations
+      @available(*, deprecated, message: "Send the action directly, instead: 'store.send(.action)'")
+    #else
+      @available(
+        iOS, deprecated: 9999, message: "Send the action directly, instead: 'store.send(.action)'"
+      )
+      @available(
+        macOS, deprecated: 9999, message: "Send the action directly, instead: 'store.send(.action)'"
+      )
+      @available(
+        tvOS, deprecated: 9999, message: "Send the action directly, instead: 'store.send(.action)'"
+      )
+      @available(
+        watchOS, deprecated: 9999,
+        message: "Send the action directly, instead: 'store.send(.action)'"
+      )
+    #endif
+    @_disfavoredOverload
+    @discardableResult
+    public func send(
+      _ action: CaseKeyPath<Action, Void>,
+      assert updateStateToExpectedResult: ((_ state: inout State) throws -> Void)? = nil,
+      fileID: StaticString = #fileID,
+      file filePath: StaticString = #filePath,
+      line: UInt = #line,
+      column: UInt = #column
+    ) async -> TestStoreTask {
+      await self._send(
+        action(),
+        assert: updateStateToExpectedResult,
+        fileID: fileID,
+        file: filePath,
+        line: line,
+        column: column
+      )
+    }
   #endif
-  @_disfavoredOverload
-  @discardableResult
-  public func send<Value>(
-    _ action: CaseKeyPath<Action, Value>,
-    _ value: Value,
-    assert updateStateToExpectedResult: ((_ state: inout State) throws -> Void)? = nil,
-    fileID: StaticString = #fileID,
-    file filePath: StaticString = #filePath,
-    line: UInt = #line,
-    column: UInt = #column
-  ) async -> TestStoreTask {
-    await self.send(
-      action(value),
-      assert: updateStateToExpectedResult,
-      fileID: fileID,
-      file: filePath,
-      line: line,
-      column: column
-    )
-  }
+
+  #if RethrowingTestStore
+    #if ComposableArchitecture2Deprecations
+      @available(
+        *, deprecated,
+        message:
+          "Send the action directly with its associated value, instead: 'store.send(.action(value))'"
+      )
+    #else
+      @available(
+        iOS, deprecated: 9999,
+        message:
+          "Send the action directly with its associated value, instead: 'store.send(.action(value))'"
+      )
+      @available(
+        macOS, deprecated: 9999,
+        message:
+          "Send the action directly with its associated value, instead: 'store.send(.action(value))'"
+      )
+      @available(
+        tvOS, deprecated: 9999,
+        message:
+          "Send the action directly with its associated value, instead: 'store.send(.action(value))'"
+      )
+      @available(
+        watchOS, deprecated: 9999,
+        message:
+          "Send the action directly with its associated value, instead: 'store.send(.action(value))'"
+      )
+    #endif
+    @_disfavoredOverload
+    @discardableResult
+    public func send<Value>(
+      _ action: CaseKeyPath<Action, Value>,
+      _ value: Value,
+      fileID: StaticString = #fileID,
+      file filePath: StaticString = #filePath,
+      line: UInt = #line,
+      column: UInt = #column
+    ) async -> TestStoreTask {
+      await self._send(
+        action(value),
+        assert: nil,
+        fileID: fileID,
+        file: filePath,
+        line: line,
+        column: column
+      )
+    }
+
+    #if ComposableArchitecture2Deprecations
+      @available(
+        *, deprecated,
+        message:
+          "Send the action directly with its associated value, instead: 'store.send(.action(value))'"
+      )
+    #else
+      @available(
+        iOS, deprecated: 9999,
+        message:
+          "Send the action directly with its associated value, instead: 'store.send(.action(value))'"
+      )
+      @available(
+        macOS, deprecated: 9999,
+        message:
+          "Send the action directly with its associated value, instead: 'store.send(.action(value))'"
+      )
+      @available(
+        tvOS, deprecated: 9999,
+        message:
+          "Send the action directly with its associated value, instead: 'store.send(.action(value))'"
+      )
+      @available(
+        watchOS, deprecated: 9999,
+        message:
+          "Send the action directly with its associated value, instead: 'store.send(.action(value))'"
+      )
+    #endif
+    @_disfavoredOverload
+    @discardableResult
+    public func send<Value, Failure: Error>(
+      _ action: CaseKeyPath<Action, Value>,
+      _ value: Value,
+      assert updateStateToExpectedResult: (_ state: inout State) throws(Failure) -> Void,
+      fileID: StaticString = #fileID,
+      file filePath: StaticString = #filePath,
+      line: UInt = #line,
+      column: UInt = #column
+    ) async throws(Failure) -> TestStoreTask {
+      try await self.rethrowing(updateStateToExpectedResult) { updateStateToExpectedResult in
+        await self._send(
+          action(value),
+          assert: updateStateToExpectedResult,
+          fileID: fileID,
+          file: filePath,
+          line: line,
+          column: column
+        )
+      }
+    }
+  #else
+    /// Sends an action to the store and asserts when state changes.
+    ///
+    /// This method is similar to ``send(_:assert:fileID:file:line:column:)-8f2pl``, except it allows
+    /// you to specify a value for the associated value of the action.
+    ///
+    /// It can be useful when sending nested action.  For example:
+    ///
+    /// ```swift
+    /// await store.send(.destination(.presented(.child(.emailChanged("blob@pointfree.co")))))
+    /// ```
+    ///
+    /// …can be simplified to:
+    ///
+    /// ```swift
+    /// await store.send(\.destination.child.emailChanged, "blob@pointfree.co")
+    /// ```
+    ///
+    /// - Parameters:
+    ///   - action: A case key path to an action.
+    ///   - value: A value to embed in `action`.
+    ///   - updateStateToExpectedResult: A closure that asserts state changed by sending the action to
+    ///     the store. The mutable state sent to this closure must be modified to match the state of
+    ///     the store after processing the given action. Do not provide a closure if no change is
+    ///     expected.
+    ///   - fileID: The fileID.
+    ///   - filePath: The filePath.
+    ///   - line: The line.
+    ///   - column: The column.
+    /// - Returns: A ``TestStoreTask`` that represents the lifecycle of the effect executed when
+    ///   sending the action.
+    #if ComposableArchitecture2Deprecations
+      @available(
+        *, deprecated,
+        message:
+          "Send the action directly with its associated value, instead: 'store.send(.action(value))'"
+      )
+    #else
+      @available(
+        iOS, deprecated: 9999,
+        message:
+          "Send the action directly with its associated value, instead: 'store.send(.action(value))'"
+      )
+      @available(
+        macOS, deprecated: 9999,
+        message:
+          "Send the action directly with its associated value, instead: 'store.send(.action(value))'"
+      )
+      @available(
+        tvOS, deprecated: 9999,
+        message:
+          "Send the action directly with its associated value, instead: 'store.send(.action(value))'"
+      )
+      @available(
+        watchOS, deprecated: 9999,
+        message:
+          "Send the action directly with its associated value, instead: 'store.send(.action(value))'"
+      )
+    #endif
+    @_disfavoredOverload
+    @discardableResult
+    public func send<Value>(
+      _ action: CaseKeyPath<Action, Value>,
+      _ value: Value,
+      assert updateStateToExpectedResult: ((_ state: inout State) throws -> Void)? = nil,
+      fileID: StaticString = #fileID,
+      file filePath: StaticString = #filePath,
+      line: UInt = #line,
+      column: UInt = #column
+    ) async -> TestStoreTask {
+      await self._send(
+        action(value),
+        assert: updateStateToExpectedResult,
+        fileID: fileID,
+        file: filePath,
+        line: line,
+        column: column
+      )
+    }
+  #endif
 }
 
 #if ReliableConcurrency && compiler(>=6.2)
@@ -2671,6 +3142,59 @@ extension TestStore {
     fatalError()
   }
 }
+
+#if RethrowingTestStore
+  #if ReliableConcurrency && compiler(>=6.2)
+    @available(iOS 17, macOS 14, tvOS 17, watchOS 10, *)
+  #endif
+  extension TestStore {
+    private func rethrowing<R, Failure: Error>(
+      _ updateStateToExpectedResult: (_ state: inout State) throws(Failure) -> Void,
+      operation: (@escaping (_ state: inout State) throws -> Void) -> R
+    ) throws(Failure) -> R {
+      var failure: Failure?
+      var isFirstAssertion = true
+      let result = withoutActuallyEscaping(updateStateToExpectedResult) {
+        updateStateToExpectedResult in
+        operation { state in
+          defer { isFirstAssertion = false }
+          do throws(Failure) {
+            try updateStateToExpectedResult(&state)
+          } catch {
+            if isFirstAssertion { failure = error }
+            throw error
+          }
+        }
+      }
+      if let failure { throw failure }
+      return result
+    }
+
+    private func rethrowing<R, Failure: Error>(
+      _ updateStateToExpectedResult: (_ state: inout State) throws(Failure) -> Void,
+      operation:
+        @MainActor (_ updateStateToExpectedResult: ((_ state: inout State) throws -> Void)?)
+        async -> R
+    ) async throws(Failure) -> R {
+      var failure: Failure?
+      var isFirstAssertion = true
+      let result = await withoutActuallyEscaping(updateStateToExpectedResult) {
+        updateStateToExpectedResult in
+        await operation { state in
+          defer { isFirstAssertion = false }
+          do throws(Failure) {
+            try updateStateToExpectedResult(&state)
+          } catch {
+            if isFirstAssertion { failure = error }
+            throw error
+          }
+        }
+      }
+      if let failure { throw failure }
+      return result
+    }
+  }
+#endif
 
 // TODO: Move to `swift-issue-reporting`?
 private func _withIssueContext<R>(
