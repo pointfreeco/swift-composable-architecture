@@ -46,6 +46,21 @@ jobs:
       - name: Debug
         run: make XCODEBUILD_ARGUMENT="${{ matrix.command }}" CONFIG=Debug PLATFORM="${{ matrix.platform }}" xcodebuild
 
+  reliable-concurrency:
+    name: swift test (ReliableConcurrency)
+    runs-on: xcode-27
+    strategy:
+      matrix:
+        xcode: ['27.2']
+    steps:
+      - uses: actions/checkout@v5
+      - name: Select Xcode ${{ matrix.xcode }}
+        run: sudo xcode-select -s /Applications/Xcode_${{ matrix.xcode }}.app
+      - name: Print Swift version
+        run: swift --version
+      - name: Run tests
+        run: swift test --traits ReliableConcurrency
+
   examples:
     name: Examples
     runs-on: macos-26
