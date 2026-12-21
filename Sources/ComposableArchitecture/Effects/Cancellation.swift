@@ -117,14 +117,14 @@ extension Effect {
   }
 }
 
-#if ReliableConcurrency
+#if ReliableConcurrency && compiler(>=6.2)
   public typealias WithTaskCancellationOperation<T> =
     nonisolated(nonsending) @Sendable () async throws -> T
 #else
   public typealias WithTaskCancellationOperation<T> = @Sendable () async throws -> T
 #endif
 
-#if ReliableConcurrency
+#if ReliableConcurrency && compiler(>=6.2)
   @MainActor
   public func withTaskCancellation<T: Sendable>(
     id: some Hashable & Sendable,
@@ -211,7 +211,7 @@ private func _withTaskCancellation<T: Sendable>(
       if cancelInFlight {
         $0.cancel(id: id, path: navigationIDPath)
       }
-      #if ReliableConcurrency
+      #if ReliableConcurrency && compiler(>=6.2)
         let startedTask = LockIsolated<Task<T, any Error>?>(nil)
         let isCancelled = LockIsolated(false)
         let cancellable = AnyCancellable { @Sendable in

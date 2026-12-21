@@ -1192,7 +1192,7 @@ final class PresentationReducerTests: BaseTCATestCase {
     await store.send(.child(.presented(.startButtonTapped)))
     await store.send(.child(.presented(.grandchild(.presented(.startButtonTapped)))))
     await store.send(.stopButtonTapped)
-    #if ReliableConcurrency
+    #if ReliableConcurrency && compiler(>=6.2)
       await store.finish()
     #endif
   }

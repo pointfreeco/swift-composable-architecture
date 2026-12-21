@@ -6,12 +6,10 @@ extension Task where Failure == Never {
     priority: TaskPriority? = nil,
     @_implicitSelfCapture operation: @escaping @MainActor @Sendable () async -> Success
   ) -> Task<Success, Never> {
-    #if ReliableConcurrency
-      #if compiler(>=6.2)
-        if #available(iOS 26, macOS 26, tvOS 26, visionOS 26, watchOS 26, *) {
-          return Task.immediate(name: name, priority: priority, operation: operation)
-        }
-      #endif
+    #if ReliableConcurrency && compiler(>=6.2)
+      if #available(iOS 26, macOS 26, tvOS 26, visionOS 26, watchOS 26, *) {
+        return Task.immediate(name: name, priority: priority, operation: operation)
+      }
       if #available(iOS 17, macOS 14, tvOS 17, watchOS 10, *) {
         return Task.startOnMainActor(priority: priority, operation)
       } else {
@@ -31,12 +29,10 @@ extension Task where Failure == any Error {
     priority: TaskPriority? = nil,
     @_implicitSelfCapture operation: @escaping @MainActor @Sendable () async throws -> Success
   ) -> Task<Success, any Error> {
-    #if ReliableConcurrency
-      #if compiler(>=6.2)
-        if #available(iOS 26, macOS 26, tvOS 26, visionOS 26, watchOS 26, *) {
-          return Task.immediate(name: name, priority: priority, operation: operation)
-        }
-      #endif
+    #if ReliableConcurrency && compiler(>=6.2)
+      if #available(iOS 26, macOS 26, tvOS 26, visionOS 26, watchOS 26, *) {
+        return Task.immediate(name: name, priority: priority, operation: operation)
+      }
       if #available(iOS 17, macOS 14, tvOS 17, watchOS 10, *) {
         return Task.startOnMainActor(priority: priority, operation)
       } else {
@@ -48,7 +44,7 @@ extension Task where Failure == any Error {
   }
 }
 
-#if ReliableConcurrency
+#if ReliableConcurrency && compiler(>=6.2)
   extension Task where Failure == Never {
     @_silgen_name("$sScTss5NeverORs_rlE16startOnMainActor8priority_ScTyxABGScPSg_xyYaYbScMYccntFZ")
     @available(iOS 17, macOS 14, tvOS 17, watchOS 10, *)

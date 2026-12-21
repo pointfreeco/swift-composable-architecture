@@ -49,7 +49,7 @@ final class TestStoreTests: BaseTCATestCase {
     await store.receive(.c3)
 
     await store.send(.d)
-    #if ReliableConcurrency
+    #if ReliableConcurrency && compiler(>=6.2)
       await store.finish()
     #endif
   }

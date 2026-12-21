@@ -154,7 +154,11 @@ public struct _StoreCollection<ID: Hashable & Sendable, State, Action>: RandomAc
   private let data: IdentifiedArray<ID, State>
   private let initializedInPerceptionTracking = _isInPerceptionTracking
 
-  @preconcurrency @MainActor
+  #if ReliableConcurrency && compiler(>=6.2)
+    @MainActor
+  #else
+    @preconcurrency @MainActor
+  #endif
   fileprivate init(_ store: Store<IdentifiedArray<ID, State>, IdentifiedAction<ID, Action>>) {
     self.store = store
     store._$observationRegistrar.access(store, keyPath: \.currentState)

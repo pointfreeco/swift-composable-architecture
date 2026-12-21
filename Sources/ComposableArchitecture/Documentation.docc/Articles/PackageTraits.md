@@ -203,8 +203,6 @@ requires Swift 6.2 or later.
   * [What the trait does](#What-the-trait-does)
   * [Migrating your features](#Migrating-your-features)
   * [Migrating your tests](#Migrating-your-tests)
-  * [Subtleties](#Subtleties)
-  * [Troubleshooting](#Troubleshooting)
 
 ### What the trait does
 
@@ -222,6 +220,8 @@ When the trait is enabled:
     them instead of hopping to a background thread.
   * ``TestStore`` no longer yields on your behalf, and no longer overrides Swift's global executor
     to force all work onto the main thread.
+  * ``Store`` and ``TestStore`` are strictly isolated to the main actor. Using them from
+    synchronous, nonisolated code is a compiler error instead of a warning.
 
 You may need to make some changes to your code in order to keep your tests passes due to the fact
 that the ``TestStore`` no longer proactively yields on your behalf.
@@ -264,6 +264,26 @@ return .run { send in
   await send(.imageProcessed(image))
 }
 ```
+
+##### Step 3: Interact with stores on the main actor
+
+``Store`` has always been isolated to the main actor, but it was marked as `@preconcurrency`, which
+allowed it to be used from synchronous, nonisolated code with at most a warning. When the trait is
+on this leniency is removed, and such code no longer compiles:
+
+```swift
+final class Coordinator {
+  let store: StoreOf<Feature>
+
+  func refresh() {
+    store.send(.refreshButtonTapped)
+    // 🛑 Call to main actor-isolated instance method 'send' in a synchronous nonisolated context
+  }
+}
+```
+
+This applies to creating a store, accessing its state, sending it actions, and scoping it. You will
+now be responsible for providing a `@MainActor` context to interact with the store.
 
 ### Migrating your tests
 

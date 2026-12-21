@@ -2,7 +2,11 @@ import SwiftUI
 
 extension Binding {
   #if ComposableArchitecture2DeprecationOverloads
-    @preconcurrency @MainActor
+    #if ReliableConcurrency && compiler(>=6.2)
+      @MainActor
+    #else
+      @preconcurrency @MainActor
+    #endif
     public func scope<State: ObservableState, Action, ElementState, ElementAction>(
       _ state: WritableKeyPath<State, StackState<ElementState>>,
       action: CaseKeyPath<Action, StackAction<ElementState, ElementAction>>
@@ -75,7 +79,11 @@ extension Binding {
     @available(tvOS, deprecated: 9999, message: "Scope using a writable key path, instead")
     @available(watchOS, deprecated: 9999, message: "Scope using a writable key path, instead")
   #endif
-  @preconcurrency @MainActor
+  #if ReliableConcurrency && compiler(>=6.2)
+    @MainActor
+  #else
+    @preconcurrency @MainActor
+  #endif
   public func scope<State: ObservableState, Action, ElementState, ElementAction>(
     _ state: KeyPath<State, StackState<ElementState>>,
     action: CaseKeyPath<Action, StackAction<ElementState, ElementAction>>
@@ -92,7 +100,11 @@ extension Binding {
     @available(tvOS, deprecated: 9999, renamed: "scope(_:action:)")
     @available(watchOS, deprecated: 9999, renamed: "scope(_:action:)")
   #endif
-  @preconcurrency @MainActor
+  #if ReliableConcurrency && compiler(>=6.2)
+    @MainActor
+  #else
+    @preconcurrency @MainActor
+  #endif
   public func scope<State: ObservableState, Action, ElementState, ElementAction>(
     state: KeyPath<State, StackState<ElementState>>,
     action: CaseKeyPath<Action, StackAction<ElementState, ElementAction>>
@@ -104,7 +116,11 @@ extension Binding {
 
 extension ObservedObject.Wrapper {
   #if ComposableArchitecture2DeprecationOverloads
-    @preconcurrency @MainActor
+    #if ReliableConcurrency && compiler(>=6.2)
+      @MainActor
+    #else
+      @preconcurrency @MainActor
+    #endif
     public func scope<State: ObservableState, Action, ElementState, ElementAction>(
       _ state: WritableKeyPath<State, StackState<ElementState>>,
       action: CaseKeyPath<Action, StackAction<ElementState, ElementAction>>
@@ -122,7 +138,11 @@ extension ObservedObject.Wrapper {
     @available(tvOS, deprecated: 9999, message: "Scope using a writable key path, instead")
     @available(watchOS, deprecated: 9999, message: "Scope using a writable key path, instead")
   #endif
-  @preconcurrency @MainActor
+  #if ReliableConcurrency && compiler(>=6.2)
+    @MainActor
+  #else
+    @preconcurrency @MainActor
+  #endif
   public func scope<State: ObservableState, Action, ElementState, ElementAction>(
     _ state: KeyPath<State, StackState<ElementState>>,
     action: CaseKeyPath<Action, StackAction<ElementState, ElementAction>>
@@ -139,7 +159,11 @@ extension ObservedObject.Wrapper {
     @available(tvOS, deprecated: 9999, renamed: "scope(_:action:)")
     @available(watchOS, deprecated: 9999, renamed: "scope(_:action:)")
   #endif
-  @preconcurrency @MainActor
+  #if ReliableConcurrency && compiler(>=6.2)
+    @MainActor
+  #else
+    @preconcurrency @MainActor
+  #endif
   public func scope<State: ObservableState, Action, ElementState, ElementAction>(
     state: KeyPath<State, StackState<ElementState>>,
     action: CaseKeyPath<Action, StackAction<ElementState, ElementAction>>
@@ -152,7 +176,11 @@ extension ObservedObject.Wrapper {
 @available(iOS 17, macOS 14, tvOS 17, watchOS 10, *)
 extension SwiftUI.Bindable {
   #if ComposableArchitecture2DeprecationOverloads
-    @preconcurrency @MainActor
+    #if ReliableConcurrency && compiler(>=6.2)
+      @MainActor
+    #else
+      @preconcurrency @MainActor
+    #endif
     public func scope<State: ObservableState, Action, ElementState, ElementAction>(
       _ state: WritableKeyPath<State, StackState<ElementState>>,
       action: CaseKeyPath<Action, StackAction<ElementState, ElementAction>>
@@ -174,7 +202,11 @@ extension SwiftUI.Bindable {
     @available(tvOS, deprecated: 9999, message: "Scope using a writable key path, instead")
     @available(watchOS, deprecated: 9999, message: "Scope using a writable key path, instead")
   #endif
-  @preconcurrency @MainActor
+  #if ReliableConcurrency && compiler(>=6.2)
+    @MainActor
+  #else
+    @preconcurrency @MainActor
+  #endif
   public func scope<State: ObservableState, Action, ElementState, ElementAction>(
     _ state: KeyPath<State, StackState<ElementState>>,
     action: CaseKeyPath<Action, StackAction<ElementState, ElementAction>>
@@ -191,7 +223,11 @@ extension SwiftUI.Bindable {
     @available(tvOS, deprecated: 9999, renamed: "scope(_:action:)")
     @available(watchOS, deprecated: 9999, renamed: "scope(_:action:)")
   #endif
-  @preconcurrency @MainActor
+  #if ReliableConcurrency && compiler(>=6.2)
+    @MainActor
+  #else
+    @preconcurrency @MainActor
+  #endif
   public func scope<State: ObservableState, Action, ElementState, ElementAction>(
     state: KeyPath<State, StackState<ElementState>>,
     action: CaseKeyPath<Action, StackAction<ElementState, ElementAction>>
@@ -255,7 +291,11 @@ extension Perception.Bindable {
 
 extension UIBindable {
   #if ComposableArchitecture2DeprecationOverloads
-    @preconcurrency @MainActor
+    #if ReliableConcurrency && compiler(>=6.2)
+      @MainActor
+    #else
+      @preconcurrency @MainActor
+    #endif
     public func scope<State: ObservableState, Action, ElementState, ElementAction>(
       _ state: WritableKeyPath<State, StackState<ElementState>>,
       action: CaseKeyPath<Action, StackAction<ElementState, ElementAction>>
@@ -277,7 +317,11 @@ extension UIBindable {
     @available(tvOS, deprecated: 9999, message: "Scope using a writable key path, instead")
     @available(watchOS, deprecated: 9999, message: "Scope using a writable key path, instead")
   #endif
-  @preconcurrency @MainActor
+  #if ReliableConcurrency && compiler(>=6.2)
+    @MainActor
+  #else
+    @preconcurrency @MainActor
+  #endif
   public func scope<State: ObservableState, Action, ElementState, ElementAction>(
     _ state: KeyPath<State, StackState<ElementState>>,
     action: CaseKeyPath<Action, StackAction<ElementState, ElementAction>>
@@ -294,7 +338,11 @@ extension UIBindable {
     @available(tvOS, deprecated: 9999, renamed: "scope(_:action:)")
     @available(watchOS, deprecated: 9999, renamed: "scope(_:action:)")
   #endif
-  @preconcurrency @MainActor
+  #if ReliableConcurrency && compiler(>=6.2)
+    @MainActor
+  #else
+    @preconcurrency @MainActor
+  #endif
   public func scope<State: ObservableState, Action, ElementState, ElementAction>(
     state: KeyPath<State, StackState<ElementState>>,
     action: CaseKeyPath<Action, StackAction<ElementState, ElementAction>>

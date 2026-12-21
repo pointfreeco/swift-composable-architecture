@@ -2,7 +2,7 @@
 import Foundation
 import SwiftUI
 
-#if ReliableConcurrency
+#if ReliableConcurrency && compiler(>=6.2)
   public typealias EffectOperation<Action> =
     nonisolated(nonsending) @Sendable (_ send: Send<Action>) async -> Void
   public typealias EffectThrowingOperation<Action> =
@@ -284,7 +284,7 @@ extension Effect {
     ):
       return Self(
         operation: .run { send in
-          #if ReliableConcurrency
+          #if ReliableConcurrency && compiler(>=6.2)
             let lhs = await _runEffect(
               name: lhsName,
               priority: lhsPriority,
@@ -437,7 +437,7 @@ extension Effect {
       return Self(
         operation: .run { send in
           if let lhsPriority {
-            #if ReliableConcurrency
+            #if ReliableConcurrency && compiler(>=6.2)
               await _runEffect(
                 name: lhsName,
                 priority: lhsPriority,
@@ -453,7 +453,7 @@ extension Effect {
             await lhsOperation(send)
           }
           if let rhsPriority {
-            #if ReliableConcurrency
+            #if ReliableConcurrency && compiler(>=6.2)
               await _runEffect(
                 name: rhsName,
                 priority: rhsPriority,
@@ -581,7 +581,7 @@ extension Effect {
   }
 #endif
 
-#if ReliableConcurrency
+#if ReliableConcurrency && compiler(>=6.2)
   @MainActor
   @usableFromInline
   func _runEffect<Action>(

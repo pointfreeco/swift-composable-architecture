@@ -9,7 +9,11 @@ public protocol ViewAction<ViewAction> {
 }
 
 /// A type that represents a view with a ``Store`` that can send ``ViewAction``s.
-@preconcurrency @MainActor
+#if ReliableConcurrency && compiler(>=6.2)
+  @MainActor
+#else
+  @preconcurrency @MainActor
+#endif
 public protocol ViewActionSending<StoreState, StoreAction> {
   associatedtype StoreState
   associatedtype StoreAction: ViewAction

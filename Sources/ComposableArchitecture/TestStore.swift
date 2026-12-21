@@ -426,10 +426,12 @@ import IssueReporting
 /// [merowing.info]: https://www.merowing.info
 /// [exhaustive-testing-in-tca]: https://www.merowing.info/exhaustive-testing-in-tca/
 /// [Composable-Architecture-at-Scale]: https://vimeo.com/751173570
-#if ReliableConcurrency
+#if ReliableConcurrency && compiler(>=6.2)
   @available(iOS 17, macOS 14, tvOS 17, watchOS 10, *)
+  @MainActor
+#else
+  @preconcurrency @MainActor
 #endif
-@preconcurrency @MainActor
 public final class TestStore<State: Equatable, Action> {
   /// The current dependencies of the test store.
   ///
@@ -587,7 +589,7 @@ public final class TestStore<State: Equatable, Action> {
   ///   - filePath: The filePath.
   ///   - line: The line.
   ///   - column: The column.
-  #if ReliableConcurrency
+  #if ReliableConcurrency && compiler(>=6.2)
     @available(
       *,
       deprecated,
@@ -867,12 +869,12 @@ public final class TestStore<State: Equatable, Action> {
 /// ```swift
 /// let testStore: TestStoreOf<Feature>
 /// ```
-#if ReliableConcurrency
+#if ReliableConcurrency && compiler(>=6.2)
   @available(iOS 17, macOS 14, tvOS 17, watchOS 10, *)
 #endif
 public typealias TestStoreOf<R: Reducer> = TestStore<R.State, R.Action> where R.State: Equatable
 
-#if ReliableConcurrency
+#if ReliableConcurrency && compiler(>=6.2)
   @available(iOS 17, macOS 14, tvOS 17, watchOS 10, *)
 #endif
 extension TestStore {
@@ -1292,7 +1294,7 @@ extension TestStore {
   }
 }
 
-#if ReliableConcurrency
+#if ReliableConcurrency && compiler(>=6.2)
   @available(iOS 17, macOS 14, tvOS 17, watchOS 10, *)
 #endif
 extension TestStore where Action: Equatable {
@@ -1434,7 +1436,7 @@ extension TestStore where Action: Equatable {
   }
 }
 
-#if ReliableConcurrency
+#if ReliableConcurrency && compiler(>=6.2)
   @available(iOS 17, macOS 14, tvOS 17, watchOS 10, *)
 #endif
 extension TestStore {
@@ -1988,7 +1990,7 @@ extension TestStore {
   }
 }
 
-#if ReliableConcurrency
+#if ReliableConcurrency && compiler(>=6.2)
   @available(iOS 17, macOS 14, tvOS 17, watchOS 10, *)
 #endif
 extension TestStore {
@@ -2149,7 +2151,7 @@ extension TestStore {
   }
 }
 
-#if ReliableConcurrency
+#if ReliableConcurrency && compiler(>=6.2)
   @available(iOS 17, macOS 14, tvOS 17, watchOS 10, *)
 #endif
 extension TestStore {
@@ -2489,7 +2491,7 @@ public struct TestStoreTask: Hashable, Sendable {
   }
 }
 
-#if ReliableConcurrency
+#if ReliableConcurrency && compiler(>=6.2)
   @available(iOS 17, macOS 14, tvOS 17, watchOS 10, *)
 #endif
 class TestReducer<State: Equatable, Action>: Reducer {
@@ -2546,7 +2548,7 @@ class TestReducer<State: Equatable, Action>: Reducer {
           .handleEvents(
             receiveSubscription: { _ in
               self?.inFlightEffects.insert(effect)
-              #if ReliableConcurrency
+              #if ReliableConcurrency && compiler(>=6.2)
                 effectDidSubscribe.continuation.yield()
               #else
                 Task {
@@ -2648,7 +2650,7 @@ public enum Exhaustivity: Equatable, Sendable {
   public static let off = Self.off(showSkippedAssertions: false)
 }
 
-#if ReliableConcurrency
+#if ReliableConcurrency && compiler(>=6.2)
   @available(iOS 17, macOS 14, tvOS 17, watchOS 10, *)
 #endif
 extension TestStore {
@@ -2691,10 +2693,12 @@ private func _withIssueContext<R>(
   return result
 }
 
-#if ReliableConcurrency
+#if ReliableConcurrency && compiler(>=6.2)
   package nonisolated(nonsending) func megaYieldIfUnreliable() async {}
   package nonisolated(nonsending) func yieldIfUnreliable() async {}
 #else
   package func megaYieldIfUnreliable() async { await Task.megaYield() }
-  package nonisolated(nonsending) func yieldIfUnreliable() async { await Task.yield() }
+  package func yieldIfUnreliable(isolation: isolated (any Actor)? = #isolation) async {
+    await Task.yield()
+  }
 #endif

@@ -32,7 +32,7 @@ public struct _EffectPublisher<Action>: Publisher {
       return publisher
     case .run(let name, let priority, let operation):
       return .create { subscriber in
-        #if ReliableConcurrency
+        #if ReliableConcurrency && compiler(>=6.2)
           MainActor.assumeIsolated {
             let task = Task.immediateOnMainActorIfReliable(name: name, priority: priority) {
               defer { subscriber.send(completion: .finished) }

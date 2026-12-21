@@ -14,7 +14,7 @@
         $0.value = 42
       }
       await store.send(.stop)
-      #if ReliableConcurrency
+      #if ReliableConcurrency && compiler(>=6.2)
         await store.finish()
       #endif
     }
@@ -29,7 +29,7 @@
         $0.value = 42
       }
       await store.send(.stop)
-      #if ReliableConcurrency
+      #if ReliableConcurrency && compiler(>=6.2)
         await store.finish()
       #endif
     }
