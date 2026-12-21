@@ -3,7 +3,7 @@
   import ComposableArchitecture
   import Foundation
 
-  final class TestClock<Duration: DurationProtocol & Hashable>: NonsendingClock, @unchecked Sendable {
+  final class TestClock<Duration: DurationProtocol & Hashable>: _Clock, @unchecked Sendable {
     typealias Instant = Clocks.TestClock<Duration>.Instant
     private typealias Sleep = (
       id: UUID, deadline: Instant, continuation: AsyncThrowingStream<Never, any Error>.Continuation
@@ -65,4 +65,11 @@
   extension TestClock where Duration == Swift.Duration {
     convenience init() { self.init(now: Instant()) }
   }
+
+  #if compiler(>=6.2)
+    typealias _Clock = NonsendingClock
+  #else
+    // NB: 'NonsendingClock' requires Clocks 2, which the package only depends on in Swift 6.2+.
+    typealias _Clock = Clock
+  #endif
 #endif

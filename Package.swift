@@ -18,8 +18,6 @@ let package = Package(
     )
   ],
   traits: [
-    // NB: this is temporary while testing, remove later
-    .default(enabledTraits: ["ReliableConcurrency"]),
     .trait(
       name: "ReliableConcurrency",
       description: """

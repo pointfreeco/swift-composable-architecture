@@ -1177,7 +1177,11 @@ final class StoreTests: BaseTCATestCase {
   @MainActor
   func testSubscriptionOwnsStorePublisher() {
     var store: Store<Void, Void>? = Store(initialState: ()) {}
-    weak let weakStore = store
+    #if compiler(>=6.2)
+      weak let weakStore = store
+    #else
+      weak var weakStore = store
+    #endif
     let cancellable = store!.publisher
       .sink { _ in }
     store = nil
