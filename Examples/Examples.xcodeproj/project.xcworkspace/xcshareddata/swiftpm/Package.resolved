@@ -24,8 +24,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/pointfreeco/swift-clocks",
       "state" : {
-        "revision" : "82440fa0a8b1c381a6d1e8e0fc7bbba53ec63204",
-        "version" : "1.1.1"
+        "branch" : "clocks-2",
+        "revision" : "30e479b6161b46a9a9bc352d8860a0db4658894d"
       }
     },
     {
@@ -60,8 +60,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/pointfreeco/swift-dependencies",
       "state" : {
-        "revision" : "2f83b70a6fbf45795dd40ccaa907bad3c8d93fe1",
-        "version" : "1.17.2"
+        "branch" : "clocks-2",
+        "revision" : "313b1a00f5cb0889e1bc0b8dc0e6ab3fa5b20de7"
       }
     },
     {
