@@ -1394,6 +1394,234 @@
       }
     }
 
+    func testEnum_CaseIgnoredExplicitActions_IfConfig() {
+      assertMacro {
+        """
+        @Reducer
+        enum Destination {
+          #if DEBUG
+            @ReducerCaseIgnored case alert(AlertState<DebugAlert>)
+          #else
+            @ReducerCaseIgnored case alert(AlertState<Alert>)
+          #endif
+
+          enum Action {
+            #if DEBUG
+              case alert(DebugAlert)
+            #else
+              case alert(Alert)
+            #endif
+          }
+        }
+        """
+      } expansion: {
+        #"""
+        enum Destination {
+          #if DEBUG
+            @ReducerCaseIgnored case alert(AlertState<DebugAlert>)
+          #else
+            @ReducerCaseIgnored case alert(AlertState<Alert>)
+          #endif
+          @CasePathable
+
+          enum Action {
+            #if DEBUG
+              case alert(DebugAlert)
+            #else
+              case alert(Alert)
+            #endif
+          }
+
+          @CasePathable
+          @dynamicMemberLookup
+          @ObservableState
+          enum State: ComposableArchitecture.CaseReducerState {
+            typealias StateReducer = Destination
+            #if DEBUG
+            case alert(AlertState<DebugAlert>)
+            #else
+            case alert(AlertState<Alert>)
+            #endif
+
+          }
+
+          @ComposableArchitecture.ReducerBuilder<Self.State, Self.Action>
+          static var body: ComposableArchitecture.EmptyReducer<Self.State, Self.Action> {
+            ComposableArchitecture.EmptyReducer<Self.State, Self.Action>()
+          }
+
+          @dynamicMemberLookup
+          enum CaseScope: ComposableArchitecture._CaseScopeProtocol, CasePaths.CasePathable {
+            #if DEBUG
+            case alert(ComposableArchitecture.Store<AlertState<DebugAlert>, DebugAlert>)
+            #else
+            case alert(ComposableArchitecture.Store<AlertState<Alert>, Alert>)
+            #endif
+
+            struct AllCasePaths {
+              #if DEBUG
+              var alert: CasePaths.AnyCasePath<CaseScope, ComposableArchitecture.Store<AlertState<DebugAlert>, DebugAlert>> {
+                CasePaths.AnyCasePath(
+                  embed: CaseScope.alert,
+                  extract: {
+                    guard case let .alert(v0) = $0 else {
+                      return nil
+                    };
+                    return v0
+                  }
+                )
+              }
+              #else
+              var alert: CasePaths.AnyCasePath<CaseScope, ComposableArchitecture.Store<AlertState<Alert>, Alert>> {
+                CasePaths.AnyCasePath(
+                  embed: CaseScope.alert,
+                  extract: {
+                    guard case let .alert(v0) = $0 else {
+                      return nil
+                    };
+                    return v0
+                  }
+                )
+              }
+              #endif
+
+            }
+            static var allCasePaths: AllCasePaths {
+              AllCasePaths()
+            }
+            var `case`: CasePaths.PartialCaseKeyPath<CaseScope> {
+              #if DEBUG
+              if case .alert = self {
+                return \.alert
+              }
+              #else
+              if case .alert = self {
+                return \.alert
+              }
+              #endif
+
+              return \.never
+            }
+            static var _allCaseKeyPaths: [CasePaths.PartialCaseKeyPath<CaseScope>] {
+              var allCaseKeyPaths: [CasePaths.PartialCaseKeyPath<CaseScope>] = []
+              #if DEBUG
+              allCaseKeyPaths.append(\.alert)
+              #else
+              allCaseKeyPaths.append(\.alert)
+              #endif
+
+              return allCaseKeyPaths
+            }
+          }
+
+          @preconcurrency @MainActor
+          static func scope(_ store: ComposableArchitecture.Store<Self.State, Self.Action>) -> CaseScope {
+            switch store.state {
+            #if DEBUG
+            case .alert:
+              return .alert(store._scope(\.alert, action: \.alert)!)
+            #else
+            case .alert:
+              return .alert(store._scope(\.alert, action: \.alert)!)
+            #endif
+
+            }
+          }
+        }
+
+        extension Destination: ComposableArchitecture.CaseReducer, ComposableArchitecture.Reducer {
+        }
+        """#
+      }
+    }
+
+    func testEnum_CaseIgnoredExplicitActions_IfConfig_ActionOnly() {
+      assertMacro {
+        """
+        @Reducer
+        enum Destination {
+          @ReducerCaseIgnored case alert(AlertState<Alert>)
+
+          enum Action {
+            #if DEBUG
+              case alert(Alert)
+            #endif
+          }
+        }
+        """
+      } expansion: {
+        #"""
+        enum Destination {
+          @ReducerCaseIgnored
+          @ReducerCaseEphemeral case alert(AlertState<Alert>)
+          @CasePathable
+
+          enum Action {
+            #if DEBUG
+              case alert(Alert)
+            #endif
+          }
+
+          @CasePathable
+          @dynamicMemberLookup
+          @ObservableState
+          enum State: ComposableArchitecture.CaseReducerState {
+            typealias StateReducer = Destination
+            case alert(AlertState<Alert>)
+          }
+
+          @ComposableArchitecture.ReducerBuilder<Self.State, Self.Action>
+          static var body: ComposableArchitecture.EmptyReducer<Self.State, Self.Action> {
+            ComposableArchitecture.EmptyReducer<Self.State, Self.Action>()
+          }
+
+          @dynamicMemberLookup
+          enum CaseScope: ComposableArchitecture._CaseScopeProtocol, CasePaths.CasePathable {
+            case alert(AlertState<Alert>)
+            struct AllCasePaths {
+              var alert: CasePaths.AnyCasePath<CaseScope, AlertState<Alert>> {
+                CasePaths.AnyCasePath(
+                  embed: CaseScope.alert,
+                  extract: {
+                    guard case let .alert(v0) = $0 else {
+                      return nil
+                    };
+                    return v0
+                  }
+                )
+              }
+            }
+            static var allCasePaths: AllCasePaths {
+              AllCasePaths()
+            }
+            var `case`: CasePaths.PartialCaseKeyPath<CaseScope> {
+              if case .alert = self {
+                return \.alert
+              }
+              return \.never
+            }
+            static var _allCaseKeyPaths: [CasePaths.PartialCaseKeyPath<CaseScope>] {
+              var allCaseKeyPaths: [CasePaths.PartialCaseKeyPath<CaseScope>] = []
+              allCaseKeyPaths.append(\.alert)
+              return allCaseKeyPaths
+            }
+          }
+
+          @preconcurrency @MainActor
+          static func scope(_ store: ComposableArchitecture.Store<Self.State, Self.Action>) -> CaseScope {
+            switch store.state {
+            case let .alert(v0):
+              return .alert(v0)
+            }
+          }
+        }
+
+        extension Destination: ComposableArchitecture.CaseReducer, ComposableArchitecture.Reducer {
+        }
+        """#
+      }
+    }
+
     func testEnum_Attributes() {
       assertMacro {
         """
