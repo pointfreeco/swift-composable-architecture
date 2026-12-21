@@ -91,7 +91,7 @@ struct SyncUpDetailTests {
   }
 
   @Test
-  func edit() async {
+  func edit() async throws {
     var syncUp = SyncUp.mock
     let store = TestStore(initialState: SyncUpDetail.State(syncUp: Shared(value: syncUp))) {
       SyncUpDetail()
@@ -104,7 +104,7 @@ struct SyncUpDetailTests {
     }
 
     syncUp.title = "Blob's Meeting"
-    await store.send(.destination(.presented(.edit(.binding(.set(\.syncUp, syncUp)))))) {
+    try await store.send(.destination(.presented(.edit(.binding(.set(\.syncUp, syncUp)))))) {
       try $0.destination?.modify(\.edit) { $0.syncUp.title = "Blob's Meeting" }
     }
 
