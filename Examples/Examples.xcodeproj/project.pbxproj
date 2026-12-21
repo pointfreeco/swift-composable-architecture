@@ -3132,6 +3132,7 @@
 			traits = (
 				ComposableArchitecture2DeprecationOverloads,
 				ComposableArchitecture2Deprecations,
+				ReliableConcurrency,
 				RethrowingTestStore,
 			);
 		};
