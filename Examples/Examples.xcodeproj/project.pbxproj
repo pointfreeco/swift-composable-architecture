@@ -3132,6 +3132,7 @@
 			traits = (
 				ComposableArchitecture2DeprecationOverloads,
 				ComposableArchitecture2Deprecations,
+				RethrowingTestStore,
 			);
 		};
 /* End XCLocalSwiftPackageReference section */

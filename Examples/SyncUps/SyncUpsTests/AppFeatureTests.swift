@@ -23,7 +23,7 @@ struct AppFeatureTests {
       $0.path[id: 0] = .detail(SyncUpDetail.State(syncUp: sharedSyncUp))
     }
 
-    await store.send(.path(.element(id: 0, action: .detail(.editButtonTapped)))) {
+    try await store.send(.path(.element(id: 0, action: .detail(.editButtonTapped)))) {
       try $0.path[id: 0]?.modify(\.detail) {
         $0.destination = .edit(SyncUpForm.State(syncUp: syncUp))
       }
@@ -31,7 +31,7 @@ struct AppFeatureTests {
 
     var newSyncUp = syncUp
     newSyncUp.title = "Blob"
-    await store.send(
+    try await store.send(
       .path(
         .element(
           id: 0,
@@ -42,7 +42,7 @@ struct AppFeatureTests {
       }
     }
 
-    await store.send(.path(.element(id: 0, action: .detail(.doneEditingButtonTapped)))) {
+    try await store.send(.path(.element(id: 0, action: .detail(.doneEditingButtonTapped)))) {
       try $0.path[id: 0]?.modify(\.detail) {
         $0.destination = nil
         $0.$syncUp.withLock { $0.title = "Blob" }
@@ -66,11 +66,11 @@ struct AppFeatureTests {
       $0.path[id: 0] = .detail(SyncUpDetail.State(syncUp: sharedSyncUp))
     }
 
-    await store.send(.path(.element(id: 0, action: .detail(.deleteButtonTapped)))) {
+    try await store.send(.path(.element(id: 0, action: .detail(.deleteButtonTapped)))) {
       try $0.path[id: 0]?.modify(\.detail) { $0.destination = .alert(.deleteSyncUp) }
     }
 
-    await store.send(
+    try await store.send(
       .path(.element(id: 0, action: .detail(.destination(.presented(.alert(.confirmDeletion))))))
     ) {
       try $0.path[id: 0]?.modify(\.detail) { $0.destination = nil }
@@ -83,7 +83,7 @@ struct AppFeatureTests {
   }
 
   @Test
-  func recording() async {
+  func recording() async throws {
     let speechResult = SpeechRecognitionResult(
       bestTranscription: Transcription(formattedString: "I completed the project"),
       isFinal: true
@@ -128,7 +128,7 @@ struct AppFeatureTests {
       }
     }
     await store.finish()
-    store.assert {
+    try store.assert {
       try $0.path[id: 0]?.modify(\.detail) {
         $0.$syncUp.withLock {
           $0.meetings = [

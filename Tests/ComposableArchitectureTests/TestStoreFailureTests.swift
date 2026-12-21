@@ -303,20 +303,101 @@ final class TestStoreFailureTests: BaseTCATestCase {
     await store.receive(.first)
   }
 
-  @MainActor
-  func testModifyClosureThrowsErrorFailure() async {
-    let store = TestStore(initialState: 0) {
-      Reduce<Int, Void> { _, _ in .none }
+  #if RethrowingTestStore
+    @MainActor
+    func testSendRethrowsError() async {
+      struct SomeError: Error {}
+      let store = TestStore(initialState: 0) {
+        Reduce<Int, Void> { state, _ in
+          state += 1
+          return .none
+        }
+      }
+
+      do {
+        try await store.send(()) { _ in throw SomeError() }
+        XCTFail("Expected error to be thrown")
+      } catch {}
     }
 
-    XCTExpectFailure {
-      $0.compactDescription.hasSuffix("Threw error: SomeError()")
-    }
-    await store.send(()) { _ in
+    @MainActor
+    func testReceiveRethrowsError() async {
       struct SomeError: Error {}
-      throw SomeError()
+      let store = TestStore(initialState: 0) {
+        Reduce<Int, Bool> { state, action in
+          state += 1
+          return action ? .send(false) : .none
+        }
+      }
+
+      await store.send(true) { $0 = 1 }
+      do {
+        try await store.receive(false) { _ in throw SomeError() }
+        XCTFail("Expected error to be thrown")
+      } catch {}
     }
-  }
+
+    @MainActor
+    func testNonExhaustiveSendRethrowsError() async {
+      struct SomeError: Error {}
+      let store = TestStore(initialState: 0) {
+        Reduce<Int, Void> { state, _ in
+          state += 1
+          return .none
+        }
+      }
+      store.exhaustivity = .off
+
+      do {
+        try await store.send(()) { _ in throw SomeError() }
+        XCTFail("Expected error to be thrown")
+      } catch {}
+    }
+
+    @MainActor
+    func testSkippedAssertionErrorIsNotRethrown() async throws {
+      struct SomeError: Error {}
+      let store = TestStore(initialState: 0) {
+        Reduce<Int, Void> { state, _ in
+          state += 1
+          return .none
+        }
+      }
+      store.exhaustivity = .off(showSkippedAssertions: true)
+
+      try await store.send(()) {
+        guard $0 == 1 else { throw SomeError() }
+      }
+    }
+
+    @MainActor
+    func testAssertRethrowsError() {
+      struct SomeError: Error {}
+      let store = TestStore(initialState: 0) {
+        Reduce<Int, Void> { _, _ in .none }
+      }
+
+      do {
+        try store.assert { _ in throw SomeError() }
+        XCTFail("Expected error to be thrown")
+      } catch {}
+    }
+  #else
+    @MainActor
+    func testModifyClosureThrowsErrorFailure() async {
+      let store = TestStore(initialState: 0) {
+        Reduce<Int, Void> { _, _ in .none }
+      }
+
+      XCTExpectFailure {
+        $0.compactDescription.hasSuffix("Caught error: SomeError()")
+      }
+      await store.send(()) { _ in
+        struct SomeError: Error {}
+        throw SomeError()
+      }
+    }
+  #endif
 
   @MainActor
   func testExpectedStateEqualityMustModify() async {
