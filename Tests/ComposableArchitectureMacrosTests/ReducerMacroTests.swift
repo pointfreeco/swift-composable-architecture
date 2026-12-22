@@ -847,6 +847,124 @@
       }
     }
 
+    #if ComposableArchitecture2Deprecations
+      func testEnum_EphemeralCase_Deprecations() {
+        assertMacro {
+          """
+          @Reducer
+          public enum Destination {
+            #if DEBUG
+              case alert(AlertState<Never>)
+            #endif
+          }
+          """
+        } expansion: {
+          #"""
+          public enum Destination {
+            #if DEBUG
+              case alert(AlertState<Never>)
+            #endif
+
+            @CasePathable
+            @dynamicMemberLookup
+            @ObservableState
+
+            public enum State: ComposableArchitecture.CaseReducerState {
+
+              public typealias StateReducer = Destination
+              #if DEBUG
+              case alert(AlertState<Never>)
+              #endif
+
+            }
+
+            @CasePathable
+
+            public enum Action {
+              #if DEBUG
+              case alert(Never)
+              #endif
+
+            }
+
+            @ComposableArchitecture.ReducerBuilder<Self.State, Self.Action>
+
+            public static var body: ComposableArchitecture.EmptyReducer<Self.State, Self.Action> {
+              ComposableArchitecture.EmptyReducer<Self.State, Self.Action>()
+            }
+
+            @dynamicMemberLookup
+
+            public enum CaseScope: ComposableArchitecture._CaseScopeProtocol, CasePaths.CasePathable {
+              #if DEBUG
+              case alert(AlertState<Never>)
+              #endif
+
+
+              public struct AllCasePaths {
+                #if DEBUG
+                @available(*, deprecated, message: "Mark this case '@ReducerCaseIgnored' and declare its action in an explicit 'Action' enum to scope to a store. See the migration guide for more details: https://swiftpackageindex.com/pointfreeco/swift-composable-architecture/main/documentation/composablearchitecture/migratingto1.25#Enum-scopes")
+                public var alert: CasePaths.AnyCasePath<CaseScope, AlertState<Never>> {
+                  CasePaths.AnyCasePath(
+                    embed: CaseScope.alert,
+                    extract: {
+                      guard case let .alert(v0) = $0 else {
+                        return nil
+                      };
+                      return v0
+                    }
+                  )
+                }
+                #endif
+
+              }
+
+              public static var allCasePaths: AllCasePaths {
+                AllCasePaths()
+              }
+              @available(*, deprecated, message: "Mark alert and dialog cases '@ReducerCaseIgnored' and declare their actions in an explicit 'Action' enum")
+
+              public var `case`: CasePaths.PartialCaseKeyPath<CaseScope> {
+                #if DEBUG
+                if case .alert = self {
+                  return \.alert
+                }
+                #endif
+
+                return \.never
+              }
+              @available(*, deprecated, message: "Mark alert and dialog cases '@ReducerCaseIgnored' and declare their actions in an explicit 'Action' enum")
+
+              public static var _allCaseKeyPaths: [CasePaths.PartialCaseKeyPath<CaseScope>] {
+                var allCaseKeyPaths: [CasePaths.PartialCaseKeyPath<CaseScope>] = []
+                #if DEBUG
+                allCaseKeyPaths.append(\.alert)
+                #endif
+
+                return allCaseKeyPaths
+              }
+            }
+
+            @preconcurrency @MainActor
+
+            public static func scope(_ store: ComposableArchitecture.Store<Self.State, Self.Action>) -> CaseScope {
+              switch store.state {
+              #if DEBUG
+              case let .alert(v0):
+                return .alert(v0)
+              #endif
+
+              }
+            }
+          }
+
+          extension Destination: ComposableArchitecture.CaseReducer, ComposableArchitecture.Reducer {
+          }
+          """#
+        }
+      }
+    #endif
+
     func testEnum_TwoCases() {
       assertMacro {
         """
