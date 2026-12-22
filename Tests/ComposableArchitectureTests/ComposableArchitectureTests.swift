@@ -4,67 +4,72 @@ import ComposableArchitecture
 import XCTest
 
 final class ComposableArchitectureTests: BaseTCATestCase {
-  func testScheduling() async {
-    struct Counter: Reducer {
-      typealias State = Int
-      enum Action: Equatable {
-        case incrAndSquareLater
-        case incrNow
-        case squareNow
-      }
-      @Dependency(\.mainQueue) var mainQueue
-      var body: some Reducer<State, Action> {
-        Reduce { state, action in
-          switch action {
-          case .incrAndSquareLater:
-            return .run { send in
-              await withThrowingTaskGroup(of: Void.self) { group in
-                group.addTask {
-                  try await self.mainQueue.sleep(for: .seconds(2))
-                  await send(.incrNow)
-                }
-                group.addTask {
-                  try await self.mainQueue.sleep(for: .seconds(1))
-                  await send(.squareNow)
-                }
-                group.addTask {
-                  try await self.mainQueue.sleep(for: .seconds(2))
-                  await send(.squareNow)
+  // NB: 'addImmediateTask' requires Swift 6.2.
+  #if compiler(>=6.2)
+    @available(iOS 26, macOS 26, tvOS 26, watchOS 26, *)
+    func testScheduling() async {
+      @available(iOS 26, macOS 26, tvOS 26, watchOS 26, *)
+      struct Counter: Reducer {
+        typealias State = Int
+        enum Action: Equatable {
+          case incrAndSquareLater
+          case incrNow
+          case squareNow
+        }
+        @Dependency(\.mainQueue) var mainQueue
+        var body: some Reducer<State, Action> {
+          Reduce { state, action in
+            switch action {
+            case .incrAndSquareLater:
+              return .run { send in
+                await withThrowingTaskGroup(of: Void.self) { group in
+                  group.addImmediateTask {
+                    try await self.mainQueue.sleep(for: .seconds(2))
+                    await send(.incrNow)
+                  }
+                  group.addImmediateTask {
+                    try await self.mainQueue.sleep(for: .seconds(1))
+                    await send(.squareNow)
+                  }
+                  group.addImmediateTask {
+                    try await self.mainQueue.sleep(for: .seconds(2))
+                    await send(.squareNow)
+                  }
                 }
               }
+            case .incrNow:
+              state += 1
+              return .none
+            case .squareNow:
+              state *= state
+              return .none
             }
-          case .incrNow:
-            state += 1
-            return .none
-          case .squareNow:
-            state *= state
-            return .none
           }
         }
       }
+
+      let mainQueue = DispatchQueue.test
+
+      let store = await TestStore(initialState: 2) {
+        Counter()
+      } withDependencies: {
+        $0.mainQueue = mainQueue.eraseToAnyScheduler()
+      }
+
+      await store.send(.incrAndSquareLater)
+      await mainQueue.advance(by: 1)
+      await store.receive(.squareNow) { $0 = 4 }
+      await mainQueue.advance(by: 1)
+      await store.receive(.incrNow) { $0 = 5 }
+      await store.receive(.squareNow) { $0 = 25 }
+
+      await store.send(.incrAndSquareLater)
+      await mainQueue.advance(by: 2)
+      await store.receive(.squareNow) { $0 = 625 }
+      await store.receive(.incrNow) { $0 = 626 }
+      await store.receive(.squareNow) { $0 = 391876 }
     }
-
-    let mainQueue = DispatchQueue.test
-
-    let store = await TestStore(initialState: 2) {
-      Counter()
-    } withDependencies: {
-      $0.mainQueue = mainQueue.eraseToAnyScheduler()
-    }
-
-    await store.send(.incrAndSquareLater)
-    await mainQueue.advance(by: 1)
-    await store.receive(.squareNow) { $0 = 4 }
-    await mainQueue.advance(by: 1)
-    await store.receive(.incrNow) { $0 = 5 }
-    await store.receive(.squareNow) { $0 = 25 }
-
-    await store.send(.incrAndSquareLater)
-    await mainQueue.advance(by: 2)
-    await store.receive(.squareNow) { $0 = 625 }
-    await store.receive(.incrNow) { $0 = 626 }
-    await store.receive(.squareNow) { $0 = 391876 }
-  }
+  #endif
 
   func testSimultaneousWorkOrdering() {
     var cancellables: Set<AnyCancellable> = []

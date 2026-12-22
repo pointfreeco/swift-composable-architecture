@@ -243,6 +243,7 @@ struct VoiceMemosTests {
         $0.alert = AlertState { TextState("Voice memo recording failed.") }
         $0.recordingMemo = nil
       }
+      await store.finish()
     }
   }
 
@@ -265,7 +266,7 @@ struct VoiceMemosTests {
     ) {
       VoiceMemos()
     } withDependencies: {
-      $0.audioPlayer.play = { @Sendable _ in
+      $0.audioPlayer.play = { @MainActor _ in
         try await clock.sleep(for: .milliseconds(1_250))
         return true
       }
@@ -288,6 +289,7 @@ struct VoiceMemosTests {
     await store.receive(\.voiceMemos[id: url].audioPlayerClient.success) {
       $0.voiceMemos[id: url]?.mode = .notPlaying
     }
+    await store.finish()
   }
 
   @Test

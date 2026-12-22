@@ -115,7 +115,11 @@ where Value: CustomDebugStringConvertible {
 )
 @dynamicMemberLookup
 @propertyWrapper
-@preconcurrency @MainActor
+#if ReliableConcurrency && compiler(>=6.2)
+  @MainActor
+#else
+  @preconcurrency @MainActor
+#endif
 public struct BindingViewStore<State> {
   let store: Store<State, BindingAction<State>>
   #if DEBUG
@@ -523,7 +527,11 @@ extension Scope {
     "Use '@ObservableState', instead. See the following migration guide for more information: https://swiftpackageindex.com/pointfreeco/swift-composable-architecture/main/documentation/composablearchitecture/migratingto1.7#Using-ObservableState"
 )
 @dynamicMemberLookup
-@preconcurrency @MainActor
+#if ReliableConcurrency && compiler(>=6.2)
+  @MainActor
+#else
+  @preconcurrency @MainActor
+#endif
 public final class ViewStore<ViewState, ViewAction>: ObservableObject {
   public nonisolated let objectWillChange = ObservableObjectPublisher()
   private let _state: CurrentValueRelay<ViewState>
@@ -851,7 +859,11 @@ public struct ForEachStore<
   public let data: Data
   let content: Content
 
-  @preconcurrency @MainActor
+  #if ReliableConcurrency && compiler(>=6.2)
+    @MainActor
+  #else
+    @preconcurrency @MainActor
+  #endif
   public init<EachContent>(
     _ store: Store<IdentifiedArray<ID, EachState>, IdentifiedAction<ID, EachAction>>,
     @ViewBuilder content: @escaping (_ store: Store<EachState, EachAction>) -> EachContent
@@ -901,7 +913,11 @@ public struct ForEachStore<
     message:
       "Use an 'IdentifiedAction', instead. See the following migration guide for more information: https://swiftpackageindex.com/pointfreeco/swift-composable-architecture/main/documentation/composablearchitecture/migratingto1.4#Identified-actions"
   )
-  @preconcurrency @MainActor
+  #if ReliableConcurrency && compiler(>=6.2)
+    @MainActor
+  #else
+    @preconcurrency @MainActor
+  #endif
   public init<EachContent>(
     _ store: Store<IdentifiedArray<ID, EachState>, (id: ID, action: EachAction)>,
     @ViewBuilder content: @escaping (_ store: Store<EachState, EachAction>) -> EachContent
@@ -973,7 +989,11 @@ public struct IfLetStore<State, Action, Content: View>: View {
   private let content: (ViewStore<State?, Action>) -> Content
   private let store: Store<State?, Action>
 
-  @preconcurrency @MainActor
+  #if ReliableConcurrency && compiler(>=6.2)
+    @MainActor
+  #else
+    @preconcurrency @MainActor
+  #endif
   public init<IfContent, ElseContent>(
     _ store: Store<State?, Action>,
     @ViewBuilder then ifContent: @escaping (_ store: Store<State, Action>) -> IfContent,
@@ -1008,7 +1028,11 @@ public struct IfLetStore<State, Action, Content: View>: View {
     }
   }
 
-  @preconcurrency @MainActor
+  #if ReliableConcurrency && compiler(>=6.2)
+    @MainActor
+  #else
+    @preconcurrency @MainActor
+  #endif
   public init<IfContent>(
     _ store: Store<State?, Action>,
     @ViewBuilder then ifContent: @escaping (_ store: Store<State, Action>) -> IfContent
@@ -1338,7 +1362,7 @@ public struct _CaseLetMismatchView<State, Action>: View {
         Warning: A "CaseLet" at "\(self.fileID):\(self.line)" was encountered when state was set \
         to another case:
 
-            \(debugCaseOutput(self.store.wrappedValue._withState { $0 }))
+            \(debugCaseOutput(self.store.wrappedValue._withState(\.self)))
 
         This usually happens when there is a mismatch between the case being switched on and the \
         "CaseLet" view being rendered.
@@ -1659,7 +1683,11 @@ extension WithViewStore where ViewState: Equatable, Content: View {
 )
 extension View {
   @_spi(Presentation)
-  @preconcurrency @MainActor
+  #if ReliableConcurrency && compiler(>=6.2)
+    @MainActor
+  #else
+    @preconcurrency @MainActor
+  #endif
   public func presentation<State, Action, Content: View>(
     store: Store<PresentationState<State>, PresentationAction<Action>>,
     @ViewBuilder body:
@@ -1676,7 +1704,11 @@ extension View {
 
   @_disfavoredOverload
   @_spi(Presentation)
-  @preconcurrency @MainActor
+  #if ReliableConcurrency && compiler(>=6.2)
+    @MainActor
+  #else
+    @preconcurrency @MainActor
+  #endif
   public func presentation<State, Action, Content: View>(
     store: Store<PresentationState<State>, PresentationAction<Action>>,
     @ViewBuilder body:
@@ -1696,7 +1728,11 @@ extension View {
 
   @_disfavoredOverload
   @_spi(Presentation)
-  @preconcurrency @MainActor
+  #if ReliableConcurrency && compiler(>=6.2)
+    @MainActor
+  #else
+    @preconcurrency @MainActor
+  #endif
   public func presentation<State, Action, Content: View>(
     store: Store<PresentationState<State>, PresentationAction<Action>>,
     id toID: @escaping (PresentationState<State>) -> AnyHashable?,
@@ -1713,7 +1749,11 @@ extension View {
   }
 
   @_spi(Presentation)
-  @preconcurrency @MainActor
+  #if ReliableConcurrency && compiler(>=6.2)
+    @MainActor
+  #else
+    @preconcurrency @MainActor
+  #endif
   public func presentation<
     State,
     Action,
@@ -1742,7 +1782,11 @@ extension View {
 
   @_disfavoredOverload
   @_spi(Presentation)
-  @preconcurrency @MainActor
+  #if ReliableConcurrency && compiler(>=6.2)
+    @MainActor
+  #else
+    @preconcurrency @MainActor
+  #endif
   public func presentation<
     State,
     Action,
@@ -1771,7 +1815,11 @@ extension View {
 
   @_spi(Presentation)
   @ViewBuilder
-  @preconcurrency @MainActor
+  #if ReliableConcurrency && compiler(>=6.2)
+    @MainActor
+  #else
+    @preconcurrency @MainActor
+  #endif
   public func presentation<
     State,
     Action,
@@ -2029,7 +2077,11 @@ public struct AnyIdentifiable: Identifiable {
   message:
     "Use 'if let' with a store of observable state, instead. For more information, see the following article: https://swiftpackageindex.com/pointfreeco/swift-composable-architecture/main/documentation/composablearchitecture/migratingto1.7#Replacing-IfLetStore-with-if-let]"
 )
-@preconcurrency @MainActor
+#if ReliableConcurrency && compiler(>=6.2)
+  @MainActor
+#else
+  @preconcurrency @MainActor
+#endif
 @_spi(Presentation)
 public struct DestinationContent<State, Action> {
   let store: Store<State?, Action>
@@ -2048,14 +2100,22 @@ public struct DestinationContent<State, Action> {
     "Pass a binding of a store to the modifier instead. For more information, see the following article: https://swiftpackageindex.com/pointfreeco/swift-composable-architecture/main/documentation/composablearchitecture/migratingto1.7#Updating-alert-and-confirmationDialog]"
 )
 extension View {
-  @preconcurrency @MainActor
+  #if ReliableConcurrency && compiler(>=6.2)
+    @MainActor
+  #else
+    @preconcurrency @MainActor
+  #endif
   public func alert<ButtonAction>(
     store: Store<PresentationState<AlertState<ButtonAction>>, PresentationAction<ButtonAction>>
   ) -> some View {
     self._alert(store: store, state: { $0 }, action: { $0 })
   }
 
-  @preconcurrency @MainActor
+  #if ReliableConcurrency && compiler(>=6.2)
+    @MainActor
+  #else
+    @preconcurrency @MainActor
+  #endif
   func _alert<State, Action, ButtonAction>(
     store: Store<PresentationState<State>, PresentationAction<Action>>,
     state toDestinationState: @escaping (_ state: State) -> AlertState<ButtonAction>?,
@@ -2098,7 +2158,11 @@ extension View {
     }
   }
 
-  @preconcurrency @MainActor
+  #if ReliableConcurrency && compiler(>=6.2)
+    @MainActor
+  #else
+    @preconcurrency @MainActor
+  #endif
   public func confirmationDialog<ButtonAction>(
     store: Store<
       PresentationState<ConfirmationDialogState<ButtonAction>>,
@@ -2108,7 +2172,11 @@ extension View {
     self._confirmationDialog(store: store, state: { $0 }, action: { $0 })
   }
 
-  @preconcurrency @MainActor
+  #if ReliableConcurrency && compiler(>=6.2)
+    @MainActor
+  #else
+    @preconcurrency @MainActor
+  #endif
   func _confirmationDialog<State, Action, ButtonAction>(
     store: Store<PresentationState<State>, PresentationAction<Action>>,
     state toDestinationState: @escaping (_ state: State) -> ConfirmationDialogState<ButtonAction>?,
@@ -2153,7 +2221,11 @@ extension View {
     }
   }
 
-  @preconcurrency @MainActor
+  #if ReliableConcurrency && compiler(>=6.2)
+    @MainActor
+  #else
+    @preconcurrency @MainActor
+  #endif
   public func navigationDestination<State, Action, Destination: View>(
     store: Store<PresentationState<State>, PresentationAction<Action>>,
     @ViewBuilder destination: @escaping (_ store: Store<State, Action>) -> Destination
@@ -2168,7 +2240,11 @@ extension View {
     }
   }
 
-  @preconcurrency @MainActor
+  #if ReliableConcurrency && compiler(>=6.2)
+    @MainActor
+  #else
+    @preconcurrency @MainActor
+  #endif
   public func sheet<State, Action, Content: View>(
     store: Store<PresentationState<State>, PresentationAction<Action>>,
     onDismiss: (() -> Void)? = nil,
@@ -2191,7 +2267,11 @@ extension View {
     message:
       "Pass a binding of a store to the modifier instead. For more information, see the following article: https://swiftpackageindex.com/pointfreeco/swift-composable-architecture/main/documentation/composablearchitecture/migratingto1.7#Updating-alert-and-confirmationDialog]"
   )
-  @preconcurrency @MainActor
+  #if ReliableConcurrency && compiler(>=6.2)
+    @MainActor
+  #else
+    @preconcurrency @MainActor
+  #endif
   public func popover<State, Action, Content: View>(
     store: Store<PresentationState<State>, PresentationAction<Action>>,
     attachmentAnchor: PopoverAttachmentAnchor = .rect(.bounds),
@@ -2222,7 +2302,11 @@ struct NavigationDestinationID: Hashable {
 @available(watchOS, introduced: 6)
 extension View {
   @available(*, deprecated, message: "use 'View.alert' instead.")
-  @preconcurrency @MainActor
+  #if ReliableConcurrency && compiler(>=6.2)
+    @MainActor
+  #else
+    @preconcurrency @MainActor
+  #endif
   public func legacyAlert<ButtonAction>(
     store: Store<PresentationState<AlertState<ButtonAction>>, PresentationAction<ButtonAction>>
   ) -> some View {
@@ -2230,7 +2314,11 @@ extension View {
   }
 
   @available(*, deprecated, message: "use 'View.alert' instead.")
-  @preconcurrency @MainActor
+  #if ReliableConcurrency && compiler(>=6.2)
+    @MainActor
+  #else
+    @preconcurrency @MainActor
+  #endif
   public func legacyAlert<State, Action, ButtonAction>(
     store: Store<PresentationState<State>, PresentationAction<Action>>,
     state toDestinationState: @escaping (_ state: State) -> AlertState<ButtonAction>?,
@@ -2261,7 +2349,11 @@ extension View {
 @available(watchOS, introduced: 6)
 extension View {
   @available(*, deprecated, message: "use 'View.confirmationDialog' instead.")
-  @preconcurrency @MainActor
+  #if ReliableConcurrency && compiler(>=6.2)
+    @MainActor
+  #else
+    @preconcurrency @MainActor
+  #endif
   public func actionSheet<ButtonAction>(
     store: Store<
       PresentationState<ConfirmationDialogState<ButtonAction>>, PresentationAction<ButtonAction>
@@ -2271,7 +2363,11 @@ extension View {
   }
 
   @available(*, deprecated, message: "use 'View.confirmationDialog' instead.")
-  @preconcurrency @MainActor
+  #if ReliableConcurrency && compiler(>=6.2)
+    @MainActor
+  #else
+    @preconcurrency @MainActor
+  #endif
   public func actionSheet<State, Action, ButtonAction>(
     store: Store<PresentationState<State>, PresentationAction<Action>>,
     state toDestinationState: @escaping (_ state: State) -> ConfirmationDialogState<ButtonAction>?,
@@ -2796,7 +2892,11 @@ extension ViewStore where ViewAction: BindableAction, ViewAction.State == ViewSt
     "Scope the store into the destination's wrapped 'state' and presented 'action', instead: 'store.scope(state: \\.destination, action: \\.destination.presented)'. For more information, see the following article: https://swiftpackageindex.com/pointfreeco/swift-composable-architecture/main/documentation/composablearchitecture/migratingto1.5#Enum-driven-navigation-APIs"
 )
 extension IfLetStore {
-  @preconcurrency @MainActor
+  #if ReliableConcurrency && compiler(>=6.2)
+    @MainActor
+  #else
+    @preconcurrency @MainActor
+  #endif
   public init<IfContent, ElseContent>(
     _ store: Store<PresentationState<State>, PresentationAction<Action>>,
     @ViewBuilder then ifContent: @escaping (_ store: Store<State, Action>) -> IfContent,
@@ -2814,7 +2914,11 @@ extension IfLetStore {
     message:
       "Scope the store into the destination's wrapped 'state' and presented 'action', instead: 'store.scope(state: \\.destination, action: \\.destination.presented)'. For more information, see the following article: https://swiftpackageindex.com/pointfreeco/swift-composable-architecture/main/documentation/composablearchitecture/migratingto1.5#Enum-driven-navigation-APIs"
   )
-  @preconcurrency @MainActor
+  #if ReliableConcurrency && compiler(>=6.2)
+    @MainActor
+  #else
+    @preconcurrency @MainActor
+  #endif
   public init<IfContent>(
     _ store: Store<PresentationState<State>, PresentationAction<Action>>,
     @ViewBuilder then ifContent: @escaping (_ store: Store<State, Action>) -> IfContent
@@ -2831,7 +2935,11 @@ extension IfLetStore {
     message:
       "Further scope the store into the 'state' and 'action' cases, instead. For more information, see the following article: https://swiftpackageindex.com/pointfreeco/swift-composable-architecture/main/documentation/composablearchitecture/migratingto1.5#Enum-driven-navigation-APIs"
   )
-  @preconcurrency @MainActor
+  #if ReliableConcurrency && compiler(>=6.2)
+    @MainActor
+  #else
+    @preconcurrency @MainActor
+  #endif
   public init<DestinationState, DestinationAction, IfContent, ElseContent>(
     _ store: Store<PresentationState<DestinationState>, PresentationAction<DestinationAction>>,
     state toState: @escaping (_ destinationState: DestinationState) -> State?,
@@ -2867,7 +2975,11 @@ extension IfLetStore {
     message:
       "Further scope the store into the 'state' and 'action' cases, instead. For more information, see the following article: https://swiftpackageindex.com/pointfreeco/swift-composable-architecture/main/documentation/composablearchitecture/migratingto1.5#Enum-driven-navigation-APIs"
   )
-  @preconcurrency @MainActor
+  #if ReliableConcurrency && compiler(>=6.2)
+    @MainActor
+  #else
+    @preconcurrency @MainActor
+  #endif
   public init<DestinationState, DestinationAction, IfContent>(
     _ store: Store<PresentationState<DestinationState>, PresentationAction<DestinationAction>>,
     state toState: @escaping (_ destinationState: DestinationState) -> State?,
@@ -2906,7 +3018,11 @@ extension View {
     message:
       "Further scope the store into the 'state' and 'action' cases, instead. For more information, see the following article: https://swiftpackageindex.com/pointfreeco/swift-composable-architecture/main/documentation/composablearchitecture/migratingto1.5#Enum-driven-navigation-APIs"
   )
-  @preconcurrency @MainActor
+  #if ReliableConcurrency && compiler(>=6.2)
+    @MainActor
+  #else
+    @preconcurrency @MainActor
+  #endif
   public func alert<State, Action, ButtonAction>(
     store: Store<PresentationState<State>, PresentationAction<Action>>,
     state toDestinationState: @escaping (_ state: State) -> AlertState<ButtonAction>?,
@@ -2921,7 +3037,11 @@ extension View {
     message:
       "Further scope the store into the 'state' and 'action' cases, instead. For more information, see the following article: https://swiftpackageindex.com/pointfreeco/swift-composable-architecture/main/documentation/composablearchitecture/migratingto1.5#Enum-driven-navigation-APIs"
   )
-  @preconcurrency @MainActor
+  #if ReliableConcurrency && compiler(>=6.2)
+    @MainActor
+  #else
+    @preconcurrency @MainActor
+  #endif
   public func confirmationDialog<State, Action, ButtonAction>(
     store: Store<PresentationState<State>, PresentationAction<Action>>,
     state toDestinationState: @escaping (_ state: State) -> ConfirmationDialogState<ButtonAction>?,
@@ -2982,7 +3102,11 @@ extension View {
     message:
       "Further scope the store into the 'state' and 'action' cases, instead. For more information, see the following article: https://swiftpackageindex.com/pointfreeco/swift-composable-architecture/main/documentation/composablearchitecture/migratingto1.5#Enum-driven-navigation-APIs"
   )
-  @preconcurrency @MainActor
+  #if ReliableConcurrency && compiler(>=6.2)
+    @MainActor
+  #else
+    @preconcurrency @MainActor
+  #endif
   public func navigationDestination<
     State,
     Action,
@@ -3017,7 +3141,11 @@ extension View {
     message:
       "Further scope the store into the 'state' and 'action' cases, instead. For more information, see the following article: https://swiftpackageindex.com/pointfreeco/swift-composable-architecture/main/documentation/composablearchitecture/migratingto1.5#Enum-driven-navigation-APIs"
   )
-  @preconcurrency @MainActor
+  #if ReliableConcurrency && compiler(>=6.2)
+    @MainActor
+  #else
+    @preconcurrency @MainActor
+  #endif
   public func popover<State, Action, DestinationState, DestinationAction, Content: View>(
     store: Store<PresentationState<State>, PresentationAction<Action>>,
     state toDestinationState: @escaping (_ state: State) -> DestinationState?,
@@ -3043,7 +3171,11 @@ extension View {
     message:
       "Further scope the store into the 'state' and 'action' cases, instead. For more information, see the following article: https://swiftpackageindex.com/pointfreeco/swift-composable-architecture/main/documentation/composablearchitecture/migratingto1.5#Enum-driven-navigation-APIs"
   )
-  @preconcurrency @MainActor
+  #if ReliableConcurrency && compiler(>=6.2)
+    @MainActor
+  #else
+    @preconcurrency @MainActor
+  #endif
   public func sheet<State, Action, DestinationState, DestinationAction, Content: View>(
     store: Store<PresentationState<State>, PresentationAction<Action>>,
     state toDestinationState: @escaping (_ state: State) -> DestinationState?,
@@ -3388,6 +3520,9 @@ extension StackState {
   }
 }
 
+#if ReliableConcurrency && compiler(>=6.2)
+  @available(iOS 17, macOS 14, tvOS 17, watchOS 10, *)
+#endif
 extension TestStore {
   #if !RethrowingTestStore
     @_disfavoredOverload
@@ -3449,6 +3584,9 @@ extension TestStore {
   message:
     "Derive bindings directly from stores using '@ObservableState'. See the following migration guide for more information: https://swiftpackageindex.com/pointfreeco/swift-composable-architecture/main/documentation/composablearchitecture/migratingto1.7#BindingState"
 )
+#if ReliableConcurrency && compiler(>=6.2)
+  @available(iOS 17, macOS 14, tvOS 17, watchOS 10, *)
+#endif
 extension TestStore where Action: BindableAction, State == Action.State {
   public var bindings: BindingViewStore<State> {
     self._bindings(action: AnyCasePath())
@@ -3457,6 +3595,7 @@ extension TestStore where Action: BindableAction, State == Action.State {
 
 @available(
   *,
+  deprecated,
   message:
     "Use 'Result', instead. See the following migration guide for more information: https://swiftpackageindex.com/pointfreeco/swift-composable-architecture/main/documentation/composablearchitecture/migratingto1.4#Moving-off-of-TaskResult"
 )
@@ -3518,6 +3657,7 @@ public enum TaskResult<Success: Sendable>: Sendable {
   }
 }
 
+@available(*, deprecated)
 extension TaskResult: CasePathable, CasePathIterable {
   public static var allCasePaths: AllCasePaths {
     AllCasePaths()
@@ -3560,6 +3700,7 @@ extension TaskResult: CasePathable, CasePathIterable {
 extension Result where Success: Sendable, Failure == any Error {
   @available(
     *,
+    deprecated,
     message:
       "Use 'Result', instead. See the following migration guide for more information: https://swiftpackageindex.com/pointfreeco/swift-composable-architecture/main/documentation/composablearchitecture/migratingto1.4#Moving-off-of-TaskResult"
   )
@@ -3578,6 +3719,7 @@ enum TaskResultDebugging {
   @TaskLocal static var emitRuntimeWarnings = true
 }
 
+@available(*, deprecated)
 extension TaskResult: Equatable where Success: Equatable {
   public static func == (lhs: Self, rhs: Self) -> Bool {
     switch (lhs, rhs) {
@@ -3612,6 +3754,7 @@ extension TaskResult: Equatable where Success: Equatable {
   }
 }
 
+@available(*, deprecated)
 extension TaskResult: Hashable where Success: Hashable {
   public func hash(into hasher: inout Hasher) {
     switch self {
@@ -3644,6 +3787,7 @@ extension TaskResult: Hashable where Success: Hashable {
   }
 }
 
+@available(*, deprecated)
 extension TaskResult {
   // NB: For those that try to interface with `TaskResult` using `Result`'s old API.
   @available(*, unavailable, renamed: "value")
@@ -3652,6 +3796,9 @@ extension TaskResult {
   }
 }
 
+#if ReliableConcurrency && compiler(>=6.2)
+  @available(iOS 17, macOS 14, tvOS 17, watchOS 10, *)
+#endif
 extension TestStore {
   @available(
     *,

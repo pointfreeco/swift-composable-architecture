@@ -34,8 +34,9 @@ final class ForEachReducerTests: BaseTCATestCase {
     await store.send(.buttonTapped)
   }
 
+  @MainActor
   func testMissingElement() async {
-    let store = await TestStore(initialState: Elements.State()) {
+    let store = TestStore(initialState: Elements.State()) {
       EmptyReducer<Elements.State, Elements.Action>()
         .forEach(\.rows, action: \.rows) {}
     }

@@ -74,11 +74,11 @@ struct RecordMeeting {
 
           await withDiscardingTaskGroup { group in
             if authorization == .authorized {
-              group.addTask {
+              group.addImmediateTask { @MainActor in
                 await startSpeechRecognition(send: send)
               }
             }
-            group.addTask {
+            group.addImmediateTask { @MainActor in
               await startTimer(send: send)
             }
           }

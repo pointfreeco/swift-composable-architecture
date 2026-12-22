@@ -98,6 +98,7 @@ struct AppFeatureTests {
       duration: .seconds(6)
     )
 
+    let clock = TestClock()
     let sharedSyncUp = Shared(value: syncUp)
     let store = TestStore(
       initialState: AppFeature.State(
@@ -110,7 +111,7 @@ struct AppFeatureTests {
       AppFeature()
     } withDependencies: {
       $0.date.now = Date(timeIntervalSince1970: 1_234_567_890)
-      $0.continuousClock = ImmediateClock()
+      $0.continuousClock = clock
       $0.speechClient.authorizationStatus = { .authorized }
       $0.speechClient.startTask = { @Sendable _ in
         AsyncThrowingStream { continuation in
@@ -123,6 +124,8 @@ struct AppFeatureTests {
 
     await store.withExhaustivity(.off) {
       await store.send(.path(.element(id: 1, action: .record(.onTask))))
+      await store.receive(\.path[id: 1].record.speechResult)
+      await clock.advance(by: .seconds(6))
       await store.receive(\.path.popFrom) {
         #expect($0.path.count == 1)
       }

@@ -117,54 +117,91 @@ extension Effect {
   }
 }
 
-/// Execute an operation with a cancellation identifier.
-///
-/// If the operation is in-flight when `Task.cancel(id:)` is called with the same identifier, the
-/// operation will be cancelled.
-///
-/// ```swift
-/// enum CancelID { case timer }
-///
-/// await withTaskCancellation(id: CancelID.timer) {
-///   // Start cancellable timer...
-/// }
-/// ```
-///
-/// ### Debouncing tasks
-///
-/// When paired with a clock, this function can be used to debounce a unit of async work by
-/// specifying the `cancelInFlight`, which will automatically cancel any in-flight work with the
-/// same identifier:
-///
-/// ```swift
-/// @Dependency(\.continuousClock) var clock
-/// enum CancelID { case response }
-///
-/// // ...
-///
-/// return .run { send in
-///   try await withTaskCancellation(id: CancelID.response, cancelInFlight: true) {
-///     try await self.clock.sleep(for: .seconds(0.3))
-///     await send(
-///       .debouncedResponse(await Result { try await environment.request() })
-///     )
-///   }
-/// }
-/// ```
-///
-/// - Parameters:
-///   - id: A unique identifier for the operation.
-///   - cancelInFlight: Determines if any in-flight operation with the same identifier should be
-///     canceled before starting this new one.
-///   - isolation: The isolation of the operation.
-///   - operation: An async operation.
-/// - Throws: An error thrown by the operation.
-/// - Returns: A value produced by operation.
-public func withTaskCancellation<T: Sendable>(
+#if ReliableConcurrency && compiler(>=6.2)
+  public typealias WithTaskCancellationOperation<T> =
+    nonisolated(nonsending) @Sendable () async throws -> T
+#else
+  public typealias WithTaskCancellationOperation<T> = @Sendable () async throws -> T
+#endif
+
+#if ReliableConcurrency && compiler(>=6.2)
+  @MainActor
+  public func withTaskCancellation<T: Sendable>(
+    id: some Hashable & Sendable,
+    cancelInFlight: Bool = false,
+    operation: @escaping WithTaskCancellationOperation<T>
+  ) async rethrows -> T {
+    try await _withTaskCancellation(
+      id: id,
+      cancelInFlight: cancelInFlight,
+      isolation: MainActor.shared,
+      operation: operation
+    )
+  }
+#else
+  /// Execute an operation with a cancellation identifier.
+  ///
+  /// If the operation is in-flight when `Task.cancel(id:)` is called with the same identifier, the
+  /// operation will be cancelled.
+  ///
+  /// ```swift
+  /// enum CancelID { case timer }
+  ///
+  /// await withTaskCancellation(id: CancelID.timer) {
+  ///   // Start cancellable timer...
+  /// }
+  /// ```
+  ///
+  /// ### Debouncing tasks
+  ///
+  /// When paired with a clock, this function can be used to debounce a unit of async work by
+  /// specifying the `cancelInFlight`, which will automatically cancel any in-flight work with the
+  /// same identifier:
+  ///
+  /// ```swift
+  /// @Dependency(\.continuousClock) var clock
+  /// enum CancelID { case response }
+  ///
+  /// // ...
+  ///
+  /// return .run { send in
+  ///   try await withTaskCancellation(id: CancelID.response, cancelInFlight: true) {
+  ///     try await self.clock.sleep(for: .seconds(0.3))
+  ///     await send(
+  ///       .debouncedResponse(await Result { try await environment.request() })
+  ///     )
+  ///   }
+  /// }
+  /// ```
+  ///
+  /// - Parameters:
+  ///   - id: A unique identifier for the operation.
+  ///   - cancelInFlight: Determines if any in-flight operation with the same identifier should be
+  ///     canceled before starting this new one.
+  ///   - isolation: The isolation of the operation.
+  ///   - operation: An async operation.
+  /// - Throws: An error thrown by the operation.
+  /// - Returns: A value produced by operation.
+  public func withTaskCancellation<T: Sendable>(
+    id: some Hashable & Sendable,
+    cancelInFlight: Bool = false,
+    isolation: isolated (any Actor)? = #isolation,
+    operation: @escaping WithTaskCancellationOperation<T>
+  ) async rethrows -> T {
+    try await _withTaskCancellation(
+      id: id,
+      cancelInFlight: cancelInFlight,
+      isolation: isolation,
+      operation: operation
+    )
+  }
+#endif
+
+private func _withTaskCancellation<T: Sendable>(
   id: some Hashable & Sendable,
   cancelInFlight: Bool = false,
   isolation: isolated (any Actor)? = #isolation,
-  operation: @escaping @Sendable () async throws -> T
+  operation: @escaping WithTaskCancellationOperation<T>
 ) async rethrows -> T {
   @Dependency(\.navigationIDPath) var navigationIDPath
 
@@ -174,9 +211,30 @@ public func withTaskCancellation<T: Sendable>(
       if cancelInFlight {
         $0.cancel(id: id, path: navigationIDPath)
       }
-      let task = Task { try await operation() }
-      let cancellable = AnyCancellable { @Sendable in task.cancel() }
-      $0.insert(cancellable, at: id, path: navigationIDPath)
+      #if ReliableConcurrency && compiler(>=6.2)
+        let startedTask = LockIsolated<Task<T, any Error>?>(nil)
+        let isCancelled = LockIsolated(false)
+        let cancellable = AnyCancellable { @Sendable in
+          if let task = startedTask.withValue(\.self) {
+            task.cancel()
+          } else {
+            isCancelled.withValue { $0 = true }
+            withUnsafeCurrentTask { $0?.cancel() }
+          }
+        }
+        $0.insert(cancellable, at: id, path: navigationIDPath)
+        let task = MainActor.assumeIsolated {
+          Task.immediateOnMainActorIfReliable {
+            try await operation()
+          }
+        }
+        startedTask.setValue(task)
+        if isCancelled.value { task.cancel() }
+      #else
+        let task = Task { try await operation() }
+        let cancellable = AnyCancellable { @Sendable in task.cancel() }
+        $0.insert(cancellable, at: id, path: navigationIDPath)
+      #endif
       return (cancellable, task)
     }
   defer {

@@ -237,6 +237,7 @@ final class StackReducerTests: BaseTCATestCase {
     }
   }
 
+  @MainActor
   func testDismissReceiveWrongAction() async {
     struct Child: Reducer {
       struct State: Equatable {}
@@ -260,7 +261,7 @@ final class StackReducerTests: BaseTCATestCase {
       }
     }
 
-    let store = await TestStore(initialState: Parent.State(children: StackState([Child.State()]))) {
+    let store = TestStore(initialState: Parent.State(children: StackState([Child.State()]))) {
       Parent()
     }
 
@@ -850,6 +851,7 @@ final class StackReducerTests: BaseTCATestCase {
     await store.send(.path(.popFrom(id: 999)))
   }
 
+  @MainActor
   func testChildWithInFlightEffect() async {
     struct Child: Reducer {
       struct State: Equatable {}
@@ -875,7 +877,7 @@ final class StackReducerTests: BaseTCATestCase {
 
     var path = StackState<Child.State>()
     path.append(Child.State())
-    let store = await TestStore(initialState: Parent.State(path: path)) {
+    let store = TestStore(initialState: Parent.State(path: path)) {
       Parent()
     }
     let line = #line
@@ -1069,6 +1071,7 @@ final class StackReducerTests: BaseTCATestCase {
     }
   }
 
+  @MainActor
   func testPushReusedID() async {
     struct Child: Reducer {
       struct State: Equatable {}
@@ -1091,7 +1094,7 @@ final class StackReducerTests: BaseTCATestCase {
     }
     let line = #line - 3
 
-    let store = await TestStore(initialState: Parent.State()) {
+    let store = TestStore(initialState: Parent.State()) {
       Parent()
     }
 
@@ -1115,6 +1118,7 @@ final class StackReducerTests: BaseTCATestCase {
     await store.send(.child(.push(id: 0, state: Child.State())))
   }
 
+  @MainActor
   func testPushIDGreaterThanNextGeneration() async {
     struct Child: Reducer {
       struct State: Equatable {}
@@ -1137,7 +1141,7 @@ final class StackReducerTests: BaseTCATestCase {
     }
     let line = #line - 3
 
-    let store = await TestStore(initialState: Parent.State()) {
+    let store = TestStore(initialState: Parent.State()) {
       Parent()
     }
 
@@ -1160,6 +1164,7 @@ final class StackReducerTests: BaseTCATestCase {
     }
   }
 
+  @MainActor
   func testMismatchedIDFailure() async {
     struct Child: Reducer {
       struct State: Equatable {}
@@ -1180,7 +1185,7 @@ final class StackReducerTests: BaseTCATestCase {
       }
     }
 
-    let store = await TestStore(initialState: Parent.State()) {
+    let store = TestStore(initialState: Parent.State()) {
       Parent()
     }
 

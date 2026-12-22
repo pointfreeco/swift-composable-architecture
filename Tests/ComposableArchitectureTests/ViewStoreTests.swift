@@ -208,39 +208,41 @@ final class ViewStoreTests: BaseTCATestCase {
     XCTAssertEqual(state, false)
   }
 
-  func testSuspend() {
-    let expectation = self.expectation(description: "await")
-    Task {
-      enum Action {
-        case response
-        case tapped
-      }
-      let reducer = Reduce<Bool, Action> { state, action in
-        switch action {
-        case .response:
-          state = false
-          return .none
-        case .tapped:
-          state = true
-          return .run { send in await send(.response) }
+  #if !ReliableConcurrency
+    func testSuspend() {
+      let expectation = self.expectation(description: "await")
+      Task {
+        enum Action {
+          case response
+          case tapped
         }
+        let reducer = Reduce<Bool, Action> { state, action in
+          switch action {
+          case .response:
+            state = false
+            return .none
+          case .tapped:
+            state = true
+            return .run { send in await send(.response) }
+          }
+        }
+
+        let store = await Store(initialState: false) { reducer }
+        let viewStore = await ViewStore(store, observe: { $0 })
+
+        var state = await viewStore.state
+        XCTAssertEqual(state, false)
+        await viewStore.send(.tapped)
+        state = await viewStore.state
+        XCTAssertEqual(state, true)
+        await viewStore.yield(while: { $0 })
+        state = await viewStore.state
+        XCTAssertEqual(state, false)
+        expectation.fulfill()
       }
-
-      let store = await Store(initialState: false) { reducer }
-      let viewStore = await ViewStore(store, observe: { $0 })
-
-      var state = await viewStore.state
-      XCTAssertEqual(state, false)
-      await viewStore.send(.tapped)
-      state = await viewStore.state
-      XCTAssertEqual(state, true)
-      await viewStore.yield(while: { $0 })
-      state = await viewStore.state
-      XCTAssertEqual(state, false)
-      expectation.fulfill()
+      self.wait(for: [expectation], timeout: 1)
     }
-    self.wait(for: [expectation], timeout: 1)
-  }
+  #endif
 
   func testAsyncSend() async throws {
     enum Action {

@@ -2,7 +2,11 @@ import Combine
 import OSLog
 
 @_spi(Logging)
-@preconcurrency @MainActor
+#if ReliableConcurrency && compiler(>=6.2)
+  @MainActor
+#else
+  @preconcurrency @MainActor
+#endif
 public final class Logger {
   public static let shared = Logger()
   public var isEnabled = false

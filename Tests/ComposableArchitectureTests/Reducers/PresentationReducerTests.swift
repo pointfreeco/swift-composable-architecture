@@ -1178,9 +1178,12 @@ final class PresentationReducerTests: BaseTCATestCase {
     await store.send(.child(.presented(.startButtonTapped)))
     await store.send(.child(.presented(.grandchild(.presented(.startButtonTapped)))))
     await store.send(.stopButtonTapped)
+    #if ReliableConcurrency && compiler(>=6.2)
+      await store.finish()
+    #endif
   }
 
-  func testNavigation_cancelID_parentCancelTwoChildren() async {
+  func testNavigation_cancelID_parentCancelTwoChildren() async throws {
     struct Child: Reducer {
       struct State: Equatable {
         var count = 0
@@ -1264,7 +1267,7 @@ final class PresentationReducerTests: BaseTCATestCase {
       $0.child2?.count = 42
     }
     await store.send(.stopButtonTapped)
-    await clock.run()
+    try await clock.run()
     await store.send(.child1(.dismiss)) {
       $0.child1 = nil
     }
@@ -1364,7 +1367,7 @@ final class PresentationReducerTests: BaseTCATestCase {
     await store.send(.child2(.presented(.stopButtonTapped)))
     await clock.advance(by: .seconds(1))
 
-    await clock.run()
+    try await clock.run()
     await store.send(.child1(.dismiss)) {
       $0.child1 = nil
     }
@@ -1467,7 +1470,7 @@ final class PresentationReducerTests: BaseTCATestCase {
     await store.send(.child2(.presented(.stopButtonTapped)))
     await clock.advance(by: .seconds(1))
 
-    await clock.run()
+    try await clock.run()
     await store.send(.child1(.dismiss)) {
       $0.child1 = nil
     }
@@ -1657,6 +1660,7 @@ final class PresentationReducerTests: BaseTCATestCase {
     }
   }
 
+  @MainActor
   func testRuntimeWarn_NilChild_SendDismissAction() async {
     struct Child: Reducer {
       struct State: Equatable {}
@@ -1683,7 +1687,7 @@ final class PresentationReducerTests: BaseTCATestCase {
       }
     }
 
-    let store = await TestStore(initialState: Parent.State()) {
+    let store = TestStore(initialState: Parent.State()) {
       Parent()
     }
 
@@ -1713,6 +1717,7 @@ final class PresentationReducerTests: BaseTCATestCase {
     await store.send(.child(.dismiss))
   }
 
+  @MainActor
   func testRuntimeWarn_NilChild_SendChildAction() async {
     struct Child: Reducer {
       struct State: Equatable {}
@@ -1741,7 +1746,7 @@ final class PresentationReducerTests: BaseTCATestCase {
       }
     }
 
-    let store = await TestStore(initialState: Parent.State()) {
+    let store = TestStore(initialState: Parent.State()) {
       Parent()
     }
 
@@ -2175,6 +2180,7 @@ final class PresentationReducerTests: BaseTCATestCase {
     }
   }
 
+  @MainActor
   func testPresentation_leaveChildPresented_WithLongLivingEffect() async {
     struct Child: Reducer {
       struct State: Equatable {}
@@ -2210,7 +2216,7 @@ final class PresentationReducerTests: BaseTCATestCase {
       }
     }
 
-    let store = await TestStore(initialState: Parent.State()) {
+    let store = TestStore(initialState: Parent.State()) {
       Parent()
     }
 
@@ -2435,6 +2441,7 @@ final class PresentationReducerTests: BaseTCATestCase {
     await store.send(.tapAfter)
   }
 
+  @MainActor
   func testPresentation_leaveAlertPresentedForNonAlertActions() async {
     struct Child: Reducer {
       struct State: Equatable {
@@ -2520,7 +2527,7 @@ final class PresentationReducerTests: BaseTCATestCase {
     }
     let line = #line - 6
 
-    let store = await TestStore(initialState: Parent.State()) {
+    let store = TestStore(initialState: Parent.State()) {
       Parent()
     }
 

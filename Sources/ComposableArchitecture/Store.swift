@@ -113,7 +113,11 @@ import SwiftUI
 /// package when targeting iOS <17) by applying the ``ObservableState()`` macro to your feature's
 /// state.
 @dynamicMemberLookup
-@preconcurrency @MainActor
+#if ReliableConcurrency && compiler(>=6.2)
+  @MainActor
+#else
+  @preconcurrency @MainActor
+#endif
 public final class Store<State, Action>: _Store {
   var children: [ScopeID<State, Action>: AnyObject] = [:]
   private weak var parent: (any _Store)?
@@ -455,7 +459,7 @@ public final class Store<State, Action>: _Store {
   public var publisher: StorePublisher<State> {
     StorePublisher(
       store: self,
-      upstream: self.core.didSet.receive(on: UIScheduler.shared).map { self.withState(\.self) }
+      upstream: self.core.didSet.receive(on: UIScheduler.shared).map { self._withState(\.self) }
     )
   }
 

@@ -133,33 +133,54 @@ extension Publishers {
 }
 
 extension Publishers.Create {
+  fileprivate struct SubscriptionState {
+    var callback: (@Sendable (Effect<Output>.Subscriber) -> any Cancellable)?
+    var cancellable: (any Cancellable)?
+    var isCancelled = false
+  }
+
   fileprivate final class Subscription<Downstream: Subscriber>: Combine.Subscription, Sendable
   where Downstream.Input == Output, Downstream.Failure == Never {
     private let buffer: DemandBuffer<Downstream>
-    private let cancellable = LockIsolated<(any Cancellable)?>(nil)
+    private let state: LockIsolated<SubscriptionState>
 
     init(
       callback: @escaping @Sendable (Effect<Output>.Subscriber) -> any Cancellable,
       downstream: Downstream
     ) {
       self.buffer = DemandBuffer(subscriber: downstream)
-
-      self.cancellable.setValue(
-        callback(
-          .init(
-            send: { [weak self] in _ = self?.buffer.buffer(value: $0) },
-            complete: { [weak self] in self?.buffer.complete(completion: $0) }
-          )
-        )
-      )
+      self.state = LockIsolated(SubscriptionState(callback: callback))
     }
 
     func request(_ demand: Subscribers.Demand) {
       _ = self.buffer.demand(demand)
+      let callback = self.state.withValue { state in
+        defer { state.callback = nil }
+        return state.isCancelled ? nil : state.callback
+      }
+      guard let callback else { return }
+      let cancellable = callback(
+        .init(
+          send: { [weak self] in _ = self?.buffer.buffer(value: $0) },
+          complete: { [weak self] in self?.buffer.complete(completion: $0) }
+        )
+      )
+      let isCancelled = self.state.withValue { state in
+        state.cancellable = cancellable
+        return state.isCancelled
+      }
+      if isCancelled {
+        cancellable.cancel()
+      }
     }
 
     func cancel() {
-      self.cancellable.value?.cancel()
+      let cancellable = self.state.withValue { state in
+        state.isCancelled = true
+        state.callback = nil
+        return state.cancellable
+      }
+      cancellable?.cancel()
     }
   }
 }

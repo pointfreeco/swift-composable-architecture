@@ -7,7 +7,7 @@ import Testing
 @MainActor
 struct AnimationTests {
   @Test
-  func rainbow() async {
+  func rainbow() async throws {
     let clock = TestClock()
 
     let store = TestStore(initialState: Animations.State()) {
@@ -56,7 +56,7 @@ struct AnimationTests {
       $0.circleColor = .black
     }
 
-    await clock.run(timeout: .seconds(7))
+    try await clock.run(timeout: .seconds(7))
   }
 
   @Test

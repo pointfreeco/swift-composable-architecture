@@ -35,6 +35,7 @@ struct ReusableComponentsDownloadComponentTests {
     await store.receive(\.downloadClient.success.response) {
       $0.mode = .downloaded
     }
+    await store.finish()
   }
 
   @Test

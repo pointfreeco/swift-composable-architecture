@@ -216,7 +216,11 @@ extension Store where State: ObservableState {
 
 extension Binding {
   #if ComposableArchitecture2DeprecationOverloads
-    @preconcurrency @MainActor
+    #if ReliableConcurrency && compiler(>=6.2)
+      @MainActor
+    #else
+      @preconcurrency @MainActor
+    #endif
     public func scope<State: ObservableState, Action, Container: _ScopableState, ChildAction>(
       _ state: WritableKeyPath<State, Container>,
       action: CaseKeyPath<Action, PresentationAction<ChildAction>>,
@@ -297,7 +301,11 @@ extension Binding {
     @available(tvOS, deprecated: 9999, message: "Scope using a writable key path, instead")
     @available(watchOS, deprecated: 9999, message: "Scope using a writable key path, instead")
   #endif
-  @preconcurrency @MainActor
+  #if ReliableConcurrency && compiler(>=6.2)
+    @MainActor
+  #else
+    @preconcurrency @MainActor
+  #endif
   public func scope<State: ObservableState, Action, Container: _ScopableState, ChildAction>(
     _ state: KeyPath<State, Container>,
     action: CaseKeyPath<Action, PresentationAction<ChildAction>>,
@@ -327,7 +335,11 @@ extension Binding {
     @available(tvOS, deprecated: 9999, renamed: "scope(_:action:fileID:filePath:line:column:)")
     @available(watchOS, deprecated: 9999, renamed: "scope(_:action:fileID:filePath:line:column:)")
   #endif
-  @preconcurrency @MainActor
+  #if ReliableConcurrency && compiler(>=6.2)
+    @MainActor
+  #else
+    @preconcurrency @MainActor
+  #endif
   public func scope<State: ObservableState, Action, Container: _ScopableState, ChildAction>(
     state: KeyPath<State, Container>,
     action: CaseKeyPath<Action, PresentationAction<ChildAction>>,
@@ -352,7 +364,11 @@ extension Binding {
 
 extension ObservedObject.Wrapper {
   #if ComposableArchitecture2DeprecationOverloads
-    @preconcurrency @MainActor
+    #if ReliableConcurrency && compiler(>=6.2)
+      @MainActor
+    #else
+      @preconcurrency @MainActor
+    #endif
     public func scope<State: ObservableState, Action, Container: _ScopableState, ChildAction>(
       _ state: WritableKeyPath<State, Container>,
       action: CaseKeyPath<Action, PresentationAction<ChildAction>>,
@@ -388,7 +404,11 @@ extension ObservedObject.Wrapper {
     @available(tvOS, deprecated: 9999, message: "Scope using a writable key path, instead")
     @available(watchOS, deprecated: 9999, message: "Scope using a writable key path, instead")
   #endif
-  @preconcurrency @MainActor
+  #if ReliableConcurrency && compiler(>=6.2)
+    @MainActor
+  #else
+    @preconcurrency @MainActor
+  #endif
   public func scope<State: ObservableState, Action, Container: _ScopableState, ChildAction>(
     _ state: KeyPath<State, Container>,
     action: CaseKeyPath<Action, PresentationAction<ChildAction>>,
@@ -423,7 +443,11 @@ extension ObservedObject.Wrapper {
     @available(tvOS, deprecated: 9999, renamed: "scope(_:action:fileID:filePath:line:column:)")
     @available(watchOS, deprecated: 9999, renamed: "scope(_:action:fileID:filePath:line:column:)")
   #endif
-  @preconcurrency @MainActor
+  #if ReliableConcurrency && compiler(>=6.2)
+    @MainActor
+  #else
+    @preconcurrency @MainActor
+  #endif
   public func scope<State: ObservableState, Action, Container: _ScopableState, ChildAction>(
     state: KeyPath<State, Container>,
     action: CaseKeyPath<Action, PresentationAction<ChildAction>>,
@@ -461,7 +485,11 @@ extension Store {
 @available(iOS 17, macOS 14, tvOS 17, watchOS 10, *)
 extension SwiftUI.Bindable {
   #if ComposableArchitecture2DeprecationOverloads
-    @preconcurrency @MainActor
+    #if ReliableConcurrency && compiler(>=6.2)
+      @MainActor
+    #else
+      @preconcurrency @MainActor
+    #endif
     public func scope<State: ObservableState, Action, ChildState, ChildAction>(
       _ state: WritableKeyPath<State, PresentationState<ChildState>>,
       action: CaseKeyPath<Action, PresentationAction<ChildAction>>,
@@ -491,7 +519,11 @@ extension SwiftUI.Bindable {
       @available(tvOS, deprecated: 9999, renamed: "scope(_:action:fileID:filePath:line:column:)")
       @available(watchOS, deprecated: 9999, renamed: "scope(_:action:fileID:filePath:line:column:)")
     #endif
-    @preconcurrency @MainActor
+    #if ReliableConcurrency && compiler(>=6.2)
+      @MainActor
+    #else
+      @preconcurrency @MainActor
+    #endif
     public func scope<State: ObservableState, Action, ChildState, ChildAction>(
       state: WritableKeyPath<State, PresentationState<ChildState>>,
       action: CaseKeyPath<Action, PresentationAction<ChildAction>>,
@@ -520,7 +552,11 @@ extension SwiftUI.Bindable {
         Use '$store.scope(\\.$destination, action: \\.destination)' (and optional trailing dot syntax '.sheet') instead. For alert or confirmation cases, additional work is needed. See the migration guide for more details: https://swiftpackageindex.com/pointfreeco/swift-composable-architecture/1.25.5/documentation/composablearchitecture/migratingto1.25#Enum-scopes
         """
     )
-    @preconcurrency @MainActor
+    #if ReliableConcurrency && compiler(>=6.2)
+      @MainActor
+    #else
+      @preconcurrency @MainActor
+    #endif
     public func scope<State: ObservableState, Action, Container: _ScopableState, ChildAction>(
       state: KeyPath<State, Container>,
       action: CaseKeyPath<Action, PresentationAction<ChildAction>>,
@@ -549,7 +585,11 @@ extension SwiftUI.Bindable {
         Use '$store.scope(\\.$destination, action: \\.destination)' (and optional trailing dot syntax '.sheet') instead. For alert or confirmation cases, additional work is needed. See the migration guide for more details: https://swiftpackageindex.com/pointfreeco/swift-composable-architecture/1.25.5/documentation/composablearchitecture/migratingto1.25#Enum-scopes
         """
     )
-    @preconcurrency @MainActor
+    #if ReliableConcurrency && compiler(>=6.2)
+      @MainActor
+    #else
+      @preconcurrency @MainActor
+    #endif
     public func scope<State: ObservableState, Action, Container: _ScopableState, ChildAction>(
       _ state: KeyPath<State, Container>,
       action: CaseKeyPath<Action, PresentationAction<ChildAction>>,
@@ -572,7 +612,11 @@ extension SwiftUI.Bindable {
     }
   #else
     #if ComposableArchitecture2DeprecationOverloads
-      @preconcurrency @MainActor
+      #if ReliableConcurrency && compiler(>=6.2)
+        @MainActor
+      #else
+        @preconcurrency @MainActor
+      #endif
       public func scope<State: ObservableState, Action, Container: _ScopableState, ChildAction>(
         _ state: WritableKeyPath<State, Container>,
         action: CaseKeyPath<Action, PresentationAction<ChildAction>>,
@@ -653,7 +697,11 @@ extension SwiftUI.Bindable {
       @available(tvOS, deprecated: 9999, message: "Scope using a writable key path, instead")
       @available(watchOS, deprecated: 9999, message: "Scope using a writable key path, instead")
     #endif
-    @preconcurrency @MainActor
+    #if ReliableConcurrency && compiler(>=6.2)
+      @MainActor
+    #else
+      @preconcurrency @MainActor
+    #endif
     public func scope<State: ObservableState, Action, Container: _ScopableState, ChildAction>(
       _ state: KeyPath<State, Container>,
       action: CaseKeyPath<Action, PresentationAction<ChildAction>>,
@@ -683,7 +731,11 @@ extension SwiftUI.Bindable {
       @available(tvOS, deprecated: 9999, renamed: "scope(_:action:fileID:filePath:line:column:)")
       @available(watchOS, deprecated: 9999, renamed: "scope(_:action:fileID:filePath:line:column:)")
     #endif
-    @preconcurrency @MainActor
+    #if ReliableConcurrency && compiler(>=6.2)
+      @MainActor
+    #else
+      @preconcurrency @MainActor
+    #endif
     public func scope<State: ObservableState, Action, Container: _ScopableState, ChildAction>(
       state: KeyPath<State, Container>,
       action: CaseKeyPath<Action, PresentationAction<ChildAction>>,
@@ -713,7 +765,11 @@ extension SwiftUI.Bindable {
 @available(watchOS, introduced: 6, obsoleted: 10)
 extension Perception.Bindable {
   #if ComposableArchitecture2DeprecationOverloads
-    @preconcurrency @MainActor
+    #if ReliableConcurrency && compiler(>=6.2)
+      @MainActor
+    #else
+      @preconcurrency @MainActor
+    #endif
     public func scope<State: ObservableState, Action, ChildState, ChildAction>(
       _ state: WritableKeyPath<State, PresentationState<ChildState>>,
       action: CaseKeyPath<Action, PresentationAction<ChildAction>>,
@@ -743,7 +799,11 @@ extension Perception.Bindable {
       @available(tvOS, deprecated: 9999, renamed: "scope(_:action:fileID:filePath:line:column:)")
       @available(watchOS, deprecated: 9999, renamed: "scope(_:action:fileID:filePath:line:column:)")
     #endif
-    @preconcurrency @MainActor
+    #if ReliableConcurrency && compiler(>=6.2)
+      @MainActor
+    #else
+      @preconcurrency @MainActor
+    #endif
     public func scope<State: ObservableState, Action, ChildState, ChildAction>(
       state: WritableKeyPath<State, PresentationState<ChildState>>,
       action: CaseKeyPath<Action, PresentationAction<ChildAction>>,
@@ -772,7 +832,11 @@ extension Perception.Bindable {
         Use '$store.scope(\\.$destination, action: \\.destination)' (and optional trailing dot syntax '.sheet') instead. For alert or confirmation cases, additional work is needed. See the migration guide for more details: https://swiftpackageindex.com/pointfreeco/swift-composable-architecture/1.25.5/documentation/composablearchitecture/migratingto1.25#Enum-scopes
         """
     )
-    @preconcurrency @MainActor
+    #if ReliableConcurrency && compiler(>=6.2)
+      @MainActor
+    #else
+      @preconcurrency @MainActor
+    #endif
     public func scope<State: ObservableState, Action, Container: _ScopableState, ChildAction>(
       state: KeyPath<State, Container>,
       action: CaseKeyPath<Action, PresentationAction<ChildAction>>,
@@ -929,7 +993,11 @@ extension Perception.Bindable {
 
 extension UIBindable {
   #if ComposableArchitecture2DeprecationOverloads
-    @preconcurrency @MainActor
+    #if ReliableConcurrency && compiler(>=6.2)
+      @MainActor
+    #else
+      @preconcurrency @MainActor
+    #endif
     public func scope<State: ObservableState, Action, ChildState, ChildAction>(
       _ state: WritableKeyPath<State, PresentationState<ChildState>>,
       action: CaseKeyPath<Action, PresentationAction<ChildAction>>,
@@ -966,7 +1034,11 @@ extension UIBindable {
       @available(tvOS, deprecated: 9999, renamed: "scope(_:action:fileID:filePath:line:column:)")
       @available(watchOS, deprecated: 9999, renamed: "scope(_:action:fileID:filePath:line:column:)")
     #endif
-    @preconcurrency @MainActor
+    #if ReliableConcurrency && compiler(>=6.2)
+      @MainActor
+    #else
+      @preconcurrency @MainActor
+    #endif
     public func scope<State: ObservableState, Action, ChildState, ChildAction>(
       state: WritableKeyPath<State, PresentationState<ChildState>>,
       action: CaseKeyPath<Action, PresentationAction<ChildAction>>,
@@ -1002,7 +1074,11 @@ extension UIBindable {
         Use '$store.scope(\\.$destination, action: \\.destination)' (and optional trailing dot syntax '.sheet') instead. For alert or confirmation cases, additional work is needed. See the migration guide for more details: https://swiftpackageindex.com/pointfreeco/swift-composable-architecture/1.25.5/documentation/composablearchitecture/migratingto1.25#Enum-scopes
         """
     )
-    @preconcurrency @MainActor
+    #if ReliableConcurrency && compiler(>=6.2)
+      @MainActor
+    #else
+      @preconcurrency @MainActor
+    #endif
     public func scope<State: ObservableState, Action, Container: _ScopableState, ChildAction>(
       state: KeyPath<State, Container>,
       action: CaseKeyPath<Action, PresentationAction<ChildAction>>,
@@ -1032,7 +1108,11 @@ extension UIBindable {
     }
   #else
     #if ComposableArchitecture2DeprecationOverloads
-      @preconcurrency @MainActor
+      #if ReliableConcurrency && compiler(>=6.2)
+        @MainActor
+      #else
+        @preconcurrency @MainActor
+      #endif
       public func scope<State: ObservableState, Action, Container: _ScopableState, ChildAction>(
         _ state: WritableKeyPath<State, Container>,
         action: CaseKeyPath<Action, PresentationAction<ChildAction>>,
@@ -1070,7 +1150,11 @@ extension UIBindable {
       @available(tvOS, deprecated: 9999, message: "Scope using a writable key path, instead")
       @available(watchOS, deprecated: 9999, message: "Scope using a writable key path, instead")
     #endif
-    @preconcurrency @MainActor
+    #if ReliableConcurrency && compiler(>=6.2)
+      @MainActor
+    #else
+      @preconcurrency @MainActor
+    #endif
     public func scope<State: ObservableState, Action, Container: _ScopableState, ChildAction>(
       _ state: KeyPath<State, Container>,
       action: CaseKeyPath<Action, PresentationAction<ChildAction>>,
@@ -1107,7 +1191,11 @@ extension UIBindable {
       @available(tvOS, deprecated: 9999, renamed: "scope(_:action:fileID:filePath:line:column:)")
       @available(watchOS, deprecated: 9999, renamed: "scope(_:action:fileID:filePath:line:column:)")
     #endif
-    @preconcurrency @MainActor
+    #if ReliableConcurrency && compiler(>=6.2)
+      @MainActor
+    #else
+      @preconcurrency @MainActor
+    #endif
     public func scope<State: ObservableState, Action, Container: _ScopableState, ChildAction>(
       state: KeyPath<State, Container>,
       action: CaseKeyPath<Action, PresentationAction<ChildAction>>,
@@ -1214,7 +1302,11 @@ extension Store where State: ObservableState {
 }
 
 extension Binding where Value: _OptionalStoreWithCaseScope {
-  @preconcurrency @MainActor
+  #if ReliableConcurrency && compiler(>=6.2)
+    @MainActor
+  #else
+    @preconcurrency @MainActor
+  #endif
   public subscript<Case>(
     dynamicMember keyPath: KeyPath<
       Value._CaseScope.AllCasePaths, AnyCasePath<Value._CaseScope, Case>
@@ -1225,7 +1317,11 @@ extension Binding where Value: _OptionalStoreWithCaseScope {
 }
 
 extension UIBinding where Value: _OptionalStoreWithCaseScope {
-  @preconcurrency @MainActor
+  #if ReliableConcurrency && compiler(>=6.2)
+    @MainActor
+  #else
+    @preconcurrency @MainActor
+  #endif
   public subscript<Case>(
     dynamicMember keyPath: KeyPath<
       Value._CaseScope.AllCasePaths, AnyCasePath<Value._CaseScope, Case>

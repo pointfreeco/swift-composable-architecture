@@ -10,7 +10,9 @@ final class EffectRunTests: BaseTCATestCase {
       Reduce<State, Action> { state, action in
         switch action {
         case .tapped:
-          return .run { send in await send(.response) }
+          return .run { send in
+            await send(.response)
+          }
         case .response:
           return .none
         }
@@ -156,7 +158,7 @@ final class EffectRunTests: BaseTCATestCase {
         switch action {
         case .tap:
           return .run { send in
-            Task(priority: .userInitiated) {
+            _ = Task(priority: .userInitiated) {
               try await queue.sleep(for: .seconds(1))
               await send(.response)
             }
