@@ -29,7 +29,7 @@ struct ReusableComponentsFavoritingTests {
     ]
     let store = TestStore(initialState: Episodes.State(episodes: episodes)) {
       Episodes(
-        favorite: { _, isFavorite in
+        favorite: { @MainActor _, isFavorite in
           try await clock.sleep(for: .seconds(1))
           return isFavorite
         }

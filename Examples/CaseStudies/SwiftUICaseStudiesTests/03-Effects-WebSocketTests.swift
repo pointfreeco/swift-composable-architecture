@@ -137,6 +137,7 @@ struct WebSocketTests {
     await store.send(.connectButtonTapped) {
       $0.connectivityState = .disconnected
     }
+    await store.finish()
   }
 
   @Test
@@ -160,5 +161,6 @@ struct WebSocketTests {
     await store.receive(\.webSocket.didClose) {
       $0.connectivityState = .disconnected
     }
+    await store.finish()
   }
 }

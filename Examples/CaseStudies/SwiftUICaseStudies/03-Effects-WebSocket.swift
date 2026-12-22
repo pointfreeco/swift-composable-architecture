@@ -69,7 +69,7 @@ struct WebSocket {
                 group.addTask { await send(.webSocket(action)) }
                 switch action {
                 case .didOpen:
-                  group.addTask {
+                  group.addImmediateTask { @MainActor in
                     while !Task.isCancelled {
                       try await self.clock.sleep(for: .seconds(10))
                       try? await self.webSocket.sendPing(id: WebSocketClient.ID())
@@ -224,12 +224,16 @@ struct WebSocketClient {
     }
   }
 
-  var open: @Sendable (_ id: ID, _ url: URL, _ protocols: [String]) async -> AsyncStream<Action> = {
-    _, _, _ in .finished
-  }
-  var receive: @Sendable (_ id: ID) async throws -> AsyncStream<Result<Message, any Error>>
-  var send: @Sendable (_ id: ID, _ message: URLSessionWebSocketTask.Message) async throws -> Void
-  var sendPing: @Sendable (_ id: ID) async throws -> Void
+  var open:
+    nonisolated(nonsending) @Sendable (_ id: ID, _ url: URL, _ protocols: [String]) async
+      -> AsyncStream<Action> = { _, _, _ in .finished }
+  var receive:
+    nonisolated(nonsending) @Sendable (_ id: ID) async throws
+      -> AsyncStream<Result<Message, any Error>>
+  var send:
+    nonisolated(nonsending) @Sendable (_ id: ID, _ message: URLSessionWebSocketTask.Message)
+      async throws -> Void
+  var sendPing: nonisolated(nonsending) @Sendable (_ id: ID) async throws -> Void
 }
 
 extension WebSocketClient: DependencyKey {
