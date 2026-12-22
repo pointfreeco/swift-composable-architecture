@@ -1,3 +1,4 @@
+@_spi(Reflection) import CasePaths
 import SwiftUI
 
 #if canImport(Observation)
@@ -15,7 +16,7 @@ extension PresentationState: _ScopableState {
     keyPath.appending(path: \.wrappedValue)
   }
   public var _scopeID: AnyHashable? {
-    wrappedValue.flatMap(_identifiableID)
+    wrappedValue._scopeID
   }
 }
 
@@ -1175,8 +1176,8 @@ extension Store where State: ObservableState {
     }
     set {
       if newValue == nil,
-        let childState = self.state[keyPath: state],
-        id == _identifiableID(childState),
+        self.state[keyPath: state] != nil,
+        id == self.state[keyPath: state]._scopeID,
         !self.core.isInvalid
       {
         self.send(action(.dismiss))
@@ -1265,6 +1266,6 @@ extension Optional: _ScopableState {
     keyPath
   }
   public var _scopeID: AnyHashable? {
-    flatMap(_identifiableID)
+    flatMap { _identifiableID($0) ?? EnumMetadata.project($0).flatMap(_identifiableID) }
   }
 }
