@@ -303,6 +303,38 @@ final class TestStoreFailureTests: BaseTCATestCase {
     await store.receive(.first)
   }
 
+  @MainActor
+  func testReceiveActionOutOfOrderFailure() async {
+    enum Action { case tap, first, second }
+    let store = TestStore(initialState: 0) {
+      Reduce<Int, Action> { _, action in
+        switch action {
+        case .tap:
+          return .merge(.send(.first), .send(.second))
+        case .first, .second:
+          return .none
+        }
+      }
+    }
+
+    await store.send(.tap)
+
+    XCTExpectFailure {
+      $0.compactDescription.hasSuffix(
+        """
+        Received unexpected action before this one:
+
+            − TestStoreFailureTests.Action.second
+            + TestStoreFailureTests.Action.first
+
+        (Expected: −, Received: +)
+        """
+      )
+    }
+    await store.receive(.second)
+    await store.receive(.second)
+  }
+
   #if RethrowingTestStore
     @MainActor
     func testSendRethrowsError() async {
