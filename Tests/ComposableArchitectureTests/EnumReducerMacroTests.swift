@@ -19,6 +19,20 @@ private enum TestEnumReducer_CompilerDirective {
       case another
     #endif
 
+    #if INNER
+      case loading
+    #else
+      case loaded(ChildFeature)
+    #endif
+
+    #if INNER
+      case first(ChildFeature)
+    #elseif DEBUG
+      case second
+    #else
+      case third(ChildFeature)
+    #endif
+
     #if DEBUG
       #if INNER
         case inner(ChildFeature)

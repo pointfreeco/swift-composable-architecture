@@ -2600,5 +2600,217 @@
         """#
       }
     }
+
+    func testEnum_IfConfigPrunesEmptyBranches_Else() {
+      assertMacro {
+        """
+        @Reducer
+        enum Feature {
+          #if os(macOS)
+            case loading
+          #elseif os(iOS) || os(tvOS)
+            case child(ChildFeature)
+          #elseif DEBUG
+            case empty
+          #else
+            case other(OtherFeature)
+          #endif
+        }
+        """
+      } expansion: {
+        #"""
+        enum Feature {
+          #if os(macOS)
+            case loading
+          #elseif os(iOS) || os(tvOS)
+            case child(ChildFeature)
+          #elseif DEBUG
+            case empty
+          #else
+            case other(OtherFeature)
+          #endif
+
+          @CasePathable
+          @dynamicMemberLookup
+          @ObservableState
+          enum State: ComposableArchitecture.CaseReducerState {
+            typealias StateReducer = Feature
+            #if os(macOS)
+            case loading
+            #elseif os(iOS) || os(tvOS)
+            case child(ChildFeature.State)
+            #elseif DEBUG
+            case empty
+            #else
+            case other(OtherFeature.State)
+            #endif
+
+          }
+
+          @CasePathable
+          enum Action {
+            #if os(macOS)
+            case loading(Swift.Never)
+            #elseif os(iOS) || os(tvOS)
+            case child(ChildFeature.Action)
+            #elseif DEBUG
+            case empty(Swift.Never)
+            #else
+            case other(OtherFeature.Action)
+            #endif
+
+          }
+
+          @ComposableArchitecture.ReducerBuilder<Self.State, Self.Action>
+          static var body: Reduce<Self.State, Self.Action> {
+            ComposableArchitecture.Reduce(
+              ComposableArchitecture.EmptyReducer<Self.State, Self.Action>()
+              #if !(os(macOS)) && (os(iOS) || os(tvOS))
+              .ifCaseLet(\Self.State.Cases.child, action: \Self.Action.Cases.child) {
+                ChildFeature()
+              }
+              #elseif !(os(macOS)) && !(DEBUG)
+              .ifCaseLet(\Self.State.Cases.other, action: \Self.Action.Cases.other) {
+                OtherFeature()
+              }
+              #endif
+
+            )
+          }
+
+          @dynamicMemberLookup
+          enum CaseScope: ComposableArchitecture._CaseScopeProtocol, CasePaths.CasePathable {
+            #if os(macOS)
+            case loading
+            #elseif os(iOS) || os(tvOS)
+            case child(ComposableArchitecture.StoreOf<ChildFeature>)
+            #elseif DEBUG
+            case empty
+            #else
+            case other(ComposableArchitecture.StoreOf<OtherFeature>)
+            #endif
+
+            struct AllCasePaths {
+              #if os(macOS)
+              var loading: CasePaths.AnyCasePath<CaseScope, Void> {
+                CasePaths.AnyCasePath(
+                  embed: {
+                    CaseScope.loading
+                  },
+                  extract: {
+                    guard case .loading = $0 else {
+                      return nil
+                    };
+                    return ()
+                  }
+                )
+              }
+              #elseif os(iOS) || os(tvOS)
+              var child: CasePaths.AnyCasePath<CaseScope, ComposableArchitecture.StoreOf<ChildFeature>> {
+                CasePaths.AnyCasePath(
+                  embed: CaseScope.child,
+                  extract: {
+                    guard case let .child(v0) = $0 else {
+                      return nil
+                    };
+                    return v0
+                  }
+                )
+              }
+              #elseif DEBUG
+              var empty: CasePaths.AnyCasePath<CaseScope, Void> {
+                CasePaths.AnyCasePath(
+                  embed: {
+                    CaseScope.empty
+                  },
+                  extract: {
+                    guard case .empty = $0 else {
+                      return nil
+                    };
+                    return ()
+                  }
+                )
+              }
+              #else
+              var other: CasePaths.AnyCasePath<CaseScope, ComposableArchitecture.StoreOf<OtherFeature>> {
+                CasePaths.AnyCasePath(
+                  embed: CaseScope.other,
+                  extract: {
+                    guard case let .other(v0) = $0 else {
+                      return nil
+                    };
+                    return v0
+                  }
+                )
+              }
+              #endif
+
+            }
+            static var allCasePaths: AllCasePaths {
+              AllCasePaths()
+            }
+            var `case`: CasePaths.PartialCaseKeyPath<CaseScope> {
+              #if os(macOS)
+              if case .loading = self {
+                return \.loading
+              }
+              #elseif os(iOS) || os(tvOS)
+              if case .child = self {
+                return \.child
+              }
+              #elseif DEBUG
+              if case .empty = self {
+                return \.empty
+              }
+              #else
+              if case .other = self {
+                return \.other
+              }
+              #endif
+
+              return \.never
+            }
+            static var _allCaseKeyPaths: [CasePaths.PartialCaseKeyPath<CaseScope>] {
+              var allCaseKeyPaths: [CasePaths.PartialCaseKeyPath<CaseScope>] = []
+              #if os(macOS)
+              allCaseKeyPaths.append(\.loading)
+              #elseif os(iOS) || os(tvOS)
+              allCaseKeyPaths.append(\.child)
+              #elseif DEBUG
+              allCaseKeyPaths.append(\.empty)
+              #else
+              allCaseKeyPaths.append(\.other)
+              #endif
+
+              return allCaseKeyPaths
+            }
+          }
+
+          @preconcurrency @MainActor
+          static func scope(_ store: ComposableArchitecture.Store<Self.State, Self.Action>) -> CaseScope {
+            switch store.state {
+            #if os(macOS)
+            case .loading:
+              return .loading
+            #elseif os(iOS) || os(tvOS)
+            case .child:
+              return .child(store._scope(\.child, action: \.child)!)
+            #elseif DEBUG
+            case .empty:
+              return .empty
+            #else
+            case .other:
+              return .other(store._scope(\.other, action: \.other)!)
+            #endif
+
+            }
+          }
+        }
+
+        extension Feature: ComposableArchitecture.CaseReducer, ComposableArchitecture.Reducer {
+        }
+        """#
+      }
+    }
   }
 #endif

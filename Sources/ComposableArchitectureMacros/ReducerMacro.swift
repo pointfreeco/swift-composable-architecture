@@ -497,18 +497,33 @@ private enum ReducerCase {
     _ configs: [IfConfig],
     transform: (ReducerCase) -> String?
   ) -> String? {
-    let configs = configs.compactMap { config -> String? in
+    var clauses: [String] = []
+    var prunedConditions: [String] = []
+    for config in configs {
       let cases = config.cases.compactMap(transform).filter {
         !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
       }
-      guard !cases.isEmpty else { return nil }
-      return """
-        \(config.poundKeyword.text) \(config.condition?.trimmedDescription ?? "")
+      var poundKeyword = config.poundKeyword.text
+      var condition = config.condition?.trimmedDescription
+      guard !cases.isEmpty else {
+        if let condition { prunedConditions.append("!(\(condition))") }
+        continue
+      }
+      // NB: A clause must still exclude the conditions of the clauses pruned before it.
+      if !prunedConditions.isEmpty {
+        poundKeyword = clauses.isEmpty ? "#if" : "#elseif"
+        condition = (prunedConditions + (condition.map { ["(\($0))"] } ?? []))
+          .joined(separator: " && ")
+      }
+      clauses.append(
+        """
+        \(poundKeyword) \(condition ?? "")
         \(cases.joined(separator: "\n"))
         """
+      )
     }
-    guard !configs.isEmpty else { return nil }
-    return configs.joined(separator: "\n") + "#endif\n"
+    guard !clauses.isEmpty else { return nil }
+    return clauses.joined(separator: "\n") + "#endif\n"
   }
 
   var stateCaseDecl: String {
