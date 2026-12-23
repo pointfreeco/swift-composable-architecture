@@ -2937,5 +2937,321 @@
         """#
       }
     }
+
+    func testEnum_ExtensionAccessControl_Public() {
+      assertMacro {
+        """
+        public extension Feature {
+          @Reducer
+          enum Destination {
+            case child(Child)
+          }
+        }
+        """
+      } expansion: {
+        #"""
+        public extension Feature {
+          enum Destination {
+            case child(Child)
+
+            @CasePathable
+            @dynamicMemberLookup
+            @ObservableState
+            public enum State: ComposableArchitecture.CaseReducerState {
+              public typealias StateReducer = Destination
+              case child(Child.State)
+            }
+
+            @CasePathable
+            public enum Action {
+              case child(Child.Action)
+            }
+
+            @ComposableArchitecture.ReducerBuilder<Self.State, Self.Action>
+            public static var body: Reduce<Self.State, Self.Action> {
+              ComposableArchitecture.Reduce(
+                ComposableArchitecture.EmptyReducer<Self.State, Self.Action>()
+                .ifCaseLet(\Self.State.Cases.child, action: \Self.Action.Cases.child) {
+                  Child()
+                }
+              )
+            }
+
+            @dynamicMemberLookup
+            public enum CaseScope: ComposableArchitecture._CaseScopeProtocol, CasePaths.CasePathable {
+              case child(ComposableArchitecture.StoreOf<Child>)
+              public struct AllCasePaths {
+                public var child: CasePaths.AnyCasePath<CaseScope, ComposableArchitecture.StoreOf<Child>> {
+                  CasePaths.AnyCasePath(
+                    embed: CaseScope.child,
+                    extract: {
+                      guard case let .child(v0) = $0 else {
+                        return nil
+                      };
+                      return v0
+                    }
+                  )
+                }
+              }
+              public static var allCasePaths: AllCasePaths {
+                AllCasePaths()
+              }
+              public var `case`: CasePaths.PartialCaseKeyPath<CaseScope> {
+                if case .child = self {
+                  return \.child
+                }
+                return \.never
+              }
+              public static var _allCaseKeyPaths: [CasePaths.PartialCaseKeyPath<CaseScope>] {
+                var allCaseKeyPaths: [CasePaths.PartialCaseKeyPath<CaseScope>] = []
+                allCaseKeyPaths.append(\.child)
+                return allCaseKeyPaths
+              }
+            }
+
+            @preconcurrency @MainActor
+            public static func scope(_ store: ComposableArchitecture.Store<Self.State, Self.Action>) -> CaseScope {
+              switch store.state {
+              case .child:
+                return .child(store._scope(\.child, action: \.child)!)
+              }
+            }
+          }
+        }
+
+        extension Feature.Destination: ComposableArchitecture.CaseReducer, ComposableArchitecture.Reducer {
+        }
+        """#
+      }
+    }
+
+    func testEnum_ExtensionAccessControl_Package() {
+      assertMacro {
+        """
+        package extension Feature {
+          @Reducer
+          enum Destination {
+          }
+        }
+        """
+      } expansion: {
+        #"""
+        package extension Feature {
+          enum Destination {
+
+            @CasePathable
+            @dynamicMemberLookup
+            @ObservableState
+            package enum State: ComposableArchitecture.CaseReducerState {
+              package typealias StateReducer = Destination
+
+            }
+
+            @CasePathable
+            package enum Action {
+
+            }
+
+            @ComposableArchitecture.ReducerBuilder<Self.State, Self.Action>
+            package static var body: ComposableArchitecture.EmptyReducer<Self.State, Self.Action> {
+              ComposableArchitecture.EmptyReducer<Self.State, Self.Action>()
+            }
+
+            @dynamicMemberLookup
+            package enum CaseScope: ComposableArchitecture._CaseScopeProtocol, CasePaths.CasePathable {
+
+              package struct AllCasePaths {
+
+              }
+              package static var allCasePaths: AllCasePaths {
+                AllCasePaths()
+              }
+              package var `case`: CasePaths.PartialCaseKeyPath<CaseScope> {
+                return \.never
+              }
+              package static var _allCaseKeyPaths: [CasePaths.PartialCaseKeyPath<CaseScope>] {
+                []
+              }
+            }
+
+            @preconcurrency @MainActor
+            package static func scope(_ store: ComposableArchitecture.Store<Self.State, Self.Action>) -> CaseScope {
+              switch store.state {
+
+              }
+            }
+          }
+        }
+
+        extension Feature.Destination: ComposableArchitecture.CaseReducer, ComposableArchitecture.Reducer {
+        }
+        """#
+      }
+    }
+
+    func testEnum_ExtensionAccessControl_ExplicitInternalOverride() {
+      assertMacro {
+        """
+        public extension Feature {
+          @Reducer
+          internal enum Destination {
+          }
+        }
+        """
+      } expansion: {
+        #"""
+        public extension Feature {
+          internal enum Destination {
+
+            @CasePathable
+            @dynamicMemberLookup
+            @ObservableState
+            enum State: ComposableArchitecture.CaseReducerState {
+              typealias StateReducer = Destination
+
+            }
+
+            @CasePathable
+            enum Action {
+
+            }
+
+            @ComposableArchitecture.ReducerBuilder<Self.State, Self.Action>
+            static var body: ComposableArchitecture.EmptyReducer<Self.State, Self.Action> {
+              ComposableArchitecture.EmptyReducer<Self.State, Self.Action>()
+            }
+
+            @dynamicMemberLookup
+            enum CaseScope: ComposableArchitecture._CaseScopeProtocol, CasePaths.CasePathable {
+
+              struct AllCasePaths {
+
+              }
+              static var allCasePaths: AllCasePaths {
+                AllCasePaths()
+              }
+              var `case`: CasePaths.PartialCaseKeyPath<CaseScope> {
+                return \.never
+              }
+              static var _allCaseKeyPaths: [CasePaths.PartialCaseKeyPath<CaseScope>] {
+                []
+              }
+            }
+
+            @preconcurrency @MainActor
+            static func scope(_ store: ComposableArchitecture.Store<Self.State, Self.Action>) -> CaseScope {
+              switch store.state {
+
+              }
+            }
+          }
+        }
+
+        extension Feature.Destination: ComposableArchitecture.CaseReducer, ComposableArchitecture.Reducer {
+        }
+        """#
+      }
+    }
+
+    func testEnum_ExtensionAccessControl_NestedTypeDoesNotInherit() {
+      assertMacro {
+        """
+        public extension Feature {
+          enum Namespace {
+            @Reducer
+            enum Destination {
+            }
+          }
+        }
+        """
+      } expansion: {
+        #"""
+        public extension Feature {
+          enum Namespace {
+            enum Destination {
+
+              @CasePathable
+              @dynamicMemberLookup
+              @ObservableState
+              enum State: ComposableArchitecture.CaseReducerState {
+                typealias StateReducer = Destination
+
+              }
+
+              @CasePathable
+              enum Action {
+
+              }
+
+              @ComposableArchitecture.ReducerBuilder<Self.State, Self.Action>
+              static var body: ComposableArchitecture.EmptyReducer<Self.State, Self.Action> {
+                ComposableArchitecture.EmptyReducer<Self.State, Self.Action>()
+              }
+
+              @dynamicMemberLookup
+              enum CaseScope: ComposableArchitecture._CaseScopeProtocol, CasePaths.CasePathable {
+
+                struct AllCasePaths {
+
+                }
+                static var allCasePaths: AllCasePaths {
+                  AllCasePaths()
+                }
+                var `case`: CasePaths.PartialCaseKeyPath<CaseScope> {
+                  return \.never
+                }
+                static var _allCaseKeyPaths: [CasePaths.PartialCaseKeyPath<CaseScope>] {
+                  []
+                }
+              }
+
+              @preconcurrency @MainActor
+              static func scope(_ store: ComposableArchitecture.Store<Self.State, Self.Action>) -> CaseScope {
+                switch store.state {
+
+                }
+              }
+            }
+          }
+        }
+
+        extension Feature.Namespace.Destination: ComposableArchitecture.CaseReducer, ComposableArchitecture.Reducer {
+        }
+        """#
+      }
+    }
+
+    func testStruct_ExtensionAccessControl_Public() {
+      assertMacro {
+        """
+        public extension Feature {
+          @Reducer
+          struct Child {
+          }
+        }
+        """
+      } expansion: {
+        #"""
+        public extension Feature {
+          struct Child {
+
+            @ObservableState
+            public struct State: Codable, Equatable, Hashable, Sendable {
+              public init() {
+              }
+            }
+
+            public enum Action: Equatable, Hashable, Sendable {
+            }
+
+            public let body = ComposableArchitecture.EmptyReducer<State, Action>()
+          }
+        }
+
+        extension Feature.Child: ComposableArchitecture.Reducer {
+        }
+        """#
+      }
+    }
   }
 #endif

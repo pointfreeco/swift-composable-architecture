@@ -175,8 +175,42 @@ extension ReducerMacro: MemberMacro {
     conformingTo protocols: [TypeSyntax],
     in context: some MacroExpansionContext
   ) throws -> [DeclSyntax] {
-    let access = declaration.modifiers.first {
-      [.keyword(.public), .keyword(.package)].contains($0.name.tokenKind)
+    let explicitAccess = declaration.modifiers.first {
+      [
+        .keyword(.public),
+        .keyword(.package),
+        .keyword(.internal),
+        .keyword(.fileprivate),
+        .keyword(.private),
+      ].contains($0.name.tokenKind)
+    }
+    let access: DeclModifierSyntax?
+    if let explicitAccess {
+      access =
+        [.keyword(.public), .keyword(.package)].contains(explicitAccess.name.tokenKind)
+        ? explicitAccess
+        : nil
+    } else {
+      #if canImport(SwiftSyntax510)
+        // Skip the attached declaration itself if the compiler includes it in `lexicalContext`.
+        var lexicalContext = context.lexicalContext[...]
+        if let first = lexicalContext.first,
+          let named = declaration.asProtocol((any NamedDeclSyntax).self),
+          let contextNamed = first.asProtocol((any NamedDeclSyntax).self),
+          first.kind == declaration.kind,
+          contextNamed.name.text == named.name.text
+        {
+          lexicalContext = lexicalContext.dropFirst()
+        }
+        access = lexicalContext.first?
+          .as(ExtensionDeclSyntax.self)?
+          .modifiers.first {
+            [.keyword(.public), .keyword(.package)].contains($0.name.tokenKind)
+          }?
+          .trimmed.with(\.trailingTrivia, .space)
+      #else
+        access = nil
+      #endif
     }
     let typeNames = declaration.memberBlock.members.compactMap {
       $0.decl.as(StructDeclSyntax.self)?.name.text
