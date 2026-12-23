@@ -2109,7 +2109,7 @@ extension TestStore {
     let (receivedAction, state) = self.reducer.receivedActions.removeFirst()
     if !predicate(receivedAction) {
       let receivedActionLater = self.reducer.receivedActions
-        .contains(where: { action, _ in predicate(receivedAction) })
+        .contains(where: { action, _ in predicate(action) })
       reportIssueHelper(
         """
         Received unexpected action\(receivedActionLater ? " before this one" : ""):
