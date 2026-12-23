@@ -384,6 +384,16 @@ extension ReducerMacro: MemberMacro {
           \(storeCaseKeyPathAppends.joined(separator: "\n"))
           return allCaseKeyPaths
           """
+        var caseKeyPathsDeprecation = ""
+        #if ComposableArchitecture2Deprecations
+          if enumCaseElements.contains(where: \.hasDeprecatedCasePath) {
+            caseKeyPathsDeprecation = """
+              @available(*, deprecated, message: "Mark alert and dialog cases '@ReducerCaseIgnored' \
+              and declare their actions in an explicit 'Action' enum")
+
+              """
+          }
+        #endif
         decls.append(
           """
           @dynamicMemberLookup
@@ -393,10 +403,10 @@ extension ReducerMacro: MemberMacro {
           \(raw: storeCasePathProperties.joined(separator: "\n"))
           }
           \(access)static var allCasePaths: AllCasePaths { AllCasePaths() }
-          \(access)var `case`: CasePaths.PartialCaseKeyPath<CaseScope> {
+          \(raw: caseKeyPathsDeprecation)\(access)var `case`: CasePaths.PartialCaseKeyPath<CaseScope> {
           \(raw: caseBody)
           }
-          \(access)static var _allCaseKeyPaths: [CasePaths.PartialCaseKeyPath<CaseScope>] {
+          \(raw: caseKeyPathsDeprecation)\(access)static var _allCaseKeyPaths: [CasePaths.PartialCaseKeyPath<CaseScope>] {
           \(raw: allCaseKeyPathsBody)
           }
           }
@@ -658,6 +668,15 @@ private enum ReducerCase {
       }
     case .ifConfig(let configs):
       return Self.renderedIfConfig(configs) { $0.storeCasePathProperty(access: access) } ?? ""
+    }
+  }
+
+  var hasDeprecatedCasePath: Bool {
+    switch self {
+    case .element(_, let attribute, let explicitActionType):
+      return attribute == .ephemeral && explicitActionType == nil
+    case .ifConfig(let configs):
+      return configs.contains { $0.cases.contains(where: \.hasDeprecatedCasePath) }
     }
   }
 
