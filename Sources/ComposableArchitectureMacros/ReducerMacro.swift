@@ -509,7 +509,6 @@ private enum ReducerCase {
         if let condition { prunedConditions.append("!(\(condition))") }
         continue
       }
-      // NB: A clause must still exclude the conditions of the clauses pruned before it.
       if !prunedConditions.isEmpty {
         poundKeyword = clauses.isEmpty ? "#if" : "#elseif"
         condition = (prunedConditions + (condition.map { ["(\($0))"] } ?? []))
