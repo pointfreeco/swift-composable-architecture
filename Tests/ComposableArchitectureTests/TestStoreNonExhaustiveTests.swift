@@ -826,6 +826,132 @@ final class TestStoreNonExhaustiveTests: BaseTCATestCase {
   }
 
   @MainActor
+  func testCasePathValueReceiveNonExhaustiveWithTimeout() async {
+    struct State: Equatable {
+      var value = 0
+    }
+
+    let store = TestStore(initialState: State()) {
+      Reduce<State, CasePathValueAction> { state, action in
+        switch action {
+        case .tap:
+          return .run { send in
+            try await Task.sleep(for: .milliseconds(10))
+            await send(.response(1))
+            try await Task.sleep(for: .milliseconds(10))
+            await send(.response(2))
+          }
+        case .response(let value):
+          state.value = value
+          return .none
+        }
+      }
+    }
+    store.exhaustivity = .off
+
+    await store.send(.tap)
+    await store.receive(\.response, 2, timeout: .seconds(1)) {
+      $0.value = 2
+    }
+  }
+
+  @MainActor
+  func testCasePathValueReceiveNonExhaustiveWithTimeout_MultipleSameCase() async {
+    struct State: Equatable {
+      var value = 0
+    }
+
+    let store = TestStore(initialState: State()) {
+      Reduce<State, CasePathValueAction> { state, action in
+        switch action {
+        case .tap:
+          return .run { send in
+            try await Task.sleep(for: .milliseconds(10))
+            await send(.response(1))
+            try await Task.sleep(for: .milliseconds(10))
+            await send(.response(2))
+            try await Task.sleep(for: .milliseconds(10))
+            await send(.response(3))
+          }
+        case .response(let value):
+          state.value = value
+          return .none
+        }
+      }
+    }
+    store.exhaustivity = .off(showSkippedAssertions: true)
+
+    await store.send(.tap)
+    await store.receive(\.response, 3, timeout: .seconds(1)) {
+      $0.value = 3
+    }
+  }
+
+  @MainActor
+  func testCasePathValueReceiveNonExhaustiveWithTimeout_MultipleNonMatching() async {
+    struct State: Equatable {}
+
+    let store = TestStore(initialState: State()) {
+      Reduce<State, CasePathValueAction> { _, action in
+        switch action {
+        case .tap:
+          return .run { send in
+            try await Task.sleep(for: .milliseconds(10))
+            await send(.response(1))
+            try await Task.sleep(for: .milliseconds(10))
+            await send(.response(1))
+          }
+        case .response:
+          return .none
+        }
+      }
+    }
+    store.exhaustivity = .off
+
+    await store.send(.tap)
+    XCTExpectFailure { issue in
+      issue.compactDescription.contains(
+        "Expected to receive a matching action, but received none after 0.2 seconds."
+      )
+        || issue.compactDescription.contains(
+          "Expected to receive an action matching case path, but didn't get one."
+        )
+    }
+    await store.receive(\.response, 2, timeout: .milliseconds(200))
+  }
+
+  @MainActor
+  func testCasePathValueReceiveExhaustive_WrongValueFailsWithoutTimeout() async {
+    struct State: Equatable {}
+
+    let clock = ContinuousClock()
+    let start = clock.now
+    let store = TestStore(initialState: State()) {
+      Reduce<State, CasePathValueAction> { _, action in
+        switch action {
+        case .tap:
+          return .run { send in
+            await send(.response(1))
+            try await Task.sleep(for: .seconds(5))
+          }
+        case .response:
+          return .none
+        }
+      }
+    }
+
+    await store.send(.tap)
+    XCTExpectFailure {
+      $0.compactDescription.contains("Received unexpected action")
+        && $0.compactDescription.contains(".response(2)")
+        && $0.compactDescription.contains(".response(1)")
+    }
+    await store.receive(\.response, 2, timeout: .seconds(5))
+    XCTAssertLessThan(start.duration(to: clock.now), .seconds(2))
+    await store.skipInFlightEffects()
+  }
+
+  @MainActor
   func testNonExhaustive_ShowSkippedAssertions_ExpectedStateToChange() async {
     let store = TestStore(initialState: 0) {
       Reduce<Int, Void> { _, _ in .none }
@@ -1044,4 +1170,9 @@ private struct NonEquatable {}
 private enum NonEquatableAction {
   case tap
   case response(NonEquatable)
+}
+@CasePathable
+private enum CasePathValueAction: Equatable {
+  case tap
+  case response(Int)
 }
