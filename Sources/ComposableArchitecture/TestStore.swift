@@ -2016,7 +2016,7 @@ extension TestStore {
         return
       }
       await self.receiveAction(
-        matching: { actionCase.extract(from: $0) != nil },
+        matching: { actionCase.extract(from: $0) == value },
         timeout: duration,
         fileID: fileID,
         filePath: filePath,
