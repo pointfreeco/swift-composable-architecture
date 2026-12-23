@@ -6,7 +6,7 @@
   final class ReducerMacroTests: XCTestCase {
     override func invokeTest() {
       withMacroTesting(
-//         record: .failed,
+        //         record: .failed,
         macros: [ReducerMacro.self]
       ) {
         super.invokeTest()
