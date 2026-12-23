@@ -6,7 +6,7 @@
   final class ReducerMacroTests: XCTestCase {
     override func invokeTest() {
       withMacroTesting(
-        // record: .failed,
+//         record: .failed,
         macros: [ReducerMacro.self]
       ) {
         super.invokeTest()
@@ -391,10 +391,7 @@
                   }
                 )
               }
-              @available(iOS, deprecated: 9999, message: "Mark this case '@ReducerCaseIgnored' and declare its action in an explicit 'Action' enum to scope to a store. See the migration guide for more details: https://swiftpackageindex.com/pointfreeco/swift-composable-architecture/main/documentation/composablearchitecture/migratingto1.25#Enum-scopes")
-              @available(macOS, deprecated: 9999, message: "Mark this case '@ReducerCaseIgnored' and declare its action in an explicit 'Action' enum to scope to a store. See the migration guide for more details: https://swiftpackageindex.com/pointfreeco/swift-composable-architecture/main/documentation/composablearchitecture/migratingto1.25#Enum-scopes")
-              @available(tvOS, deprecated: 9999, message: "Mark this case '@ReducerCaseIgnored' and declare its action in an explicit 'Action' enum to scope to a store. See the migration guide for more details: https://swiftpackageindex.com/pointfreeco/swift-composable-architecture/main/documentation/composablearchitecture/migratingto1.25#Enum-scopes")
-              @available(watchOS, deprecated: 9999, message: "Mark this case '@ReducerCaseIgnored' and declare its action in an explicit 'Action' enum to scope to a store. See the migration guide for more details: https://swiftpackageindex.com/pointfreeco/swift-composable-architecture/main/documentation/composablearchitecture/migratingto1.25#Enum-scopes")
+              @available(*, deprecated, message: "Mark this case '@ReducerCaseIgnored' and declare its action in an explicit 'Action' enum to scope to a store. See the migration guide for more details: https://swiftpackageindex.com/pointfreeco/swift-composable-architecture/main/documentation/composablearchitecture/migratingto1.25#Enum-scopes")
               var alert: CasePaths.AnyCasePath<CaseScope, AlertState<Alert>> {
                 CasePaths.AnyCasePath(
                   embed: CaseScope.alert,
@@ -410,6 +407,7 @@
             static var allCasePaths: AllCasePaths {
               AllCasePaths()
             }
+            @available(*, deprecated, message: "Mark alert and dialog cases '@ReducerCaseIgnored' and declare their actions in an explicit 'Action' enum")
             var `case`: CasePaths.PartialCaseKeyPath<CaseScope> {
               if case .activity = self {
                 return \.activity
@@ -425,6 +423,7 @@
               }
               return \.never
             }
+            @available(*, deprecated, message: "Mark alert and dialog cases '@ReducerCaseIgnored' and declare their actions in an explicit 'Action' enum")
             static var _allCaseKeyPaths: [CasePaths.PartialCaseKeyPath<CaseScope>] {
               var allCaseKeyPaths: [CasePaths.PartialCaseKeyPath<CaseScope>] = []
               allCaseKeyPaths.append(\.activity)
@@ -800,10 +799,7 @@
           enum CaseScope: ComposableArchitecture._CaseScopeProtocol, CasePaths.CasePathable {
             case alert(AlertState<Never>)
             struct AllCasePaths {
-              @available(iOS, deprecated: 9999, message: "Mark this case '@ReducerCaseIgnored' and declare its action in an explicit 'Action' enum to scope to a store. See the migration guide for more details: https://swiftpackageindex.com/pointfreeco/swift-composable-architecture/main/documentation/composablearchitecture/migratingto1.25#Enum-scopes")
-              @available(macOS, deprecated: 9999, message: "Mark this case '@ReducerCaseIgnored' and declare its action in an explicit 'Action' enum to scope to a store. See the migration guide for more details: https://swiftpackageindex.com/pointfreeco/swift-composable-architecture/main/documentation/composablearchitecture/migratingto1.25#Enum-scopes")
-              @available(tvOS, deprecated: 9999, message: "Mark this case '@ReducerCaseIgnored' and declare its action in an explicit 'Action' enum to scope to a store. See the migration guide for more details: https://swiftpackageindex.com/pointfreeco/swift-composable-architecture/main/documentation/composablearchitecture/migratingto1.25#Enum-scopes")
-              @available(watchOS, deprecated: 9999, message: "Mark this case '@ReducerCaseIgnored' and declare its action in an explicit 'Action' enum to scope to a store. See the migration guide for more details: https://swiftpackageindex.com/pointfreeco/swift-composable-architecture/main/documentation/composablearchitecture/migratingto1.25#Enum-scopes")
+              @available(*, deprecated, message: "Mark this case '@ReducerCaseIgnored' and declare its action in an explicit 'Action' enum to scope to a store. See the migration guide for more details: https://swiftpackageindex.com/pointfreeco/swift-composable-architecture/main/documentation/composablearchitecture/migratingto1.25#Enum-scopes")
               var alert: CasePaths.AnyCasePath<CaseScope, AlertState<Never>> {
                 CasePaths.AnyCasePath(
                   embed: CaseScope.alert,
@@ -819,12 +815,14 @@
             static var allCasePaths: AllCasePaths {
               AllCasePaths()
             }
+            @available(*, deprecated, message: "Mark alert and dialog cases '@ReducerCaseIgnored' and declare their actions in an explicit 'Action' enum")
             var `case`: CasePaths.PartialCaseKeyPath<CaseScope> {
               if case .alert = self {
                 return \.alert
               }
               return \.never
             }
+            @available(*, deprecated, message: "Mark alert and dialog cases '@ReducerCaseIgnored' and declare their actions in an explicit 'Action' enum")
             static var _allCaseKeyPaths: [CasePaths.PartialCaseKeyPath<CaseScope>] {
               var allCaseKeyPaths: [CasePaths.PartialCaseKeyPath<CaseScope>] = []
               allCaseKeyPaths.append(\.alert)
@@ -1492,6 +1490,23 @@
             public static var allCasePaths: AllCasePaths {
               AllCasePaths()
             }
+
+            public var `case`: CasePaths.PartialCaseKeyPath<CaseScope> {
+              if case .alert = self {
+                return \.alert
+              }
+              if case .settings = self {
+                return \.settings
+              }
+              return \.never
+            }
+
+            public static var _allCaseKeyPaths: [CasePaths.PartialCaseKeyPath<CaseScope>] {
+              var allCaseKeyPaths: [CasePaths.PartialCaseKeyPath<CaseScope>] = []
+              allCaseKeyPaths.append(\.alert)
+              allCaseKeyPaths.append(\.settings)
+              return allCaseKeyPaths
+            }
           }
 
           @preconcurrency @MainActor
@@ -1499,9 +1514,9 @@
           public static func scope(_ store: ComposableArchitecture.Store<Self.State, Self.Action>) -> CaseScope {
             switch store.state {
             case .alert:
-              return .alert(store.scope(\.alert, action: \.alert)!)
+              return .alert(store._scope(\.alert, action: \.alert)!)
             case .settings:
-              return .settings(store.scope(\.settings, action: \.settings)!)
+              return .settings(store._scope(\.settings, action: \.settings)!)
             }
           }
         }
@@ -1788,10 +1803,7 @@
             case dialog(ConfirmationDialogState<Dialog>)
             case meeting(Meeting, syncUp: SyncUp)
             struct AllCasePaths {
-              @available(iOS, deprecated: 9999, message: "Mark this case '@ReducerCaseIgnored' and declare its action in an explicit 'Action' enum to scope to a store. See the migration guide for more details: https://swiftpackageindex.com/pointfreeco/swift-composable-architecture/main/documentation/composablearchitecture/migratingto1.25#Enum-scopes")
-              @available(macOS, deprecated: 9999, message: "Mark this case '@ReducerCaseIgnored' and declare its action in an explicit 'Action' enum to scope to a store. See the migration guide for more details: https://swiftpackageindex.com/pointfreeco/swift-composable-architecture/main/documentation/composablearchitecture/migratingto1.25#Enum-scopes")
-              @available(tvOS, deprecated: 9999, message: "Mark this case '@ReducerCaseIgnored' and declare its action in an explicit 'Action' enum to scope to a store. See the migration guide for more details: https://swiftpackageindex.com/pointfreeco/swift-composable-architecture/main/documentation/composablearchitecture/migratingto1.25#Enum-scopes")
-              @available(watchOS, deprecated: 9999, message: "Mark this case '@ReducerCaseIgnored' and declare its action in an explicit 'Action' enum to scope to a store. See the migration guide for more details: https://swiftpackageindex.com/pointfreeco/swift-composable-architecture/main/documentation/composablearchitecture/migratingto1.25#Enum-scopes")
+              @available(*, deprecated, message: "Mark this case '@ReducerCaseIgnored' and declare its action in an explicit 'Action' enum to scope to a store. See the migration guide for more details: https://swiftpackageindex.com/pointfreeco/swift-composable-architecture/main/documentation/composablearchitecture/migratingto1.25#Enum-scopes")
               var alert: CasePaths.AnyCasePath<CaseScope, AlertState<Alert>> {
                 CasePaths.AnyCasePath(
                   embed: CaseScope.alert,
@@ -1803,10 +1815,7 @@
                   }
                 )
               }
-              @available(iOS, deprecated: 9999, message: "Mark this case '@ReducerCaseIgnored' and declare its action in an explicit 'Action' enum to scope to a store. See the migration guide for more details: https://swiftpackageindex.com/pointfreeco/swift-composable-architecture/main/documentation/composablearchitecture/migratingto1.25#Enum-scopes")
-              @available(macOS, deprecated: 9999, message: "Mark this case '@ReducerCaseIgnored' and declare its action in an explicit 'Action' enum to scope to a store. See the migration guide for more details: https://swiftpackageindex.com/pointfreeco/swift-composable-architecture/main/documentation/composablearchitecture/migratingto1.25#Enum-scopes")
-              @available(tvOS, deprecated: 9999, message: "Mark this case '@ReducerCaseIgnored' and declare its action in an explicit 'Action' enum to scope to a store. See the migration guide for more details: https://swiftpackageindex.com/pointfreeco/swift-composable-architecture/main/documentation/composablearchitecture/migratingto1.25#Enum-scopes")
-              @available(watchOS, deprecated: 9999, message: "Mark this case '@ReducerCaseIgnored' and declare its action in an explicit 'Action' enum to scope to a store. See the migration guide for more details: https://swiftpackageindex.com/pointfreeco/swift-composable-architecture/main/documentation/composablearchitecture/migratingto1.25#Enum-scopes")
+              @available(*, deprecated, message: "Mark this case '@ReducerCaseIgnored' and declare its action in an explicit 'Action' enum to scope to a store. See the migration guide for more details: https://swiftpackageindex.com/pointfreeco/swift-composable-architecture/main/documentation/composablearchitecture/migratingto1.25#Enum-scopes")
               var dialog: CasePaths.AnyCasePath<CaseScope, ConfirmationDialogState<Dialog>> {
                 CasePaths.AnyCasePath(
                   embed: CaseScope.dialog,
@@ -1823,6 +1832,7 @@
             static var allCasePaths: AllCasePaths {
               AllCasePaths()
             }
+            @available(*, deprecated, message: "Mark alert and dialog cases '@ReducerCaseIgnored' and declare their actions in an explicit 'Action' enum")
             var `case`: CasePaths.PartialCaseKeyPath<CaseScope> {
               if case .alert = self {
                 return \.alert
@@ -1832,6 +1842,7 @@
               }
               return \.never
             }
+            @available(*, deprecated, message: "Mark alert and dialog cases '@ReducerCaseIgnored' and declare their actions in an explicit 'Action' enum")
             static var _allCaseKeyPaths: [CasePaths.PartialCaseKeyPath<CaseScope>] {
               var allCaseKeyPaths: [CasePaths.PartialCaseKeyPath<CaseScope>] = []
               allCaseKeyPaths.append(\.alert)
@@ -2421,10 +2432,7 @@
                   }
                 )
               }
-              @available(iOS, deprecated: 9999, message: "Mark this case '@ReducerCaseIgnored' and declare its action in an explicit 'Action' enum to scope to a store. See the migration guide for more details: https://swiftpackageindex.com/pointfreeco/swift-composable-architecture/main/documentation/composablearchitecture/migratingto1.25#Enum-scopes")
-              @available(macOS, deprecated: 9999, message: "Mark this case '@ReducerCaseIgnored' and declare its action in an explicit 'Action' enum to scope to a store. See the migration guide for more details: https://swiftpackageindex.com/pointfreeco/swift-composable-architecture/main/documentation/composablearchitecture/migratingto1.25#Enum-scopes")
-              @available(tvOS, deprecated: 9999, message: "Mark this case '@ReducerCaseIgnored' and declare its action in an explicit 'Action' enum to scope to a store. See the migration guide for more details: https://swiftpackageindex.com/pointfreeco/swift-composable-architecture/main/documentation/composablearchitecture/migratingto1.25#Enum-scopes")
-              @available(watchOS, deprecated: 9999, message: "Mark this case '@ReducerCaseIgnored' and declare its action in an explicit 'Action' enum to scope to a store. See the migration guide for more details: https://swiftpackageindex.com/pointfreeco/swift-composable-architecture/main/documentation/composablearchitecture/migratingto1.25#Enum-scopes")
+              @available(*, deprecated, message: "Mark this case '@ReducerCaseIgnored' and declare its action in an explicit 'Action' enum to scope to a store. See the migration guide for more details: https://swiftpackageindex.com/pointfreeco/swift-composable-architecture/main/documentation/composablearchitecture/migratingto1.25#Enum-scopes")
               var macAlert: CasePaths.AnyCasePath<CaseScope, AlertState<MacAlert>> {
                 CasePaths.AnyCasePath(
                   embed: CaseScope.macAlert,
@@ -2488,10 +2496,7 @@
                   }
                 )
               }
-              @available(iOS, deprecated: 9999, message: "Mark this case '@ReducerCaseIgnored' and declare its action in an explicit 'Action' enum to scope to a store. See the migration guide for more details: https://swiftpackageindex.com/pointfreeco/swift-composable-architecture/main/documentation/composablearchitecture/migratingto1.25#Enum-scopes")
-              @available(macOS, deprecated: 9999, message: "Mark this case '@ReducerCaseIgnored' and declare its action in an explicit 'Action' enum to scope to a store. See the migration guide for more details: https://swiftpackageindex.com/pointfreeco/swift-composable-architecture/main/documentation/composablearchitecture/migratingto1.25#Enum-scopes")
-              @available(tvOS, deprecated: 9999, message: "Mark this case '@ReducerCaseIgnored' and declare its action in an explicit 'Action' enum to scope to a store. See the migration guide for more details: https://swiftpackageindex.com/pointfreeco/swift-composable-architecture/main/documentation/composablearchitecture/migratingto1.25#Enum-scopes")
-              @available(watchOS, deprecated: 9999, message: "Mark this case '@ReducerCaseIgnored' and declare its action in an explicit 'Action' enum to scope to a store. See the migration guide for more details: https://swiftpackageindex.com/pointfreeco/swift-composable-architecture/main/documentation/composablearchitecture/migratingto1.25#Enum-scopes")
+              @available(*, deprecated, message: "Mark this case '@ReducerCaseIgnored' and declare its action in an explicit 'Action' enum to scope to a store. See the migration guide for more details: https://swiftpackageindex.com/pointfreeco/swift-composable-architecture/main/documentation/composablearchitecture/migratingto1.25#Enum-scopes")
               var innerDialog: CasePaths.AnyCasePath<CaseScope, ConfirmationDialogState<InnerDialog>> {
                 CasePaths.AnyCasePath(
                   embed: CaseScope.innerDialog,
@@ -2510,6 +2515,7 @@
             static var allCasePaths: AllCasePaths {
               AllCasePaths()
             }
+            @available(*, deprecated, message: "Mark alert and dialog cases '@ReducerCaseIgnored' and declare their actions in an explicit 'Action' enum")
             var `case`: CasePaths.PartialCaseKeyPath<CaseScope> {
               if case .child = self {
                 return \.child
@@ -2547,6 +2553,7 @@
 
               return \.never
             }
+            @available(*, deprecated, message: "Mark alert and dialog cases '@ReducerCaseIgnored' and declare their actions in an explicit 'Action' enum")
             static var _allCaseKeyPaths: [CasePaths.PartialCaseKeyPath<CaseScope>] {
               var allCaseKeyPaths: [CasePaths.PartialCaseKeyPath<CaseScope>] = []
               allCaseKeyPaths.append(\.child)

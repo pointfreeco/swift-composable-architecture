@@ -386,8 +386,6 @@ extension ReducerMacro: MemberMacro {
           """
         var caseKeyPathsDeprecation = ""
         #if ComposableArchitecture2Deprecations
-          // NB: Deprecated case paths can only be referenced without a warning from declarations
-          //     that are also deprecated.
           if enumCaseElements.contains(where: \.hasDeprecatedCasePath) {
             caseKeyPathsDeprecation = """
               @available(*, deprecated, message: "Mark alert and dialog cases '@ReducerCaseIgnored' \
