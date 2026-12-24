@@ -131,8 +131,9 @@ extension Effect {
           )
           if Task.isCancelled {
             os_signpost(.end, log: log, name: "Effect", signpostID: sid, "%sCancelled", prefix)
+          } else {
+            os_signpost(.end, log: log, name: "Effect", signpostID: sid, "%sFinished", prefix)
           }
-          os_signpost(.end, log: log, name: "Effect", signpostID: sid, "%sFinished", prefix)
         }
       )
     }
