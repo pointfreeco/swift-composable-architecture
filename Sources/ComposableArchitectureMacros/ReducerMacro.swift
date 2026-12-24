@@ -764,7 +764,11 @@ extension [ReducerCase] {
     self = members.flatMap {
       if let enumCaseDecl = $0.decl.as(EnumCaseDeclSyntax.self) {
         return enumCaseDecl.elements.map {
-          ReducerCase.element($0, attribute: enumCaseDecl.attribute)
+          let element = $0.with(\.trailingComma, nil)
+          return ReducerCase.element(
+            element,
+            attribute: enumCaseDecl.with(\.elements, [element]).attribute
+          )
         }
       }
       if let ifConfigDecl = $0.decl.as(IfConfigDeclSyntax.self) {
