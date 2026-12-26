@@ -3,6 +3,21 @@ import XCTest
 
 @available(*, deprecated, message: "TODO: Update to use case pathable syntax")
 final class IfLetReducerTests: BaseTCATestCase {
+  @MainActor
+  func testExplicitCasePath() async {
+    let store = TestStore(initialState: Int?.some(0)) {
+      EmptyReducer<Int?, Int>()
+        .ifLet(\.self, action: AnyCasePath<Int, Int>()) {
+          Reduce<Int, Int> { state, value in
+            state += value
+            return .none
+          }
+        }
+    }
+
+    await store.send(42) { $0 = 42 }
+  }
+
   func testNilChild() async {
     let store = await TestStore(initialState: Int?.none) {
       EmptyReducer<Int?, Void>()
