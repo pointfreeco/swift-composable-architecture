@@ -10,8 +10,7 @@ private enum TestEnumReducer_CompilerDirective {
     case child(ChildFeature)
 
     #if os(macOS)
-      case mac(ChildFeature)
-      case macAlert(AlertState<Options>)
+      case mac(ChildFeature), macAlert(AlertState<Options>)
     #elseif os(iOS)
       case phone(ChildFeature)
     #else
