@@ -463,13 +463,13 @@ public final class Store<State, Action>: _Store {
     state: KeyPath<State, ChildState>,
     action: CaseKeyPath<Action, ChildAction>
   ) -> ScopeID<State, Action> {
-    ScopeID(state: state, action: action)
+    .keyPaths(state: state, action: action)
   }
 }
 
-@_spi(Internals) public struct ScopeID<State, Action>: Hashable {
-  let state: PartialKeyPath<State>
-  let action: PartialCaseKeyPath<Action>
+@_spi(Internals) public enum ScopeID<State, Action>: Hashable {
+  indirect case element(id: AnyHashable)
+  case keyPaths(state: PartialKeyPath<State>, action: PartialCaseKeyPath<Action>)
 }
 
 extension Store: CustomDebugStringConvertible {

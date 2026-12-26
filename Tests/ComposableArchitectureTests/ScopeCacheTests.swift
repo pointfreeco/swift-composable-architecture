@@ -140,6 +140,25 @@ final class ScopeCacheTests: BaseTCATestCase {
       )
     }
   }
+
+  @MainActor
+  func testIdentifiedArrayScope_ReusesRowStores() {
+    let store = StoreOf<Feature>(
+      initialState: Feature.State(rows: [Feature.State(), Feature.State()])
+    ) {
+      Reduce { state, _ in
+        state.rows.reverse()
+        return .none
+      }
+    }
+    let rows = Array(store.scope(\.rows, action: \.rows))
+    XCTAssertTrue(rows[0] !== rows[1])
+
+    store.send(.show)
+    let reversedRows = Array(store.scope(\.rows, action: \.rows))
+    XCTAssertTrue(reversedRows[0] === rows[1])
+    XCTAssertTrue(reversedRows[1] === rows[0])
+  }
 }
 
 @Reducer

@@ -183,8 +183,7 @@ public struct _StoreCollection<ID: Hashable & Sendable, State, Action>: RandomAc
           return Store()
         }
         let elementID = self.data.ids[position]
-        let scopeID = self.store.id(state: \.[id: elementID], action: \.[id: elementID])
-        guard let child = self.store.children[scopeID] as? Store<State, Action>
+        guard let child = self.store.children[.element(id: elementID)] as? Store<State, Action>
         else {
           @MainActor
           func open(
@@ -197,7 +196,7 @@ public struct _StoreCollection<ID: Hashable & Sendable, State, Action>: RandomAc
               actionKeyPath: \.[id: elementID]
             )
           }
-          return self.store.scope(id: scopeID, childCore: open(self.store.core))
+          return self.store.scope(id: .element(id: elementID), childCore: open(self.store.core))
         }
         return child
       }
