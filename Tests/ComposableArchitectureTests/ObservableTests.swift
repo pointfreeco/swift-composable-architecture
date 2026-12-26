@@ -624,6 +624,64 @@ final class ObservableTests: BaseTCATestCase {
     XCTAssert(!didChange.withValue { $0 })
   }
 
+  func testIdentifiedArray_ReorderAndRemove() {
+    var state = ParentState(rows: [ChildState(), ChildState()])
+    let changes = LockIsolated(0)
+
+    func trackRows() {
+      withPerceptionTracking {
+        _ = state.rows
+      } onChange: {
+        changes.withValue { $0 += 1 }
+      }
+    }
+
+    trackRows()
+    state.rows.swapAt(0, 1)
+    XCTAssertEqual(changes.value, 1)
+
+    trackRows()
+    state.rows.removeLast()
+    XCTAssertEqual(changes.value, 2)
+  }
+
+  func testIdentifiedArray_ReplaceWithSameID() {
+    var state = ParentState(rows: [ChildState()])
+    let original = state
+    let rowsDidChange = LockIsolated(false)
+    withPerceptionTracking {
+      _ = state.rows
+    } onChange: {
+      rowsDidChange.withValue { $0 = true }
+    }
+
+    var row = state.rows[0]
+    row.count = 42
+    state.rows[id: row.id] = row
+    XCTAssertEqual(state.rows[0].count, 42)
+    XCTAssertEqual(original.rows[0].count, 0)
+    XCTAssertFalse(rowsDidChange.value)
+  }
+
+  func testIdentifiedArray_MutateInPlace() {
+    var state = RowsState()
+    let rowsDidChange = LockIsolated(false)
+
+    withPerceptionTracking {
+      _ = state.rows
+    } onChange: {
+      rowsDidChange.withValue { $0 = true }
+    }
+
+    let storage = state.rows[0].values.withUnsafeBytes { UInt(bitPattern: $0.baseAddress) }
+    state.rows[0].values[0] += 1
+    XCTAssertEqual(state.rows[0].values.withUnsafeBytes { UInt(bitPattern: $0.baseAddress) }, storage)
+    XCTAssert(!rowsDidChange.withValue { $0 })
+
+    state.rows.append(RowsState.Row())
+    XCTAssert(rowsDidChange.withValue { $0 })
+  }
+
   @MainActor
   func testEnumStateWithInertCases() {
     let store = Store<EnumState, Void>(initialState: EnumState.count(.one)) {
@@ -731,5 +789,16 @@ private enum EnumState: Equatable {
   @ObservableState
   enum Count: String {
     case one, two
+  }
+}
+
+@ObservableState
+private struct RowsState {
+  var rows: IdentifiedArrayOf<Row> = [Row()]
+
+  @ObservableState
+  struct Row: Identifiable {
+    let id = UUID()
+    @ObservationStateIgnored var values = [1, 2, 3]
   }
 }

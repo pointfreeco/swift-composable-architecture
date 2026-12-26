@@ -1,3 +1,5 @@
+import OrderedCollections
+
 /// Provides storage for tracking and access to data changes.
 public struct ObservationStateRegistrar: Sendable {
   public private(set) var id = ObservableStateID()
@@ -118,6 +120,28 @@ extension ObservationStateRegistrar: Equatable, Hashable, Codable {
         )
       }
     }
+
+    @inlinable
+    public func willModify<Subject: Observable, ID, Element: ObservableState>(
+      _ subject: Subject,
+      keyPath: KeyPath<Subject, IdentifiedArray<ID, Element>>,
+      _ member: inout IdentifiedArray<ID, Element>
+    ) -> OrderedSet<ID> {
+      member.ids
+    }
+
+    @inlinable
+    public func didModify<Subject: Observable, ID, Element: ObservableState>(
+      _ subject: Subject,
+      keyPath: KeyPath<Subject, IdentifiedArray<ID, Element>>,
+      _ member: inout IdentifiedArray<ID, Element>,
+      _ oldIDs: OrderedSet<ID>,
+      _ isIdentityEqual: (IdentifiedArray<ID, Element>, IdentifiedArray<ID, Element>) -> Bool
+    ) {
+      if !areOrderedSetsDuplicates(oldIDs, member.ids) {
+        self.registrar.withMutation(of: subject, keyPath: keyPath) {}
+      }
+    }
   }
 #endif
 
@@ -193,6 +217,30 @@ extension ObservationStateRegistrar: Equatable, Hashable, Codable {
           isIdentityEqual,
           shouldNotifyObservers
         )
+      }
+    }
+
+    @_disfavoredOverload
+    @inlinable
+    public func willModify<Subject: Perceptible, ID, Element: ObservableState>(
+      _ subject: Subject,
+      keyPath: KeyPath<Subject, IdentifiedArray<ID, Element>>,
+      _ member: inout IdentifiedArray<ID, Element>
+    ) -> OrderedSet<ID> {
+      member.ids
+    }
+
+    @_disfavoredOverload
+    @inlinable
+    public func didModify<Subject: Perceptible, ID, Element: ObservableState>(
+      _ subject: Subject,
+      keyPath: KeyPath<Subject, IdentifiedArray<ID, Element>>,
+      _ member: inout IdentifiedArray<ID, Element>,
+      _ oldIDs: OrderedSet<ID>,
+      _ isIdentityEqual: (IdentifiedArray<ID, Element>, IdentifiedArray<ID, Element>) -> Bool
+    ) {
+      if !areOrderedSetsDuplicates(oldIDs, member.ids) {
+        self.registrar.withMutation(of: subject, keyPath: keyPath) {}
       }
     }
   }
