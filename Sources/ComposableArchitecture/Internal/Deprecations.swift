@@ -3091,6 +3091,7 @@ extension Reducer {
   )
   @inlinable
   @warn_unqualified_access
+  @_disfavoredOverload
   public func forEach<
     ElementState,
     ElementAction,
@@ -3128,6 +3129,7 @@ extension Reducer {
   )
   @inlinable
   @warn_unqualified_access
+  @_disfavoredOverload
   public func forEach<
     DestinationState,
     DestinationAction,
@@ -3161,6 +3163,7 @@ extension Reducer {
   )
   @inlinable
   @warn_unqualified_access
+  @_disfavoredOverload
   public func ifCaseLet<CaseState, CaseAction, Case: Reducer<CaseState, CaseAction>>(
     _ toCaseState: AnyCasePath<State, CaseState>,
     action toCaseAction: AnyCasePath<Action, CaseAction>,
@@ -3190,6 +3193,7 @@ extension Reducer {
   )
   @inlinable
   @warn_unqualified_access
+  @_disfavoredOverload
   public func ifLet<WrappedState, WrappedAction, Wrapped: Reducer<WrappedState, WrappedAction>>(
     _ toWrappedState: WritableKeyPath<State, WrappedState?>,
     action toWrappedAction: AnyCasePath<Action, WrappedAction>,
@@ -3219,6 +3223,7 @@ extension Reducer {
   )
   @inlinable
   @warn_unqualified_access
+  @_disfavoredOverload
   public func ifLet<WrappedState: _EphemeralState, WrappedAction>(
     _ toWrappedState: WritableKeyPath<State, WrappedState?>,
     action toWrappedAction: AnyCasePath<Action, WrappedAction>,
@@ -3247,6 +3252,7 @@ extension Reducer {
   )
   @warn_unqualified_access
   @inlinable
+  @_disfavoredOverload
   public func ifLet<
     DestinationState,
     DestinationAction,
@@ -3280,6 +3286,7 @@ extension Reducer {
   )
   @warn_unqualified_access
   @inlinable
+  @_disfavoredOverload
   public func ifLet<DestinationState: _EphemeralState, DestinationAction>(
     _ toPresentationState: WritableKeyPath<State, PresentationState<DestinationState>>,
     action toPresentationAction: AnyCasePath<Action, PresentationAction<DestinationAction>>,
