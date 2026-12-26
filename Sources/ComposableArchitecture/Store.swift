@@ -388,11 +388,9 @@ public final class Store<State, Action>: _Store {
 
     if let stateType = State.self as? any ObservableState.Type {
       func subscribeToDidSet<T: ObservableState>(_ type: T.Type) -> AnyCancellable {
+        var stateID: ObservableStateID?
         return core.didSet
           .prefix { [weak self] _ in self?.core.isInvalid == false }
-          .compactMap { [weak self] in (self?._withState(\.self) as? T)?._$id }
-          .removeDuplicates()
-          .dropFirst()
           .sink { [weak self, weak parent] _ in
             guard let scopeID = self?.scopeID
             else { return }
@@ -401,6 +399,9 @@ public final class Store<State, Action>: _Store {
             }
           } receiveValue: { [weak self] _ in
             guard let self else { return }
+            let oldStateID = stateID
+            stateID = _withState { ($0 as? T)?._$id }
+            guard let oldStateID, oldStateID != stateID else { return }
             self._$observationRegistrar.withMutation(of: self, keyPath: \.currentState) {}
           }
       }

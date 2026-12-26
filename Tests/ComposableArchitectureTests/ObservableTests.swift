@@ -432,6 +432,38 @@ final class ObservableTests: BaseTCATestCase {
     XCTAssertEqual(store.count, 0)
   }
 
+  @MainActor
+  func testStore_ReplaceRepeatedly() {
+    enum Action { case increment, replace }
+    let store = Store<ChildState, Action>(initialState: ChildState()) {
+      Reduce { state, action in
+        switch action {
+        case .increment:
+          state.count += 1
+        case .replace:
+          state.replace(with: ChildState())
+        }
+        return .none
+      }
+    }
+
+    for _ in 1...2 {
+      let stateDidChange = LockIsolated(false)
+
+      withPerceptionTracking {
+        _ = store.state
+      } onChange: {
+        stateDidChange.withValue { $0 = true }
+      }
+
+      store.send(.increment)
+      XCTAssert(!stateDidChange.withValue { $0 })
+
+      store.send(.replace)
+      XCTAssert(stateDidChange.withValue { $0 })
+    }
+  }
+
   func testIdentifiedArray_AddElement() {
     var state = ParentState()
     let rowsDidChange = self.expectation(description: "rowsDidChange")
