@@ -1071,6 +1071,134 @@
       }
     }
 
+    func testEnum_CommaSeparatedCases() {
+      assertMacro {
+        """
+        @Reducer
+        enum Destination {
+          case activity(Activity), timeline(Timeline), none
+        }
+        """
+      } expansion: {
+        #"""
+        enum Destination {
+          case activity(Activity), timeline(Timeline), none
+
+          @CasePathable
+          @dynamicMemberLookup
+          @ObservableState
+          enum State: ComposableArchitecture.CaseReducerState {
+            typealias StateReducer = Destination
+            case activity(Activity.State)
+            case timeline(Timeline.State)
+            case none
+          }
+
+          @CasePathable
+          enum Action {
+            case activity(Activity.Action)
+            case timeline(Timeline.Action)
+            case none(Swift.Never)
+          }
+
+          @ComposableArchitecture.ReducerBuilder<Self.State, Self.Action>
+          static var body: Reduce<Self.State, Self.Action> {
+            ComposableArchitecture.Reduce(
+              ComposableArchitecture.EmptyReducer<Self.State, Self.Action>()
+              .ifCaseLet(\Self.State.Cases.activity, action: \Self.Action.Cases.activity) {
+                Activity()
+              }
+              .ifCaseLet(\Self.State.Cases.timeline, action: \Self.Action.Cases.timeline) {
+                Timeline()
+              }
+            )
+          }
+
+          @dynamicMemberLookup
+          enum CaseScope: ComposableArchitecture._CaseScopeProtocol, CasePaths.CasePathable {
+            case activity(ComposableArchitecture.StoreOf<Activity>)
+            case timeline(ComposableArchitecture.StoreOf<Timeline>)
+            case none
+            struct AllCasePaths {
+              var activity: CasePaths.AnyCasePath<CaseScope, ComposableArchitecture.StoreOf<Activity>> {
+                CasePaths.AnyCasePath(
+                  embed: CaseScope.activity,
+                  extract: {
+                    guard case let .activity(v0) = $0 else {
+                      return nil
+                    };
+                    return v0
+                  }
+                )
+              }
+              var timeline: CasePaths.AnyCasePath<CaseScope, ComposableArchitecture.StoreOf<Timeline>> {
+                CasePaths.AnyCasePath(
+                  embed: CaseScope.timeline,
+                  extract: {
+                    guard case let .timeline(v0) = $0 else {
+                      return nil
+                    };
+                    return v0
+                  }
+                )
+              }
+              var none: CasePaths.AnyCasePath<CaseScope, Void> {
+                CasePaths.AnyCasePath(
+                  embed: {
+                    CaseScope.none
+                  },
+                  extract: {
+                    guard case .none = $0 else {
+                      return nil
+                    };
+                    return ()
+                  }
+                )
+              }
+            }
+            static var allCasePaths: AllCasePaths {
+              AllCasePaths()
+            }
+            var `case`: CasePaths.PartialCaseKeyPath<CaseScope> {
+              if case .activity = self {
+                return \.activity
+              }
+              if case .timeline = self {
+                return \.timeline
+              }
+              if case .none = self {
+                return \.none
+              }
+              return \.never
+            }
+            static var _allCaseKeyPaths: [CasePaths.PartialCaseKeyPath<CaseScope>] {
+              var allCaseKeyPaths: [CasePaths.PartialCaseKeyPath<CaseScope>] = []
+              allCaseKeyPaths.append(\.activity)
+              allCaseKeyPaths.append(\.timeline)
+              allCaseKeyPaths.append(\.none)
+              return allCaseKeyPaths
+            }
+          }
+
+          @preconcurrency @MainActor
+          static func scope(_ store: ComposableArchitecture.Store<Self.State, Self.Action>) -> CaseScope {
+            switch store.state {
+            case .activity:
+              return .activity(store._scope(\.activity, action: \.activity)!)
+            case .timeline:
+              return .timeline(store._scope(\.timeline, action: \.timeline)!)
+            case .none:
+              return .none
+            }
+          }
+        }
+
+        extension Destination: ComposableArchitecture.CaseReducer, ComposableArchitecture.Reducer {
+        }
+        """#
+      }
+    }
+
     func testEnum_TwoCases_AccessControl_Public() {
       assertMacro {
         """
